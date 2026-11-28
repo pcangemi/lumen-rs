@@ -286,3 +286,16 @@ and serialization tests alone do not establish that behavior.
 These are correctness and asset checks, not a new performance speedup claim or
 a guarantee of photographic equivalence. The scene still uses ordinary path
 tracing for specular caustics, with no HDR environment importance sampler.
+
+The pool close-up completed on the Apple M1 Pro at 1920 × 1080, 512 samples and
+50 maximum interactions, with zero invalid samples. Transport took 360.62 s;
+denoising took 7.35 s. The longest GPU command was 30.90 ms. This single visual
+validation run is not a controlled before/after performance measurement. The
+filtered PNG is published; its raw PNG, scene-linear EXR and viewpoint are retained
+locally. The scene uses 12,094,258 primitives and 6,607,894,336 scene-data bytes.
+
+The wide coastal sunset view also completed at Full HD, 512 samples and 50
+interactions, with zero invalid samples: 360.73 s transport, 4.47 s denoising and
+31.90 ms longest GPU command. Both images retain all 12.09 million primitives.
+The code revision passed the [macOS CI run](https://github.com/pcangemi/lumen-rs/actions/runs/46166842973),
+including release builds and the scene/viewer smoke checks.
