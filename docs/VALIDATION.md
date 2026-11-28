@@ -321,3 +321,19 @@ preset also passes exact batching, progressive/offline and traversal comparisons
 Formatting, Clippy with warnings denied, Metal shader compilation and release
 binaries pass. Only globe radiance was lowered after the full suite to preserve
 highlight detail at the saved exposure; the transport implementation is unchanged.
+
+The [code revision passed macOS CI](https://github.com/pcangemi/lumen-rs/actions/runs/46173018460),
+including the release build and viewer smoke checks.
+
+Visual validation renders use 1920 × 1080, 512 samples per pixel, 50 maximum
+interactions, seed 42 and all 11,761,759 primitives. The scene contains 407 emissive
+primitives and 67 source textures; scene data occupies 6,547,079,008 bytes. The
+filtered PNGs are accompanied locally by raw PNGs, raw/filtered linear EXRs and
+saved viewpoints. These are individual visual checks, not controlled performance
+comparisons with the previous scene.
+
+| View | Transport | Denoise | Longest GPU command | Invalid samples |
+| --- | ---: | ---: | ---: | ---: |
+| Water level | 342.17 s | 4.53 s | 26.80 ms | 0 |
+| Overhead pool | 428.15 s | 7.94 s | 22.88 ms | 0 |
+| Wide villa | 356.16 s | 4.01 s | 38.76 ms | 0 |

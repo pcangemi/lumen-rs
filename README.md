@@ -89,7 +89,7 @@ For a brighter daytime apartment photograph, start with `--scene interior --expo
 - Smooth dielectric transmission, exact dielectric Fresnel, total internal reflection, and Beer–Lambert absorption through up to 16 properly nested closed boundaries.
 - Thin clear-glass envelopes with Fresnel reflection and straight-through shadow transmission, plus diffuse-transmitting fabric and paper shades. These are thin-surface approximations; solid refractive volumes retain their separate transport model.
 - Closed, displaced water meshes with time-dependent waves, refraction and absorption. Water is an optical model, not a fluid solver.
-- A bounded participating medium with homogeneous fog, procedural clouds or fine incense smoke, delta tracking, ratio-tracked shadow transmittance, multiple scattering and a Henyey–Greenstein phase function.
+- A bounded participating medium with fog, clouds, incense or dielectric-bound particle suspensions, delta tracking, residual ratio tracking for suspension shadows, multiple scattering and a Henyey–Greenstein phase function.
 - Subpixel antialiasing, thin-lens depth of field, sRGB color decoding, linear data maps, tangent-space normal mapping and bilinear sampling.
 - A flat 16-bin SAH BVH, near-first traversal, early-out shadow rays, stack-based path state, Russian roulette and Rayon parallelism.
 - Native Metal compute with shared scene records and shared-memory image buffers. Both Metal modes use 128 × 128 tiles (16,384 independent paths per full tile), starting at one sample per submission and adjusting batch size from completed GPU timings toward a 20 ms command budget, capped at 16 samples. CPU tiles remain 64 × 64. Offline rendering avoids intermediate film readbacks. No artificial delays or dropped samples; no per-bounce heap allocations.
@@ -212,7 +212,8 @@ Original geometry and the vessel generator are included. The Poly Haven furnitur
 A stepped seaside villa combines imported furniture and joinery, displaced stone,
 individual timber boards, a planted lawn and a blue mosaic pool with a gold dolphin.
 Six submerged lights illuminate water with refraction, absorption and subtle
-particle scattering, three floating opal globes and local geometric ripples.
+particle scattering. Three floating opal globes add reflections shaped by local
+geometric ripples.
 Fitted stone paving uses individual slabs and mitered pool coping. The viewer
 adds time and sun-direction controls.
 **Prepare the free local-only models before opening this preset:**
@@ -221,6 +222,8 @@ adds time and sun-direction controls.
 ![Coastal villa](renders/coastal-villa.png)
 
 ![Submerged gold mosaic dolphin](renders/coastal-pool.png)
+
+![Floating globes and water reflections](renders/coastal-water.png)
 
 ## Import and scene files
 
