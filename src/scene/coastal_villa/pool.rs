@@ -5,7 +5,7 @@ pub(super) const MIN: Vec3 = Vec3::new(-2.8, -1.6, 1.0);
 pub(super) const MAX: Vec3 = Vec3::new(0.8, -0.10, 13.0);
 const PITCH: f32 = 0.04;
 
-pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
+pub(super) fn build(scene: &mut Scene) -> Result<()> {
     let grout = scene.add_material(Material::matte(Vec3::new(0.23, 0.31, 0.36)));
     let blues: Vec<_> = (0..16)
         .map(|i| {
@@ -84,33 +84,9 @@ pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
             &mut rng,
         );
     }
-    // Coping joints continue the terrace grid and conceal the water's side faces.
-    let coping_count = (width + 1.0).ceil() as u32;
-    let coping_pitch = (width + 1.0) / coping_count as f32;
-    for i in 0..coping_count {
-        let x = MIN.x - 0.5 + i as f32 * coping_pitch;
-        for z in [MIN.z - 0.50, MAX.z] {
-            scene.rounded_box(
-                Vec3::new(x + 0.003, -0.06, z),
-                Vec3::new(x + coping_pitch - 0.003, 0.05, z + 0.50),
-                0.012,
-                coping,
-            );
-        }
-    }
-    for i in 0..depth as u32 {
-        let z = MIN.z + i as f32;
-        for x in [MIN.x - 0.50, MAX.x] {
-            scene.rounded_box(
-                Vec3::new(x, -0.06, z + 0.003),
-                Vec3::new(x + 0.50, 0.05, z + 0.997),
-                0.012,
-                coping,
-            );
-        }
-    }
     let water = scene.add_material(Material::glass(1.333, Vec3::new(0.22, 0.045, 0.018)));
-    scene.add_wind_water(
+    let ripples = floating_globes(scene);
+    scene.add_wind_water_with_ripples(
         MIN - Vec3::Y * 0.02,
         MAX,
         water,
@@ -120,6 +96,7 @@ pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
             time: 2.3,
             resolution: 384,
         },
+        &ripples,
     )?;
     // Suspended particles add weak forward scattering; dissolved water absorption
     // remains on the dielectric. The binding prevents any haze above the waves.
@@ -127,15 +104,51 @@ pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
         crate::medium::Medium::new(
             MIN - Vec3::Y * 0.02,
             MAX + Vec3::Y * 0.03,
-            0.045,
+            0.075,
             Vec3::new(0.98, 0.99, 1.0),
             0.65,
             0.0,
         )?
+        .with_suspension(0.008, 0.25)?
         .in_dielectric(water)?,
     );
     underwater_lights(scene);
     Ok(())
+}
+
+/// Opal diffusers are represented by their outgoing surface radiance. The exact
+/// sphere primitive remains smooth at any viewing distance and emits into air and water.
+fn floating_globes(scene: &mut Scene) -> [SurfaceRipple; 3] {
+    let mut diffuser = Material::light(Vec3::new(4.0, 4.6, 5.0));
+    diffuser.base = [0.78, 0.80, 0.82, 0.0];
+    diffuser.surface[0] = 0.32;
+    let opal = scene.add_material(diffuser);
+    let foot = scene.add_material(Material::matte(Vec3::splat(0.12)));
+    let positions = [
+        Vec2::new(-1.95, 3.65),
+        Vec2::new(0.10, 7.90),
+        Vec2::new(-1.70, 10.75),
+    ];
+    std::array::from_fn(|i| {
+        let p = positions[i];
+        let radius = [0.18, 0.16, 0.20][i];
+        let center = Vec3::new(p.x, MAX.y + radius * 0.46, p.y);
+        scene.add_sphere(center, radius, opal);
+        // A small submerged ballast/charging base keeps the luminous globe upright.
+        scene.rounded_box(
+            center + Vec3::new(-0.035, -radius - 0.009, -0.035),
+            center + Vec3::new(0.035, -radius + 0.015, 0.035),
+            0.006,
+            foot,
+        );
+        SurfaceRipple {
+            center: p + Vec2::new(-0.035, 0.02),
+            amplitude: 0.0020,
+            wavelength: 0.21 + i as f32 * 0.015,
+            radius: 0.65,
+            phase: i as f32 * 1.73,
+        }
+    })
 }
 
 /// Six sealed, recessed pool luminaires with real emitting apertures. The metal

@@ -39,3 +39,6 @@ __pycache__/
 !/renders/coastal-villa.json
 !/renders/coastal-pool.png
 !/renders/coastal-pool.json
+
+!/renders/coastal-water.png
+!/renders/coastal-water.json

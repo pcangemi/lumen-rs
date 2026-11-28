@@ -1667,13 +1667,18 @@ fn dielectric_particles_preserve_beer_absorption_and_do_not_fog_the_air() {
 #[test]
 #[ignore = "requires a Metal GPU accessible to the test process"]
 fn metal_dielectric_particles_match_cpu_transport() {
-    for (albedo, ior) in [
-        (Vec3::ZERO, 1.0),
-        (Vec3::splat(0.98), 1.0),
-        (Vec3::splat(0.98), 1.333),
+    for (albedo, ior, suspension) in [
+        (Vec3::ZERO, 1.0, false),
+        (Vec3::splat(0.98), 1.0, false),
+        (Vec3::splat(0.98), 1.333, false),
+        (Vec3::ZERO, 1.333, true),
+        (Vec3::splat(0.98), 1.333, true),
     ] {
         let mut s = particle_vessel(albedo);
         s.materials[0].surface[3] = ior;
+        if suspension {
+            s.medium = Some(s.medium.unwrap().with_suspension(0.008, 0.25).unwrap());
+        }
         s.finish().unwrap();
         let cfg = RenderSettings {
             width: 48,
@@ -1701,6 +1706,55 @@ fn metal_dielectric_particles_match_cpu_transport() {
             .sum::<f32>()
             / cpu.pixels.len() as f32;
         assert!(error < 0.025, "Underwater transport MAE {error}");
-        println!("underwater albedo {albedo:?}: CPU {a:?}, Metal {b:?}, MAE {error:.6}");
+        println!(
+            "underwater albedo {albedo:?}, suspension {suspension}: CPU {a:?}, Metal {b:?}, MAE {error:.6}"
+        );
+    }
+}
+
+#[test]
+fn suspended_particle_tracking_matches_integrated_density() {
+    use lumen_rs::medium::Medium;
+    let base = Medium::new(-Vec3::ONE, Vec3::ONE, 0.75, Vec3::splat(0.98), 0.65, 0.0).unwrap();
+    let ray = Ray {
+        origin: Vec3::new(0.137, -0.243, -2.0),
+        direction: Vec3::Z,
+    };
+    let n = 60_000;
+    for contrast in [0.0, 0.25, 1.0] {
+        let medium = base.with_suspension(0.008, contrast).unwrap();
+        let steps = 20_000;
+        let density_integral: f32 = (0..steps)
+            .map(|i| {
+                let d = medium.density(ray.at(1.0 + 2.0 * (i as f32 + 0.5) / steps as f32));
+                assert!((1.0 - contrast..=1.0).contains(&d));
+                d * 2.0 / steps as f32
+            })
+            .sum();
+        let expected = (-0.75 * density_integral).exp();
+        let mut rng = Rng::new(93, 0, 872);
+        let estimate = (0..n)
+            .map(|_| medium.transmittance(ray, 4.0, &mut rng))
+            .sum::<f32>()
+            / n as f32;
+        let escape = (0..n)
+            .filter(|_| medium.sample(ray, 4.0, &mut rng).is_none())
+            .count() as f32
+            / n as f32;
+        assert!(
+            (estimate - expected).abs() < 0.005,
+            "Residual tracking: {estimate}, integral: {expected}"
+        );
+        assert!(
+            (escape - expected).abs() < 0.009,
+            "Collision sampling: {escape}, integral: {expected}"
+        );
+        assert_eq!(medium.in_dielectric(7).unwrap().parameters[3], 8.0);
+    }
+    for length in [0.0, -1.0, f32::NAN] {
+        assert!(base.with_suspension(length, 0.25).is_err());
+    }
+    for contrast in [-0.1, 1.1, f32::NAN] {
+        assert!(base.with_suspension(0.008, contrast).is_err());
     }
 }

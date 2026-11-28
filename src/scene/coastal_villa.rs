@@ -1,6 +1,7 @@
 //! Authored courtyard house and full source meshes on a planted coastal site.
 mod architecture;
 mod landscape;
+mod paving;
 mod pool;
 mod relief;
 use super::*;
@@ -26,7 +27,7 @@ pub(super) fn build(aspect: f32, sun: SunSettings) -> Result<Scene> {
     sun.apply(&mut scene)?;
     // Map repetition uses the physical coverage recorded by the source library.
     let stone = surface(&mut scene, "rustic_stone_wall", 2.2, Vec3::ONE)?;
-    let paving = surface(&mut scene, "marble_01", 1.5, Vec3::ONE)?;
+    let paving = paving::Paving::load(&mut scene)?;
     let cedar = surface(&mut scene, "japanese_cedar_planks", 1.13, Vec3::ONE)?;
     let oak = surface(&mut scene, "oak_wood_planks", 2.0, Vec3::ONE)?;
     let grass = surface(
@@ -35,16 +36,11 @@ pub(super) fn build(aspect: f32, sun: SunSettings) -> Result<Scene> {
         2.51,
         Vec3::new(0.42, 0.65, 0.30),
     )?;
-    let materials = architecture::Materials {
-        stone,
-        paving,
-        cedar,
-        oak,
-    };
+    let materials = architecture::Materials { stone, cedar, oak };
     let mut assets = Assets::default();
-    architecture::build(&mut scene, &mut assets, materials)?;
-    pool::build(&mut scene, paving)?;
-    landscape::build(&mut scene, &mut assets, grass, paving)?;
+    architecture::build(&mut scene, &mut assets, materials, &paving)?;
+    pool::build(&mut scene)?;
+    landscape::build(&mut scene, &mut assets, grass, &paving)?;
     sea(&mut scene)?;
     Ok(scene)
 }

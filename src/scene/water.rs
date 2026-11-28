@@ -20,9 +20,45 @@ impl Default for Waves {
         }
     }
 }
+/// A local gravity-capillary disturbance in the same surface mesh as the wind waves.
+/// This is a time-parameterized optical snapshot, not a coupled buoyancy simulation.
+#[derive(Clone, Copy, Debug)]
+pub struct SurfaceRipple {
+    pub center: Vec2,
+    pub amplitude: f32,
+    pub wavelength: f32,
+    pub radius: f32,
+    pub phase: f32,
+}
+impl SurfaceRipple {
+    fn validate(self) -> Result<()> {
+        ensure!(
+            self.center.is_finite()
+                && self.amplitude.is_finite()
+                && self.amplitude >= 0.0
+                && self.wavelength.is_finite()
+                && self.wavelength > 0.0
+                && self.radius.is_finite()
+                && self.radius > 0.0
+                && self.phase.is_finite(),
+            "Invalid local water ripple"
+        );
+        Ok(())
+    }
+    fn height(self, p: Vec2, time: f32) -> f32 {
+        // The finite source radius removes a cusp underneath the floating object.
+        let distance_squared = p.distance_squared(self.center);
+        let distance = (distance_squared + 0.0025).sqrt();
+        let k = TAU / self.wavelength;
+        let omega = (9.81 * k + 0.000072 * k * k * k).sqrt();
+        self.amplitude
+            * (-0.5 * distance_squared / (self.radius * self.radius)).exp()
+            * (k * distance - omega * time + self.phase).cos()
+    }
+}
 impl Scene {
     pub fn add_water(&mut self, min: Vec3, max: Vec3, material: usize, waves: Waves) -> Result<()> {
-        self.add_water_surface(min, max, material, waves, false)?;
+        self.add_water_surface(min, max, material, waves, false, &[])?;
         self.add_water_boundary(min, max, material);
         Ok(())
     }
@@ -41,6 +77,20 @@ impl Scene {
         Ok(())
     }
 
+    /// Add local disturbances without replacing reflection/refraction geometry.
+    pub fn add_wind_water_with_ripples(
+        &mut self,
+        min: Vec3,
+        max: Vec3,
+        material: usize,
+        waves: Waves,
+        ripples: &[SurfaceRipple],
+    ) -> Result<()> {
+        self.add_water_surface(min, max, material, waves, true, ripples)?;
+        self.add_water_boundary(min, max, material);
+        Ok(())
+    }
+
     /// Surface-only patch for a continuous ocean with one enclosing boundary.
     pub(crate) fn add_wind_water_patch(
         &mut self,
@@ -49,7 +99,7 @@ impl Scene {
         material: usize,
         waves: Waves,
     ) -> Result<()> {
-        self.add_water_surface(min, max, material, waves, true)
+        self.add_water_surface(min, max, material, waves, true, &[])
     }
 
     fn add_water_surface(
@@ -59,6 +109,7 @@ impl Scene {
         material: usize,
         waves: Waves,
         wind: bool,
+        ripples: &[SurfaceRipple],
     ) -> Result<()> {
         let extent = max - min;
         ensure!(
@@ -74,6 +125,14 @@ impl Scene {
                 && waves.time.is_finite()
                 && (2..=512).contains(&waves.resolution),
             "Invalid wave parameters"
+        );
+        for ripple in ripples {
+            ripple.validate()?;
+        }
+        ensure!(
+            2.0 * waves.amplitude + ripples.iter().map(|r| r.amplitude).sum::<f32>()
+                < extent.y * 0.5,
+            "Combined water displacement exceeds the volume depth"
         );
         let mut rng = crate::rng::Rng::new(691, 0, 42);
         let components: Vec<_> = (0..24)
@@ -110,7 +169,11 @@ impl Scene {
                 (k * x - phase).sin() * (k * z / 1.4 + phase * 0.7).cos()
                     + 0.4 * (1.7 * k * x - 0.6 * k * z + phase * 1.3).sin()
             };
-            max.y + waves.amplitude * signal * (PI * u).sin() * (PI * v).sin()
+            let disturbance = ripples
+                .iter()
+                .map(|r| r.height(Vec2::new(x, z), waves.time))
+                .sum::<f32>();
+            max.y + (waves.amplitude * signal + disturbance) * (PI * u).sin() * (PI * v).sin()
         };
         let vertex = |u: f32, v: f32| {
             let x = min.x + u * extent.x;
@@ -219,5 +282,54 @@ mod tests {
             }
         }
         assert!(displacement > 0.001);
+    }
+    #[test]
+    fn local_ripples_change_reflection_normals_without_opening_water_boundary() {
+        let camera = Camera::new(Vec3::new(0.0, 2.0, 3.0), Vec3::ZERO, 40.0, 1.0, 0.0, 3.0);
+        let build = |time| {
+            let mut scene = Scene::empty(camera);
+            let material = scene.add_material(Material::glass(1.333, Vec3::ZERO));
+            scene
+                .add_wind_water_with_ripples(
+                    Vec3::new(-1.0, -1.0, -1.0),
+                    Vec3::new(1.0, 0.0, 1.0),
+                    material,
+                    Waves {
+                        amplitude: 0.0,
+                        time,
+                        resolution: 64,
+                        ..Waves::default()
+                    },
+                    &[SurfaceRipple {
+                        center: Vec2::ZERO,
+                        amplitude: 0.002,
+                        wavelength: 0.21,
+                        radius: 0.4,
+                        phase: 0.7,
+                    }],
+                )
+                .unwrap();
+            scene
+        };
+        let a = build(1.0);
+        let b = build(1.1);
+        assert_eq!(a.primitives.len(), 64 * 64 * 2 + 10);
+        let mut changed = false;
+        let mut tilted = false;
+        for (pa, pb) in a.primitives[..64 * 64 * 2].iter().zip(&b.primitives) {
+            let p = unpack_vec3(pa.p0);
+            changed |= (p.y - pb.p0[1]).abs() > 0.0001;
+            tilted |= unpack_vec3(pa.n0).dot(Vec3::Y) < 0.9999;
+            for q in [p, p + unpack_vec3(pa.p1), p + unpack_vec3(pa.p2)] {
+                assert!(q.is_finite() && q.y.abs() <= 0.0021);
+                if q.x.abs() >= 1.0 - 1e-6 || q.z.abs() >= 1.0 - 1e-6 {
+                    assert!(q.y.abs() < 1e-6);
+                }
+            }
+        }
+        assert!(
+            changed && tilted,
+            "Ripples must change the actual geometry and reflection normals"
+        );
     }
 }

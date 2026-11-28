@@ -8,7 +8,7 @@ mod water;
 pub use file::load;
 pub use presets::{PRESET_NAMES, preset, preset_with_sun};
 pub use sun::SunSettings;
-pub use water::Waves;
+pub use water::{SurfaceRipple, Waves};
 
 use crate::{
     bvh::Bvh,

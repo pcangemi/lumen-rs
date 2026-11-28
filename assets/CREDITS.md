@@ -138,3 +138,9 @@ preparation script in `models/coastal-local-sources.json` and
 The stepped architecture, pool luminaires, material relief meshes, water clarity
 settings and site composition are original project adaptations. Reference
 photographs and building plans are not redistributed.
+
+The coastal paving now selects 13 grout-free UV windows inside the original
+`marble_01` stones. Color, roughness and height use identical coordinates, with
+per-slab flips and restrained material variation. The source image files are
+unchanged. Cut slab geometry, mitered pool coping, floating opal globe fixtures
+and local water ripples are original project geometry.

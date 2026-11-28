@@ -739,6 +739,8 @@ float medium_density(Medium medium, float3 position) {
         return 1;
     if (medium.scattering.w == 2)
         return incense_density(medium, position);
+    if (medium.scattering.w == 3)
+        return 1 - medium.parameters.y + medium.parameters.y * value_noise3(position / medium.parameters.x);
     float3 center = (medium.lo.xyz + medium.hi.xyz) * .5f;
     float3 half_size = (medium.hi.xyz - medium.lo.xyz) * .5f;
     float3 q = (position - center) / half_size;
@@ -775,12 +777,17 @@ float medium_transmittance(Medium medium, Ray ray, float limit, thread uint &rng
         return 1;
     if (medium.scattering.w == 0)
         return exp(-medium.lo.w * (end - distance));
-    float weight = 1;
+    // Residual ratio tracking integrates the uniform suspension component exactly.
+    float residual = medium.scattering.w == 3 ? medium.parameters.y : 1.0f;
+    float lower = 1 - residual;
+    float weight = exp(-medium.lo.w * lower * (end - distance));
+    if (residual == 0)
+        return weight;
     while (true) {
-        distance += -log(1 - random_float(rng)) / medium.lo.w;
+        distance += -log(1 - random_float(rng)) / (medium.lo.w * residual);
         if (distance >= end)
             return weight;
-        weight *= 1 - medium_density(medium, ray.o + distance * ray.d);
+        weight *= clamp(1 - (medium_density(medium, ray.o + distance * ray.d) - lower) / residual, 0.0f, 1.0f);
         if (weight == 0)
             return 0;
     }

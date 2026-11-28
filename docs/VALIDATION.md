@@ -299,3 +299,25 @@ interactions, with zero invalid samples: 360.73 s transport, 4.47 s denoising an
 31.90 ms longest GPU command. Both images retain all 12.09 million primitives.
 The code revision passed the [macOS CI run](https://github.com/pcangemi/lumen-rs/actions/runs/46166842973),
 including release builds and the scene/viewer smoke checks.
+
+
+## Suspended pool particles, floating globes and fitted paving
+
+The coastal water now has a bounded fine-scale suspension in the water dielectric,
+with residual ratio tracking for shadow transmittance. Its analytic lower density
+is integrated exactly; the residual remains stochastically sampled. Three opal
+surface emitters and local gravity-capillary ripples share the normal path-traced
+reflection, refraction and volume transport. Paving is rebuilt as closed individual
+stone meshes with grout-free source UV windows and four fitted coping miters.
+
+The update passes 62 standard tests and all 11 native Metal regressions. New
+coverage includes numerical transmittance integration versus collision and
+residual-ratio estimates (zero, partial and full density contrast), ripple
+boundary closure and changing normals, slab manifold orientation, minimum end-cut
+sizes and analytic coping-ring area. The underwater GPU fixture includes the new
+suspension at IOR 1.333, both absorbing and scattering: mean absolute CPU/Metal
+error is approximately 0.000001 in linear RGB at 1,024 samples. The full coastal
+preset also passes exact batching, progressive/offline and traversal comparisons.
+Formatting, Clippy with warnings denied, Metal shader compilation and release
+binaries pass. Only globe radiance was lowered after the full suite to preserve
+highlight detail at the saved exposure; the transport implementation is unchanged.

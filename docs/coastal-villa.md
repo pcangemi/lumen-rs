@@ -40,6 +40,10 @@ Other presets do not require this preparation. To restore the bundled CC0 source
 ./target/release/lumen-rs --backend metal --scene coastal-villa \
   --viewpoint scenes/coastal-pool-view.json --samples 512 --bounces 50 \
   --denoise --exr --output renders/coastal-pool.png
+
+./target/release/lumen-rs --backend metal --scene coastal-villa \
+  --viewpoint scenes/coastal-water-view.json --samples 512 --bounces 50 \
+  --denoise --exr --output renders/coastal-water.png
 ```
 
 The viewer's **Coastal lighting** controls adjust solar time in 15-minute steps,
@@ -76,13 +80,28 @@ is made that the entire house is a scanned or externally authored model.
 | Sea | West of x = −18 m, nominal surface y = −3.4 m |
 | Stone | Photographed color/roughness and 16-bit height data; up to 45 mm of actual relief |
 | Timber | Separate horizontal boards, recessed joints and small geometric bevels |
-| Paving | Photographed color/roughness and up to 4 mm of mesh displacement |
+| Paving | Individual cut slabs, 6 mm recessed joints, 1.5 mm bevels and shallow height-map relief |
 
 Relief is actual triangle geometry shared by camera rays, shadows and reflections.
 The macro normal map is disabled on displaced panels to avoid tilting the same
 surface twice. Source maps retain their native resolution. World-scale coverage
-is 2.2 m for the stone, 1.5 m for paving and 1.13 m along the timber grain; these
-are scene calibration choices, not measured dimensions of the reference property.
+is 2.2 m for the wall stone and 1.13 m along the timber grain. Paving instead uses
+13 UV windows entirely inside photographed stones: color, roughness and height
+stay registered, while the source photograph's grout never crosses a physical slab.
+The original 2K maps are unchanged. These are scene calibration choices, not
+measured dimensions of the reference property.
+
+The terrace uses approximately 40 cm courses, mixed 40/60/80 cm lengths and fitted
+end pieces at least 20 cm long. Course lines continue across the pool, with course
+heights balanced at the house, lawn and basin boundaries. The 35 cm pool coping
+has 45-degree miter cuts at all four corners, a nearly flush top and a continuous
+recessed mortar bed. Parapet caps and lawn stepping stones use the same closed
+stone meshes. Slabs have restrained color/roughness variation, submillimeter level
+variation and 1.8 mm peak-to-peak height-map relief; they are not randomly tilted.
+The previously missing terrace beneath the upper pavilion's outdoor seating is
+filled. Joint separation and mixed natural-stone tones follow the construction
+principles in [Stonemarket's paving guidance](https://www.stonemarket.co.uk/faqs);
+the actual pattern is authored for this scene.
 
 Furniture includes the complete **Reni Lounge Chair** by Duy Ngo and **Sun Lounger**
 by Dal Roron, plus Poly Haven sofas, chairs, tables, cabinet, tea set and plants.
@@ -108,10 +127,15 @@ No light cone, glow decal or caustic image is projected onto the basin.
 Water is a closed dielectric with IOR 1.333 and RGB Beer–Lambert absorption
 (0.22, 0.045, 0.018) per meter. The cover uses the thin parallel-plate approximation
 with relative glass/water IOR 1.52 / 1.333; it does not model a curved optical lens.
-A homogeneous participating medium adds suspended-particle extinction of
-0.045 per meter, albedo (0.98, 0.99, 1.0), and Henyey–Greenstein anisotropy 0.65.
-These are deliberately subtle artistic water-clarity settings, not a measured
-sample of pool water. The particles scatter forward without concealing the mosaic.
+A participating medium adds slightly varying suspended-particle concentration:
+extinction majorant 0.075 per meter, density in [0.75, 1], albedo (0.98, 0.99, 1.0),
+and Henyey–Greenstein anisotropy 0.65. The resulting average extinction is about
+0.066 per meter, up from 0.045. Concentration has an 8 mm correlation length;
+this is not a particle diameter. The medium represents the aggregate optical
+effect of unresolved particles, rather than drawing luminous specks or applying
+an image blur. It keeps the mosaic visible and reflections sharp while softening
+the light within the water. These are artistic clarity settings, not a measured
+sample of pool water.
 
 The medium binds to the water material in the nested dielectric stack. Scattering
 is inactive in air, including air below a wave's bounding box. Dissolved absorption
@@ -120,7 +144,30 @@ extinction is sampled separately. The same implementation runs on CPU and Metal.
 The methods follow [volume transmittance](https://www.pbr-book.org/4ed/Volume_Scattering/Transmittance)
 and [volume scattering transport](https://www.pbr-book.org/4ed/Light_Transport_II_Volume_Rendering/Volume_Scattering_Integrators).
 A JSON scene can opt into this with `medium.dielectric`, the zero-based index of
-its closed dielectric material; omitting it retains air/fog behavior.
+its closed dielectric material; omitting it retains air/fog behavior. Optional
+`medium.suspension` accepts `correlation_length` (meters) and `contrast` (0–1).
+It cannot be combined with cloud `noise_scale`. For example:
+
+```json
+"suspension": { "correlation_length": 0.008, "contrast": 0.25 }
+```
+
+Delta tracking samples real particle collisions. Shadow transmittance uses
+[residual ratio tracking](https://www.pbr-book.org/4ed/Light_Transport_II_Volume_Rendering/Exercises):
+the uniform component is integrated analytically and only concentration variation
+is sampled. Both CPU and Metal use the same density and estimator, within the
+existing 64-byte medium layout.
+
+Three floating opal-white globes (32, 36 and 40 cm diameter) emit surface radiance
+into air and water. They use exact sphere intersections, with small submerged
+ballast bases. The opal shell is represented by its outgoing diffuser radiance,
+not a simulated LED assembly. Reflections, refractions and indirect illumination
+come from those emitting surfaces. Their RGB radiance is (4.0, 4.6, 5.0),
+chosen to preserve reflection detail at the saved exposure. Each globe has a localized 2 mm ripple with
+a roughly 21–24 cm wavelength and 65 cm falloff radius. The gravity-capillary
+phase changes with water time; displacement and normals belong to the actual
+closed water mesh. This is a frozen optical snapshot, not coupled buoyancy or a
+live fluid simulation. No reflection decals or glow overlays are used.
 
 The blue basin and gold dolphin use individual 4 cm tesserae with recessed grout,
 small height/color variations and beveled edges. The gold is metallic. The tiled

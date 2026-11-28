@@ -17,7 +17,7 @@ pub(super) fn build(
     scene: &mut Scene,
     assets: &mut Assets,
     grass: usize,
-    stone: usize,
+    paving: &paving::Paving,
 ) -> Result<()> {
     // Continuous ground lies below the foundations and basin; no cut-out holes.
     for iz in 0..340 {
@@ -64,11 +64,11 @@ pub(super) fn build(
     }
     for i in 0..14 {
         let z = 2.6 + i as f32 * 0.82;
-        scene.rounded_box(
+        paving.slab(
+            scene,
             Vec3::new(2.5, 0.002, z),
             Vec3::new(3.6, 0.04, z + 0.55),
-            0.006,
-            stone,
+            300 + i,
         );
     }
     // Low planting on the guest pavilion's roof uses the full scanned shrub,

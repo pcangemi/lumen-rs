@@ -15,13 +15,31 @@ pub struct Medium {
     pub min: [f32; 4],
     /// xyz bounds; w is phase anisotropy.
     pub max: [f32; 4],
-    /// RGB single-scattering albedo; w selects homogeneous (0), cloud (1) or incense (2).
+    /// RGB single-scattering albedo; w selects homogeneous (0), cloud (1), incense (2), suspension (3).
     pub scattering: [f32; 4],
-    /// xyz: cloud noise scale, or incense source x/z and height.
+    /// xyz: cloud noise scale, incense source x/z and height, or suspension length/contrast.
     /// w: containing dielectric material plus one; zero selects air.
     pub parameters: [f32; 4],
 }
 impl Medium {
+    /// Fine, unresolved suspended particles with bounded concentration variation.
+    /// The length controls density correlation in meters, not individual grain size.
+    pub fn with_suspension(mut self, correlation_length: f32, contrast: f32) -> Result<Self> {
+        ensure!(
+            correlation_length.is_finite() && (0.0001..=1.0).contains(&correlation_length),
+            "Suspension correlation length must be in [0.0001, 1] meters"
+        );
+        ensure!(
+            contrast.is_finite() && (0.0..=1.0).contains(&contrast),
+            "Suspension contrast must be in [0, 1]"
+        );
+        self.scattering[3] = 3.0;
+        self.parameters[0] = correlation_length;
+        self.parameters[1] = contrast;
+        self.parameters[2] = 0.0;
+        Ok(self)
+    }
+
     /// Restrict collisions to paths inside a closed dielectric with this material.
     /// Dissolved absorption remains on the dielectric; these coefficients describe
     /// additional suspended particles, so attenuation is not counted twice.
@@ -115,6 +133,10 @@ impl Medium {
         if self.scattering[3] == 2.0 {
             return self.incense_density(position);
         }
+        if self.scattering[3] == 3.0 {
+            let contrast = self.parameters[1];
+            return 1.0 - contrast + contrast * value_noise(position / self.parameters[0]);
+        }
         let center = (unpack_vec3(self.min) + unpack_vec3(self.max)) * 0.5;
         let half_size = (unpack_vec3(self.max) - unpack_vec3(self.min)) * 0.5;
         let q = (position - center) / half_size;
@@ -180,13 +202,24 @@ impl Medium {
         if self.scattering[3] == 0.0 {
             return (-self.min[3] * (end - distance)).exp();
         }
-        let mut weight = 1.0;
+        // Integrate the constant part of a suspension analytically. Ratio tracking
+        // only samples the residual variation, avoiding unnecessary shadow noise.
+        let residual = if self.scattering[3] == 3.0 {
+            self.parameters[1]
+        } else {
+            1.0
+        };
+        let lower = 1.0 - residual;
+        let mut weight = (-self.min[3] * lower * (end - distance)).exp();
+        if residual == 0.0 {
+            return weight;
+        }
         loop {
-            distance += -(1.0 - rng.uniform()).ln() / self.min[3];
+            distance += -(1.0 - rng.uniform()).ln() / (self.min[3] * residual);
             if distance >= end {
                 return weight;
             }
-            weight *= 1.0 - self.density(ray.at(distance));
+            weight *= (1.0 - (self.density(ray.at(distance)) - lower) / residual).clamp(0.0, 1.0);
             if weight == 0.0 {
                 return 0.0;
             }

@@ -24,9 +24,17 @@ pub struct MediumDef {
     pub anisotropy: f32,
     #[serde(default)]
     pub noise_scale: f32,
+    #[serde(default)]
+    pub suspension: Option<SuspensionDef>,
     /// Optional index of the closed dielectric containing the particles.
     #[serde(default)]
     pub dielectric: Option<usize>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SuspensionDef {
+    pub correlation_length: f32,
+    pub contrast: f32,
 }
 fn default_sky() -> [f32; 3] {
     [0.05; 3]
@@ -247,7 +255,7 @@ pub fn load(path: &Path, aspect: f32) -> Result<Scene> {
         }
     }
     if let Some(medium) = f.medium {
-        let volume = crate::medium::Medium::new(
+        let mut volume = crate::medium::Medium::new(
             medium.min.into(),
             medium.max.into(),
             medium.extinction,
@@ -255,6 +263,13 @@ pub fn load(path: &Path, aspect: f32) -> Result<Scene> {
             medium.anisotropy,
             medium.noise_scale,
         )?;
+        if let Some(suspension) = medium.suspension {
+            ensure!(
+                medium.noise_scale == 0.0,
+                "Choose either cloud noise or particle suspension"
+            );
+            volume = volume.with_suspension(suspension.correlation_length, suspension.contrast)?;
+        }
         s.medium = Some(if let Some(material) = medium.dielectric {
             volume.in_dielectric(material)?
         } else {

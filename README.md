@@ -212,7 +212,9 @@ Original geometry and the vessel generator are included. The Poly Haven furnitur
 A stepped seaside villa combines imported furniture and joinery, displaced stone,
 individual timber boards, a planted lawn and a blue mosaic pool with a gold dolphin.
 Six submerged lights illuminate water with refraction, absorption and subtle
-particle scattering. The viewer adds time and sun-direction controls.
+particle scattering, three floating opal globes and local geometric ripples.
+Fitted stone paving uses individual slabs and mitered pool coping. The viewer
+adds time and sun-direction controls.
 **Prepare the free local-only models before opening this preset:**
 [setup, sources, controls and optical limits](docs/coastal-villa.md).
 

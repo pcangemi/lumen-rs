@@ -6,14 +6,17 @@ use relief::{Relief, timber_front};
 #[derive(Clone, Copy)]
 pub(super) struct Materials {
     pub stone: usize,
-    pub paving: usize,
     pub cedar: usize,
     pub oak: usize,
 }
 
-pub(super) fn build(scene: &mut Scene, assets: &mut Assets, m: Materials) -> Result<()> {
+pub(super) fn build(
+    scene: &mut Scene,
+    assets: &mut Assets,
+    m: Materials,
+    paving: &paving::Paving,
+) -> Result<()> {
     let stone = Relief::load(scene, m.stone, "rustic_stone_wall", 2.2, 0.045)?;
-    let paving = Relief::load(scene, m.paving, "marble_01", 1.5, 0.004)?;
     let plaster = scene.add_material(Material::matte(Vec3::new(0.78, 0.75, 0.68)));
     let roof = scene.add_material(Material::matte(Vec3::new(0.11, 0.12, 0.115)));
     // Two inhabited levels follow the slope instead of sitting on one large podium.
@@ -62,7 +65,7 @@ pub(super) fn build(scene: &mut Scene, assets: &mut Assets, m: Materials) -> Res
         Vec3::new(19.0, 4.20, -10.075),
         m.cedar,
     );
-    terraces(scene, m, &stone, &paving);
+    terraces(scene, m, &stone, paving);
     for (name, position, scale, angle) in [
         ("glam_velvet_sofa", Vec3::new(6.0, 0.02, -7.0), 1.2, 0.0),
         ("modern_arm_chair_01", Vec3::new(9.7, 0.02, -5.6), 1.0, 40.0),
@@ -241,47 +244,9 @@ fn pavilion(
     Ok(())
 }
 
-fn terraces(scene: &mut Scene, m: Materials, stone: &Relief, paving: &Relief) {
-    for (min, max) in [
-        (Vec3::new(-4.3, -3.3, -9.0), Vec3::new(3.2, 0.0, 0.5)),
-        (Vec3::new(-4.3, -3.3, 0.5), Vec3::new(-3.3, 0.0, 14.0)),
-        (Vec3::new(1.3, -3.3, 0.5), Vec3::new(16.2, 0.0, 14.0)),
-    ] {
-        scene.add_box(min, max - Vec3::Y * 0.01, m.stone);
-        // The lawn occupies the near right terrace; stone remains around its perimeter.
-        if min.x > 0.0 {
-            paving.panel(
-                scene,
-                Vec3::new(1.3, -0.004, 0.5),
-                Vec3::Z * 13.5,
-                Vec3::X * 1.1,
-                Vec2::ZERO,
-            );
-            paving.panel(
-                scene,
-                Vec3::new(2.4, -0.004, 0.5),
-                Vec3::Z * 2.0,
-                Vec3::X * 13.8,
-                Vec2::new(0.5, 0.5),
-            );
-            paving.panel(
-                scene,
-                Vec3::new(14.0, -0.004, 2.5),
-                Vec3::Z * 11.5,
-                Vec3::X * 2.2,
-                Vec2::new(0.7, 0.2),
-            );
-        } else {
-            paving.panel(
-                scene,
-                Vec3::new(min.x, -0.004, min.z),
-                Vec3::Z * (max.z - min.z),
-                Vec3::X * (max.x - min.x),
-                Vec2::ZERO,
-            );
-        }
-    }
-    // Stone parapet on the drop to the lower pavilion and a slim zinc coping.
+fn terraces(scene: &mut Scene, m: Materials, stone: &Relief, paving: &paving::Paving) {
+    paving.terrace(scene, m.stone);
+    // Stone parapet on the drop to the lower pavilion and separate fitted stone cap pieces.
     scene.add_box(
         Vec3::new(-4.35, -3.4, -8.5),
         Vec3::new(-4.10, 0.55, 14.0),
@@ -301,12 +266,16 @@ fn terraces(scene: &mut Scene, m: Materials, stone: &Relief, paving: &Relief) {
         Vec3::Y * 3.95,
         Vec2::new(0.2, 0.5),
     );
-    scene.rounded_box(
-        Vec3::new(-4.39, 0.55, -8.55),
-        Vec3::new(-4.06, 0.60, 14.0),
-        0.007,
-        m.paving,
-    );
+    for i in 0..23 {
+        let z0 = -8.55 + 22.55 * i as f32 / 23.0;
+        let z1 = -8.55 + 22.55 * (i + 1) as f32 / 23.0;
+        paving.slab(
+            scene,
+            Vec3::new(-4.39, 0.55, z0),
+            Vec3::new(-4.06, 0.60, z1),
+            780 + i,
+        );
+    }
     let lights = scene.add_material(Material::light(Vec3::new(6.0, 3.5, 1.7)));
     for z in [-7.0, -3.5, 0.0, 3.5, 7.0, 10.5] {
         scene.add_quad(
