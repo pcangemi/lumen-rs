@@ -209,10 +209,12 @@ Original geometry and the vessel generator are included. The Poly Haven furnitur
 ./target/release/viewer --backend metal --scene coastal-villa --samples 2048 --bounces 50
 ```
 
-A separate seaside villa scene combines imported furniture and vegetation, a
-scanned rocky coast, a planted lawn and a blue mosaic pool with a gold dolphin.
-The water has displaced wave geometry, refraction, Fresnel reflection and volume
-absorption. [Sources, construction, pool close-up and optical limits](docs/coastal-villa.md).
+A stepped seaside villa combines imported furniture and joinery, displaced stone,
+individual timber boards, a planted lawn and a blue mosaic pool with a gold dolphin.
+Six submerged lights illuminate water with refraction, absorption and subtle
+particle scattering. The viewer adds time and sun-direction controls.
+**Prepare the free local-only models before opening this preset:**
+[setup, sources, controls and optical limits](docs/coastal-villa.md).
 
 ![Coastal villa](renders/coastal-villa.png)
 

@@ -103,8 +103,16 @@ pub struct Job {
     pub generation: u64,
     requests: Arc<Latest<Request>>,
     shutdown: Arc<RenderControl>,
+    handle: Option<thread::JoinHandle<()>>,
 }
 impl Job {
+    pub fn stop(&mut self) -> Option<thread::JoinHandle<()>> {
+        self.control.cancelled.store(true, Ordering::Relaxed);
+        self.shutdown.cancelled.store(true, Ordering::Relaxed);
+        self.requests.close();
+        self.handle.take()
+    }
+
     pub fn request(&mut self, camera: Camera, preview: bool) {
         self.control.cancelled.store(true, Ordering::Relaxed);
         self.control = Arc::new(RenderControl {
@@ -203,6 +211,12 @@ fn filter_worker(
 }
 
 pub fn start(args: &Args) -> Job {
+    start_after(args, None)
+}
+
+/// Wait for the previous job to release its GPU resources before loading a new scene.
+/// The window remains responsive while that happens on the background thread.
+pub fn start_after(args: &Args, previous: Option<thread::JoinHandle<()>>) -> Job {
     let (sender, receiver) = mpsc::sync_channel(64);
     let requests = Arc::new(Latest::default());
     let control = Arc::new(RenderControl {
@@ -219,23 +233,33 @@ pub fn start(args: &Args) -> Job {
         discard_cancelled: true,
         ..Default::default()
     });
-    let job = Job {
+    let mut job = Job {
         receiver,
         control,
         started: Instant::now(),
         generation: 1,
         requests: Arc::clone(&requests),
         shutdown: Arc::clone(&shutdown),
+        handle: None,
     };
     let args = args.clone();
-    thread::spawn(move || {
+    job.handle = Some(thread::spawn(move || {
+        if let Some(previous) = previous {
+            let _ = previous.join();
+        }
         let run = || -> Result<()> {
+            if shutdown.cancelled.load(Ordering::Relaxed) {
+                return Ok(());
+            }
             let aspect = args.width as f32 / args.height as f32;
             let scene = Arc::new(if let Some(path) = &args.scene_file {
                 scene::load(path, aspect)?
             } else {
-                scene::preset(&args.scene, aspect)?
+                scene::preset_with_sun(&args.scene, aspect, args.sun_settings()?)?
             });
+            if shutdown.cancelled.load(Ordering::Relaxed) {
+                return Ok(());
+            }
             let cpu_device = format!("{} CPU threads", rayon::current_num_threads());
             #[cfg(target_os = "macos")]
             let (use_metal, device) = {
@@ -459,7 +483,7 @@ pub fn start(args: &Args) -> Job {
         if let Err(error) = run() {
             emit(&sender, 0, Event::Failed(format!("{error:#}")));
         }
-    });
+    }));
     job
 }
 

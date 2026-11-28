@@ -1,8 +1,8 @@
 //! Individually beveled mosaic tesserae beneath a closed, displaced water volume.
 use super::*;
 
-pub(super) const MIN: Vec3 = Vec3::new(-9.0, -1.46, 3.0);
-pub(super) const MAX: Vec3 = Vec3::new(3.0, 0.04, 9.0);
+pub(super) const MIN: Vec3 = Vec3::new(-2.8, -1.6, 1.0);
+pub(super) const MAX: Vec3 = Vec3::new(0.8, -0.10, 13.0);
 const PITCH: f32 = 0.04;
 
 pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
@@ -56,16 +56,16 @@ pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
     }
     // Each submerged tread is tiled; the shallow landing is at the house end.
     for i in 0..4 {
-        let y = -0.22 - i as f32 * 0.30;
+        let y = MAX.y - 0.26 - i as f32 * 0.30;
         let z = MIN.z + (i + 1) as f32 * 0.38;
         scene.add_box(
-            Vec3::new(1.1, MIN.y - 0.03, MIN.z),
+            Vec3::new(MAX.x - 1.9, MIN.y - 0.03, MIN.z),
             Vec3::new(MAX.x - 0.01, y, z),
             grout,
         );
         mosaic(
             scene,
-            Vec3::new(1.1, y, MIN.z + i as f32 * 0.38),
+            Vec3::new(MAX.x - 1.9, y, MIN.z + i as f32 * 0.38),
             Vec3::Z * 0.38,
             Vec3::X * 1.89,
             &blues,
@@ -75,7 +75,7 @@ pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
         );
         mosaic(
             scene,
-            Vec3::new(1.1, y - 0.30, z),
+            Vec3::new(MAX.x - 1.9, y - 0.30, z),
             Vec3::X * 1.89,
             Vec3::Y * 0.30,
             &blues,
@@ -85,23 +85,25 @@ pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
         );
     }
     // Coping joints continue the terrace grid and conceal the water's side faces.
-    for i in 0..13 {
-        let x = MIN.x - 0.5 + i as f32;
+    let coping_count = (width + 1.0).ceil() as u32;
+    let coping_pitch = (width + 1.0) / coping_count as f32;
+    for i in 0..coping_count {
+        let x = MIN.x - 0.5 + i as f32 * coping_pitch;
         for z in [MIN.z - 0.50, MAX.z] {
             scene.rounded_box(
-                Vec3::new(x + 0.003, 0.08, z),
-                Vec3::new(x + 0.997, 0.19, z + 0.50),
+                Vec3::new(x + 0.003, -0.06, z),
+                Vec3::new(x + coping_pitch - 0.003, 0.05, z + 0.50),
                 0.012,
                 coping,
             );
         }
     }
-    for i in 0..6 {
+    for i in 0..depth as u32 {
         let z = MIN.z + i as f32;
         for x in [MIN.x - 0.50, MAX.x] {
             scene.rounded_box(
-                Vec3::new(x, 0.08, z + 0.003),
-                Vec3::new(x + 0.50, 0.19, z + 0.997),
+                Vec3::new(x, -0.06, z + 0.003),
+                Vec3::new(x + 0.50, 0.05, z + 0.997),
                 0.012,
                 coping,
             );
@@ -113,13 +115,99 @@ pub(super) fn build(scene: &mut Scene, coping: usize) -> Result<()> {
         MAX,
         water,
         Waves {
-            amplitude: 0.024,
-            wavelength: 0.70,
+            amplitude: 0.007,
+            wavelength: 0.95,
             time: 2.3,
             resolution: 384,
         },
     )?;
+    // Suspended particles add weak forward scattering; dissolved water absorption
+    // remains on the dielectric. The binding prevents any haze above the waves.
+    scene.medium = Some(
+        crate::medium::Medium::new(
+            MIN - Vec3::Y * 0.02,
+            MAX + Vec3::Y * 0.03,
+            0.045,
+            Vec3::new(0.98, 0.99, 1.0),
+            0.65,
+            0.0,
+        )?
+        .in_dielectric(water)?,
+    );
+    underwater_lights(scene);
     Ok(())
+}
+
+/// Six sealed, recessed pool luminaires with real emitting apertures. The metal
+/// bezel and recess shape the beam; neither light cones nor screen glow are drawn.
+fn underwater_lights(scene: &mut Scene) {
+    let steel = scene.add_material(Material::metal(Vec3::splat(0.72), 0.23));
+    let gasket = scene.add_material(Material::matte(Vec3::splat(0.008)));
+    let emitter = scene.add_material(Material::light(Vec3::new(90.0, 95.0, 100.0)));
+    // A parallel optical plate immersed in water uses the relative glass/water IOR.
+    let lens = scene.add_material(Material::thin_glass(1.52 / 1.333));
+    for (x, normal) in [(MIN.x, Vec3::X), (MAX.x, -Vec3::X)] {
+        for i in 0..3 {
+            let center = Vec3::new(
+                x,
+                MAX.y - 0.55,
+                MIN.z + (i as f32 + 0.5) * (MAX.z - MIN.z) / 3.0,
+            );
+            let u = Vec3::Y;
+            let v = normal.cross(u);
+            let profile = [
+                (0.130, 0.005),
+                (0.135, 0.016),
+                (0.124, 0.038),
+                (0.099, 0.038),
+                (0.094, 0.030),
+                (0.094, 0.012),
+            ];
+            for segment in 0..64 {
+                let a = TAU * segment as f32 / 64.0;
+                let b = TAU * (segment + 1) as f32 / 64.0;
+                let radial_a = u * a.cos() + v * a.sin();
+                let radial_b = u * b.cos() + v * b.sin();
+                for pair in profile.windows(2) {
+                    let point =
+                        |(radius, depth), radial: Vec3| center + radial * radius + normal * depth;
+                    let corners = [
+                        point(pair[0], radial_a),
+                        point(pair[0], radial_b),
+                        point(pair[1], radial_b),
+                        point(pair[1], radial_a),
+                    ];
+                    for ids in [[0, 1, 2], [0, 2, 3]] {
+                        scene.primitives.push(Primitive::triangle(
+                            ids.map(|j| corners[j]),
+                            None,
+                            [Vec2::ZERO; 3],
+                            steel,
+                        ));
+                    }
+                }
+                for (radius, depth, material) in [(0.094, 0.011, emitter), (0.094, 0.029, lens)] {
+                    let origin = center + normal * depth;
+                    scene.primitives.push(Primitive::triangle(
+                        [
+                            origin,
+                            origin + radial_a * radius,
+                            origin + radial_b * radius,
+                        ],
+                        None,
+                        [Vec2::ZERO; 3],
+                        material,
+                    ));
+                }
+            }
+            for i in 0..4 {
+                let angle = TAU * (i as f32 + 0.5) / 4.0;
+                let screw = center + (u * angle.cos() + v * angle.sin()) * 0.116 + normal * 0.039;
+                scene.add_sphere(screw, 0.003, steel);
+                scene.add_sphere(screw + normal * 0.0025, 0.0012, gasket);
+            }
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -141,8 +229,11 @@ fn mosaic(
     for j in 0..nv {
         for i in 0..nu {
             let center = origin + du * (i as f32 + 0.5) + dv * (j as f32 + 0.5);
-            let gold =
-                motif && dolphin(Vec2::new((center.x + 3.1) / 1.65, (center.z - 6.1) / 1.65));
+            let gold = motif
+                && dolphin(Vec2::new(
+                    (center.z - (MIN.z + MAX.z) * 0.5) / 1.65,
+                    (center.x - (MIN.x + MAX.x) * 0.5) / 1.65,
+                ));
             let palette = if gold { golds } else { blues };
             let material = palette[(rng.uniform() * palette.len() as f32) as usize % palette.len()];
             // The grout is recessed 3–4 mm; a 0.7 mm bevel catches glints.

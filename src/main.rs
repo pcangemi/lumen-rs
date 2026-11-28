@@ -22,6 +22,12 @@ struct Args {
     scene: String,
     #[arg(long)]
     scene_file: Option<PathBuf>,
+    /// Coastal scene local solar time; defaults to 18.5 (18:30).
+    #[arg(long)]
+    time: Option<f32>,
+    /// Coastal sun direction in degrees: 0 = +Z, 90 = +X.
+    #[arg(long)]
+    sun_azimuth: Option<f32>,
     /// Load a camera and exposure saved by the viewer's F5 shortcut.
     #[arg(long)]
     viewpoint: Option<PathBuf>,
@@ -65,8 +71,27 @@ struct Args {
     #[arg(long)]
     export_comparison: Option<PathBuf>,
 }
+impl Args {
+    fn sun_settings(&self) -> Result<Option<scene::SunSettings>> {
+        if self.time.is_none() && self.sun_azimuth.is_none() {
+            return Ok(None);
+        }
+        ensure!(
+            self.scene_file.is_none(),
+            "Sun controls require the coastal-villa preset"
+        );
+        let defaults = scene::SunSettings::default();
+        let settings = scene::SunSettings {
+            hour: self.time.unwrap_or(defaults.hour),
+            azimuth: self.sun_azimuth.unwrap_or(defaults.azimuth),
+        };
+        settings.validate()?;
+        Ok(Some(settings))
+    }
+}
 fn main() -> Result<()> {
     let mut args = Args::parse();
+    args.sun_settings()?;
     if args.list_devices {
         println!(
             "CPU: {} available threads",
@@ -108,19 +133,28 @@ fn main() -> Result<()> {
     };
     settings.validate()?;
     let aspect = args.width as f32 / args.height as f32;
-    let mut scene = if let Some(path) = &args.scene_file {
-        scene::load(path, aspect)?
-    } else {
-        scene::preset(&args.scene, aspect)?
-    };
-    if let Some(path) = &args.viewpoint {
+    let viewpoint = if let Some(path) = &args.viewpoint {
         let scene_key = args.scene_file.as_ref().map_or_else(
             || args.scene.clone(),
             |path| path.to_string_lossy().into_owned(),
         );
-        let viewpoint = lumen_rs::navigation::Viewpoint::load(path, &scene_key, aspect)?;
-        scene.camera = viewpoint.camera;
-        args.exposure = viewpoint.exposure;
+        let view = lumen_rs::navigation::Viewpoint::load(path, &scene_key, aspect)?;
+        if let Some(sun) = view.sun {
+            args.time.get_or_insert(sun.hour);
+            args.sun_azimuth.get_or_insert(sun.azimuth);
+        }
+        Some(view)
+    } else {
+        None
+    };
+    let mut scene = if let Some(path) = &args.scene_file {
+        scene::load(path, aspect)?
+    } else {
+        scene::preset_with_sun(&args.scene, aspect, args.sun_settings()?)?
+    };
+    if let Some(view) = viewpoint {
+        scene.camera = view.camera;
+        args.exposure = view.exposure;
     }
     if let Some(path) = args.obj {
         scene.import_obj(&path, glam::Vec3::ZERO, args.obj_scale, 0.0, None)?;
@@ -188,6 +222,26 @@ fn main() -> Result<()> {
         result.stats.denoise_seconds = denoise_started.elapsed().as_secs_f64();
     }
     lumen_rs::output::save(&result, &args.output, args.exposure, args.exr)?;
+    lumen_rs::navigation::Viewpoint {
+        scene: args
+            .scene_file
+            .as_ref()
+            .map_or_else(|| args.scene.clone(), |p| p.to_string_lossy().into_owned()),
+        camera: scene.camera,
+        exposure: args.exposure,
+        sun: (args.scene_file.is_none() && args.scene == "coastal-villa").then(|| {
+            scene::SunSettings {
+                hour: args.time.unwrap_or(scene::SunSettings::default().hour),
+                azimuth: args
+                    .sun_azimuth
+                    .unwrap_or(scene::SunSettings::default().azimuth),
+            }
+        }),
+    }
+    .save(&args.output.with_file_name(format!(
+        "{}-view.json",
+        args.output.file_stem().unwrap().to_string_lossy()
+    )))?;
     println!(
         "{} | {:.2} s | {:.2} M camera samples/s | {:.1} average spp -> {}",
         result.stats.backend,

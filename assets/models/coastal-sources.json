@@ -392,5 +392,149 @@
         "sha256": "b904992f0d75da2c41edf832bbb838622cca076f48f7913065a152c3b640690e"
       }
     ]
+  },
+  {
+    "name": "japanese_cedar_planks",
+    "source": "https://polyhaven.com/a/japanese_cedar_planks",
+    "license": "CC0-1.0",
+    "resolution": "2K",
+    "kind": "texture",
+    "dimensions_mm": [
+      1130.000114440918,
+      1130.000114440918
+    ],
+    "authors": {
+      "Charlotte Baglioni": "Scanning",
+      "Rico Cilliers": "Processing "
+    },
+    "files": [
+      {
+        "path": "diff.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/japanese_cedar_planks/japanese_cedar_planks_diff_2k.jpg",
+        "sha256": "92fd3742f4744e6262e8093c5dfb919a6bbabac48fe672734d4cba7bc5a4aea3"
+      },
+      {
+        "path": "nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/japanese_cedar_planks/japanese_cedar_planks_nor_gl_2k.jpg",
+        "sha256": "8f9d6194b9345b9a89702a0a146edf70728a2dc2d23050b60260a1442a2df526"
+      },
+      {
+        "path": "rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/japanese_cedar_planks/japanese_cedar_planks_rough_2k.jpg",
+        "sha256": "4599cdbbdcc86b5c2bef6744fdaf662cb3742d05ae6f47515af545653e72a1d0"
+      }
+    ]
+  },
+  {
+    "name": "belfast_sunset_puresky",
+    "source": "https://polyhaven.com/a/belfast_sunset_puresky",
+    "license": "CC0-1.0",
+    "kind": "environment",
+    "resolution": "4K",
+    "authors": {
+      "Greg Zaal": "Processing",
+      "Dimitrios Savva": "Photography",
+      "Jarod Guest": "Sky edits"
+    },
+    "files": [
+      {
+        "path": "belfast_sunset_puresky.hdr",
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/belfast_sunset_puresky_4k.hdr",
+        "sha256": "cafc52b99ce15d84bd039826a0333f5ab0259d8c1f4feb2f7faf5fafa039108a"
+      }
+    ]
+  },
+  {
+    "name": "pine_bark",
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/pine_tree_01",
+    "license": "CC0",
+    "note": "Bark maps from the pine tree asset; no tree mesh downloaded.",
+    "files": [
+      {
+        "path": "diff.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_diff_2k.jpg",
+        "sha256": "359bb1be7aab30f5b79d391af9ef088503d6d135d529c9fc06bce60adf28ef60"
+      },
+      {
+        "path": "nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_nor_gl_2k.jpg",
+        "sha256": "5b0cc5c45f8f42c2bb7f20518f6a06485d4eaa5444380907916e278517cc5b1e"
+      },
+      {
+        "path": "rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pine_tree_01/pine_tree_01_bark_rough_2k.jpg",
+        "sha256": "4119f682ad926e28d2392391fb2e72c73d620fee8374b7b88fadc0ae33e4bc2a"
+      }
+    ]
+  },
+  {
+    "name": "the_sky_is_on_fire",
+    "kind": "environment",
+    "source": "https://polyhaven.com/a/the_sky_is_on_fire",
+    "license": "CC0",
+    "files": [
+      {
+        "path": "the_sky_is_on_fire.hdr",
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/the_sky_is_on_fire_8k.hdr",
+        "sha256": "1aa2fb96a87be9578e4b328675bb9baca8b3e5de9ee38544c2189909c09fb303"
+      }
+    ]
+  },
+  {
+    "name": "rustic_stone_wall",
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/rustic_stone_wall",
+    "license": "CC0",
+    "files": [
+      {
+        "path": "diff.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_diff_2k.jpg",
+        "sha256": "7f562fdf6b685e15a736f18b34b8f435f04a1065d2734a85ea1b9d9847f860dc"
+      },
+      {
+        "path": "nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_nor_gl_2k.jpg",
+        "sha256": "9367541088efd9e60752f9de400a719fa811bb7bb6334e6be2df3e9af7534847"
+      },
+      {
+        "path": "rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rustic_stone_wall/rustic_stone_wall_rough_2k.jpg",
+        "sha256": "517a3d1bc589313b849e8ddf46c0256f17edde11f81d553bbd46f8bbd345b3c7"
+      },
+      {
+        "path": "height.png",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rustic_stone_wall/rustic_stone_wall_disp_2k.png",
+        "sha256": "8bc57516620f7077efb8474dc1fdb31a4eb01561dca719e32a8bbbdb3b43b3fc"
+      }
+    ]
+  },
+  {
+    "name": "marble_01",
+    "kind": "texture",
+    "source": "https://polyhaven.com/a/marble_01",
+    "license": "CC0",
+    "files": [
+      {
+        "path": "diff.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_diff_2k.jpg",
+        "sha256": "d403786171716f86718bdd67eba923d4fb6125c0636bacef0e6a21dd5d623a48"
+      },
+      {
+        "path": "nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_nor_gl_2k.jpg",
+        "sha256": "d5e17ccb2913adbf28fcb781fddf0aa711259ddea6c1c918442f9a3589aa4660"
+      },
+      {
+        "path": "rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_rough_2k.jpg",
+        "sha256": "1b970e033856c93ee7390d947da5340e101b489fc8c1463354ea9e6655ce039a"
+      },
+      {
+        "path": "height.png",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/marble_01/marble_01_disp_2k.png",
+        "sha256": "d27d667db4e63e49c109f1afe74c00fcc7d9f579af8d611a441380985ab11587"
+      }
+    ]
   }
 ]

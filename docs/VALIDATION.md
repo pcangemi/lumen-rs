@@ -258,3 +258,31 @@ The follow-up suite passes **50 standard tests and 10 native Metal tests**. The 
 The [Full HD record-layout comparison](results/m1-pro-metal-records-fullhd.json) retained every pixel in twelve renders, but packing both records was slower at the median despite saving 150,564,032 bytes of GPU scene buffers. A separate [direct executable comparison](results/m1-pro-metal-visibility-fullhd.json) measured 31.453 seconds for the saved release versus 32.222 seconds with cached visibility classification. All six renders completed with zero invalid samples, and all three EXR comparisons had zero error. These experiments remain disabled by default; the follow-up does not establish another production speedup.
 
 The daylight exposure diagnostic completed at 1920 × 1080, 32 samples and 50 bounces, with zero invalid samples and `--exposure 1.5`. This changes the PNG/display transform, not the lighting, geometry or linear EXR. Its denoised image is a local development preview, not a converged final image or an isolated performance measurement. HDR environment importance sampling remains unimplemented.
+
+## Coastal sunset materials and submerged lighting
+
+The stepped coastal scene adds native-resolution stone displacement, individual
+beveled timber boards, imported window components, woven outdoor chairs and a
+photographed sunset environment. The six submerged pool apertures are area
+emitters behind parallel optical covers. Participating particles bind to the
+water material in the dielectric stack; absorption is evaluated on surface and
+volume segments and their visible direct-light connections.
+
+Validation passes 57 standard tests and 11 native Metal tests. The additional
+underwater test was also rerun with IOR 1.333: CPU and Metal mean absolute error
+was approximately 0.000001 in scene-linear RGB at 48 × 32, 1,024 samples and 12
+interactions. The index-matched absorption fixture agrees with the analytic
+Beer–Lambert expectation; paths outside the dielectric remain unattenuated.
+The all-preset GPU regression includes the coastal scene and checks production,
+experimental traversal, batch sizes and progressive/offline pixel equality.
+
+Formatting, Clippy with warnings denied, both release binaries, Metal shader
+compilation and Python syntax checks pass. Source checksums match for 31 bundled
+texture/environment files and five local model source records. UI tests cover
+lighting-button hit regions and legacy/new viewpoint serialization. Native mouse
+interaction with the lighting controls still requires desktop testing; drawing
+and serialization tests alone do not establish that behavior.
+
+These are correctness and asset checks, not a new performance speedup claim or
+a guarantee of photographic equivalence. The scene still uses ordinary path
+tracing for specular caustics, with no HDR environment importance sampler.

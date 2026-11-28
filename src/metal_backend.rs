@@ -26,7 +26,7 @@ struct Params {
     camera: Camera,
     sky: [f32; 4],
     horizon: [f32; 4],
-    environment: [f32; 4],
+    environment: [f32; 8],
     image: [u32; 4],
     config: [u32; 4],
     adaptive: [f32; 4],

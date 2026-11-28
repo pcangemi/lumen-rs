@@ -21,14 +21,17 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
     for depth in 0..max_depth {
         let surface_hit = scene.intersect(ray, f32::INFINITY, false);
         let surface_distance = surface_hit.as_ref().map_or(f32::INFINITY, |hit| hit.t);
-        if medium_count == 0
-            && let Some(medium) = &scene.medium
+        let dielectric = medium_count.checked_sub(1).map(|i| media[i]);
+        let absorption =
+            dielectric.map_or(Vec3::ZERO, |i| unpack_vec3(scene.materials[i].absorption));
+        let active_medium = scene.medium.as_ref().filter(|m| m.active_in(dielectric));
+        if let Some(medium) = active_medium
             && let Some(distance) = medium.sample(ray, surface_distance, rng)
         {
             let position = ray.at(distance);
-            throughput *= unpack_vec3(medium.scattering);
-            radiance +=
-                throughput * sample_volume_light(scene, medium, position, ray.direction, rng);
+            throughput *= (-absorption * distance).exp() * unpack_vec3(medium.scattering);
+            radiance += throughput
+                * sample_volume_light(scene, medium, position, ray.direction, absorption, rng);
             let direction = medium.sample_phase(ray.direction, rng);
             previous_pdf = medium.phase(ray.direction.dot(direction));
             previous_position = position;
@@ -38,7 +41,7 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
                 direction,
             };
             if depth >= 3 {
-                let survival = throughput.max_element().clamp(0.05, 0.95);
+                let survival = (throughput.max_element() * eta_scale).clamp(0.05, 0.95);
                 if rng.uniform() > survival {
                     break;
                 }
@@ -51,8 +54,7 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
             break;
         };
         if medium_count > 0 {
-            let absorb = unpack_vec3(scene.materials[media[medium_count - 1]].absorption);
-            throughput *= (-absorb * hit.t).exp();
+            throughput *= (-absorption * hit.t).exp();
         }
         let (material, n) = scene.surface_shading(&hit, -ray.direction);
         if material.is_light() {
@@ -158,10 +160,11 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
                                 [scene.primitives[light.primitive as usize].info[1] as usize]
                                 .emission,
                         );
-                        let transmittance = scene.medium.as_ref().map_or(1.0, |medium| {
+                        let transmittance = active_medium.map_or(1.0, |medium| {
                             medium.transmittance(ray, shadow.length(), rng)
                         });
                         radiance += throughput
+                            * (-absorption * shadow.length()).exp()
                             * transmittance
                             * visibility
                             * f
@@ -207,6 +210,7 @@ fn sample_volume_light(
     medium: &crate::medium::Medium,
     position: Vec3,
     forward: Vec3,
+    absorption: Vec3,
     rng: &mut Rng,
 ) -> Vec3 {
     if scene.lights.is_empty() {
@@ -242,5 +246,6 @@ fn sample_volume_light(
     let transmittance = medium.transmittance(ray, shadow.length(), rng);
     let emission = unpack_vec3(scene.materials[primitive.info[1] as usize].emission);
     emission
+        * (-absorption * shadow.length()).exp()
         * (transmittance * visibility * phase * power(pdf, phase * visibility) / pdf.max(1e-20))
 }

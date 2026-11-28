@@ -24,6 +24,9 @@ pub struct MediumDef {
     pub anisotropy: f32,
     #[serde(default)]
     pub noise_scale: f32,
+    /// Optional index of the closed dielectric containing the particles.
+    #[serde(default)]
+    pub dielectric: Option<usize>,
 }
 fn default_sky() -> [f32; 3] {
     [0.05; 3]
@@ -244,14 +247,19 @@ pub fn load(path: &Path, aspect: f32) -> Result<Scene> {
         }
     }
     if let Some(medium) = f.medium {
-        s.medium = Some(crate::medium::Medium::new(
+        let volume = crate::medium::Medium::new(
             medium.min.into(),
             medium.max.into(),
             medium.extinction,
             medium.albedo.into(),
             medium.anisotropy,
             medium.noise_scale,
-        )?);
+        )?;
+        s.medium = Some(if let Some(material) = medium.dielectric {
+            volume.in_dielectric(material)?
+        } else {
+            volume
+        });
     }
     s.finish()?;
     Ok(s)

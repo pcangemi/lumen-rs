@@ -134,7 +134,7 @@ struct Medium {
 };
 struct Params {
     Camera camera;
-    float4 sky, horizon, environment;
+    float4 sky, horizon, environment, environment_orientation;
     uint4 image, config;
     float4 adaptive;
     uint4 tile;
@@ -598,8 +598,10 @@ float3 environment_radiance(float3 direction, constant Params &params,
                             device const float4 *texels, device const uint4 *textures) {
     if (params.environment.x > 0) {
         uint index = uint(params.environment.x) - 1;
-        float u = atan2(direction.z, direction.x) / (2 * PI) + .5f + params.environment.z / (2 * PI);
-        float v = 1 - acos(clamp(direction.y, -1.0f, 1.0f)) / PI;
+        float4 q = params.environment_orientation;
+        float3 local = direction + 2 * cross(q.xyz, cross(q.xyz, direction) + q.w * direction);
+        float u = atan2(local.z, local.x) / (2 * PI) + .5f + params.environment.z / (2 * PI);
+        float v = 1 - acos(clamp(local.y, -1.0f, 1.0f)) / PI;
         float half_texel = .5f / float(textures[index].z);
         float3 radiance = texture_sample(texels, textures, index, float2(u, clamp(v, half_texel, 1 - half_texel))) * params.environment.y;
         float t = params.environment.w > 0 ? clamp(direction.y / params.environment.w, 0.0f, 1.0f) : 1.0f;
@@ -802,7 +804,7 @@ float3 sample_phase(Medium medium, float3 forward, thread uint &rng) {
 }
 float3 volume_light(device const Primitive *primitives, device const IntersectionPrimitive *geometry, device const Node *nodes,
                     device const Material *materials, device const Light *lights,
-                    constant Params &params, float3 position, float3 forward, thread uint &rng,
+                    constant Params &params, float3 position, float3 forward, float3 absorption, thread uint &rng,
                     device const float4 *texels, device const uint4 *textures) {
     if (params.config.z == 0)
         return float3(0);
@@ -843,7 +845,7 @@ float3 volume_light(device const Primitive *primitives, device const Intersectio
     if (visibility <= 0)
         return float3(0);
     float transmittance = medium_transmittance(params.medium, ray, length(shadow), rng);
-    return materials[primitive.info.y].emission.xyz *
+    return materials[primitive.info.y].emission.xyz * exp(-absorption * length(shadow)) *
            (transmittance * visibility * phase * power(pdf, phase * visibility) / max(pdf, 1e-20f));
 }
 float3 trace(device const Primitive *primitives, device const IntersectionPrimitive *geometry, device const Node *nodes,
@@ -858,21 +860,24 @@ float3 trace(device const Primitive *primitives, device const IntersectionPrimit
         Hit h;
         bool surface_found =
             intersect(primitives, geometry, nodes, ray, INFINITY, false, h, mats, texels, textures NATIVE_ARGUMENT);
-        float collision = medium_count == 0 ? medium_sample(params.medium, ray,
+        uint dielectric = medium_count > 0 ? media[medium_count - 1] + 1 : 0;
+        float3 absorption = dielectric > 0 ? mats[dielectric - 1].absorption.xyz : float3(0);
+        bool active_medium = params.medium.parameters.w == float(dielectric);
+        float collision = active_medium ? medium_sample(params.medium, ray,
                                                             surface_found ? h.t : INFINITY, rng)
                                             : -1;
         if (collision >= 0) {
             float3 position = ray.o + collision * ray.d;
-            beta *= params.medium.scattering.xyz;
+            beta *= exp(-absorption * collision) * params.medium.scattering.xyz;
             radiance += beta * volume_light(primitives, geometry, nodes, mats, lights, params, position,
-                                            ray.d, rng, texels, textures);
+                                            ray.d, absorption, rng, texels, textures);
             float3 direction = sample_phase(params.medium, ray.d, rng);
             prev_pdf = medium_phase(params.medium, dot(ray.d, direction));
             prev_p = position;
             delta = false;
             ray = {position, direction};
             if (depth >= 3) {
-                float survival = clamp(max3(beta), .05f, .95f);
+                float survival = clamp(max3(beta) * eta_scale, .05f, .95f);
                 if (random_float(rng) > survival)
                     break;
                 beta /= survival;
@@ -884,7 +889,7 @@ float3 trace(device const Primitive *primitives, device const IntersectionPrimit
             break;
         }
         if (medium_count > 0)
-            beta *= exp(-mats[media[medium_count - 1]].absorption.xyz * h.t);
+            beta *= exp(-absorption * h.t);
         Material m = mats[h.material];
         Hit shading_hit = h;
         surface_shading(m, shading_hit, -ray.d, primitives, geometry, texels, textures);
@@ -976,7 +981,8 @@ float3 trace(device const Primitive *primitives, device const IntersectionPrimit
                                                             mats, texels, textures);
                     if (visibility > 0)
                         radiance += beta *
-                                    medium_transmittance(params.medium, sr, length(shadow), rng) *
+                                    exp(-absorption * length(shadow)) *
+                                    (active_medium ? medium_transmittance(params.medium, sr, length(shadow), rng) : 1.0f) *
                                     visibility *
                                     f * mats[p.info.y].emission.xyz *
                                     (c * power(pdf, bsdf_pdf * visibility) / max(pdf, 1e-20f));

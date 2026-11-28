@@ -1,0 +1,82 @@
+[
+  {
+    "name": "courtyard_house",
+    "title": "Modern L Courtyard House",
+    "author": "supartwi",
+    "source": "https://www.blenderkit.com/asset-gallery-detail/19855261-e0b4-4785-a35b-96ce6eca1a28/",
+    "asset_id": "6f3a5f6e-f21d-4e99-83e3-d7c7170c8bf3",
+    "download_api": "https://www.blenderkit.com/api/v1/downloads/c09ca8df-9299-413b-bafe-d3a38a168fcc/",
+    "license": "royalty_free",
+    "license_url": "https://www.blenderkit.com/docs/licenses/",
+    "sha256": "71fed68e307f8b3b5e01b41568e43508d5f2f57d8a54778decf37f56c4d97b18",
+    "objects": null
+  },
+  {
+    "name": "coastal_pine",
+    "title": "Modern House",
+    "author": "Matteo Pascale",
+    "source": "https://www.blenderkit.com/asset-gallery-detail/80faeabe-bafd-4142-a992-bf0fa0c3c37c/",
+    "asset_id": "ae6d5079-1b31-47ca-a831-363853011fd6",
+    "download_api": "https://www.blenderkit.com/api/v1/downloads/41efc543-edbd-4453-88f8-3b872fac3e77/",
+    "license": "royalty_free",
+    "license_url": "https://www.blenderkit.com/docs/licenses/",
+    "sha256": "0b209f2055644137c80982de16eaf1d6da069435ec2891482953a17b9e5b6691",
+    "objects": [
+      "Sc Winter coniferous pine small 02"
+    ]
+  },
+  {
+    "name": "reni_lounge_chair",
+    "title": "Reni Lounge Chair",
+    "author": "Duy Ngo",
+    "source": "https://www.blenderkit.com/asset-gallery-detail/6715a22e-4ac5-42c5-8c3f-c3a0d01366e6/",
+    "asset_id": "b010ff4f-195f-49b2-86bd-c62e1ea59290",
+    "download_api": "https://www.blenderkit.com/api/v1/downloads/f205ce48-267d-40a9-a412-0947034eefa1/",
+    "license": "royalty_free",
+    "license_url": "https://www.blenderkit.com/docs/licenses/",
+    "sha256": "50e2b12ea94c8c60c7b8a28275fe615307782280e7502c3c289cc677892e3215",
+    "objects": null,
+    "bake_resolution": 4096
+  },
+  {
+    "name": "sun_lounger",
+    "title": "Sun Lounger",
+    "author": "Dal Roron",
+    "source": "https://www.blenderkit.com/asset-gallery-detail/965d0288-920e-4f52-8862-e010c8c77d36/",
+    "asset_id": "c4467dcb-fb3c-4fb2-b737-fd214c71c9d2",
+    "download_api": "https://www.blenderkit.com/api/v1/downloads/9ed78fce-3bed-4bb9-a04a-5e001ef86edc/",
+    "license": "royalty_free",
+    "license_url": "https://www.blenderkit.com/docs/licenses/",
+    "sha256": "5026974777396577552eed933d62490190d5a9c2af5b73f8e0db7d28adf4e76b",
+    "objects": null,
+    "bake_resolution": 2048
+  },
+  {
+    "name": "courtyard_glazing",
+    "title": "Modern L Courtyard House",
+    "author": "supartwi",
+    "source": "https://www.blenderkit.com/asset-gallery-detail/19855261-e0b4-4785-a35b-96ce6eca1a28/",
+    "asset_id": "6f3a5f6e-f21d-4e99-83e3-d7c7170c8bf3",
+    "download_api": "https://www.blenderkit.com/api/v1/downloads/c09ca8df-9299-413b-bafe-d3a38a168fcc/",
+    "license": "royalty_free",
+    "license_url": "https://www.blenderkit.com/docs/licenses/",
+    "sha256": "71fed68e307f8b3b5e01b41568e43508d5f2f57d8a54778decf37f56c4d97b18",
+    "objects": [
+      "Windows and Glazing",
+      "Doors and Frames"
+    ],
+    "selection_bounds": [
+      [
+        4.35,
+        -14.86,
+        0.44
+      ],
+      [
+        4.85,
+        -11.24,
+        3.21
+      ]
+    ],
+    "note": "Full source three-pane window bay; selected components retain their geometry and normals."
+  }
+]

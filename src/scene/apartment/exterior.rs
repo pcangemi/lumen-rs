@@ -42,6 +42,7 @@ pub(super) fn build(
         intensity: if night { 0.32 } else { 0.8 },
         rotation: -0.65,
         horizon_fade: 0.25,
+        orientation: glam::Quat::IDENTITY,
     });
     let sky = scene.add_material(Material::light(if night {
         Vec3::new(0.05, 0.09, 0.22)

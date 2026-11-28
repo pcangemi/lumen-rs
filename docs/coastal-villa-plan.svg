@@ -1,1 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 930" role="img" aria-labelledby="title desc"><title id="title">Coastal villa scene layout</title><desc id="desc">Simplified footprints of the villa, terrace, pool, furniture and planting, in meters. This is an original scene plan, not construction documentation.</desc><rect width="720" height="930" fill="#fff"/><g transform="translate(20 45)" font-family="Arial,sans-serif" font-size="13"><rect x="0" y="0" width="680" height="860" fill="#d9e2c7" stroke="#4a5155" stroke-width="1"/><rect x="0" y="0" width="50.0" height="860" fill="#83bdcf" stroke="#4a5155" stroke-width="1"/><rect x="60" y="60" width="480" height="620" fill="#eee8dc" stroke="#4a5155" stroke-width="1"/><rect x="159.0" y="96.49999999999999" width="362.0" height="327.0" fill="#d2c8b4" stroke="#4a5155" stroke-width="1"/><text x="340.0" y="260.0" text-anchor="middle">Imported villa footprint</text><rect x="162.0" y="413.0" width="350.0" height="53.0" fill="#b9a282" stroke="#4a5155" stroke-width="1"/><text x="337.0" y="439.49999999999994" text-anchor="middle">Covered terrace</text><rect x="90.0" y="490.0" width="260" height="140" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="100" y="500" width="240" height="120" fill="#4796b7" stroke="#4a5155" stroke-width="1"/><text x="220.0" y="560.0" text-anchor="middle">Blue mosaic pool · 12 × 6 m</text><rect x="380" y="520" width="80" height="80" fill="#d4b486" stroke="#4a5155" stroke-width="1"/><text x="420.0" y="560.0" text-anchor="middle">Loungers</text><rect x="150.0" y="436.0" width="40" height="31.200000000000003" fill="#d4b486" stroke="#4a5155" stroke-width="1"/><circle cx="108.0" cy="320" r="15" fill="#739164" stroke="#4a5155"/><circle cx="100" cy="130.0" r="15" fill="#739164" stroke="#4a5155"/><circle cx="582.0" cy="350.0" r="15" fill="#739164" stroke="#4a5155"/><circle cx="650.0" cy="596.0" r="15" fill="#739164" stroke="#4a5155"/><rect x="414.0" y="674.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="414.0" y="692.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="414.0" y="710.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="414.0" y="728.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="414.0" y="746.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="414.0" y="764.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="414.0" y="782.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><rect x="414.0" y="800.0" width="28.0" height="12.0" fill="#fcfaf5" stroke="#4a5155" stroke-width="1"/><text x="90" y="815">Lawn</text><text x="28" y="820" transform="rotate(-90 28 820)">Sea · 3.05 m below site</text></g><text x="20" y="25" font-family="Arial,sans-serif" font-size="18">Coastal villa · original scene layout</text><text x="20" y="925" font-family="Arial,sans-serif" font-size="12">Simplified footprints · 20 drawing units = 1 meter · not a construction plan</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 780" role="img" aria-labelledby="title desc">
+<title id="title">Stepped coastal villa layout</title><desc id="desc">Original scene footprint in meters, with two levels and six pool lights. Not a construction survey.</desc>
+<rect width="900" height="780" fill="#f8f7f3"/>
+<g font-family="Arial,sans-serif" fill="#243332"><text x="35" y="40" font-size="24">Stepped coastal villa</text><text x="35" y="66" font-size="14">Original scene layout · 20 drawing units = 1 m · not a surveyed building plan</text></g>
+<g transform="translate(410 320) scale(20)">
+<rect x="-19" y="-11" width="40" height="29" fill="#c5ccb3" stroke="#59635c" stroke-width="0.04"/>
+<rect x="-19" y="-11" width="1" height="29" fill="#8caabb" stroke="#59635c" stroke-width="0.04"/>
+<rect x="-4.3" y="-9" width="7.5" height="9.5" fill="#d8caba" stroke="#59635c" stroke-width="0.04"/>
+<rect x="1.3" y="0.5" width="14.9" height="13.5" fill="#d8caba" stroke="#59635c" stroke-width="0.04"/>
+<rect x="-4.3" y="0.5" width="1" height="13.5" fill="#d8caba" stroke="#59635c" stroke-width="0.04"/>
+<rect x="3.2" y="-9.8" width="9.8" height="7.8" fill="#a17650" stroke="#59635c" stroke-width="0.04"/>
+<rect x="12.9" y="-10" width="3.3" height="8" fill="#aba18a" stroke="#59635c" stroke-width="0.04"/>
+<rect x="-12" y="-6" width="7.7" height="9.5" fill="#ba9b7c" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.4" y="2.5" width="11.6" height="11.5" fill="#80966d" stroke="#59635c" stroke-width="0.04"/>
+<rect x="-3.3" y="0.5" width="4.6" height="13" fill="#eee4d3" stroke="#59635c" stroke-width="0.04"/>
+<rect x="-2.8" y="1" width="3.6" height="12" fill="#6ba5b3" stroke="#59635c" stroke-width="0.04"/>
+<rect x="-4.35" y="-8.5" width="0.25" height="22.5" fill="#95816d" stroke="#59635c" stroke-width="0.04"/>
+<circle cx="-2.8" cy="3" r="0.14" fill="#fffbdc" stroke="#36585c" stroke-width="0.04"/>
+<circle cx="-2.8" cy="7" r="0.14" fill="#fffbdc" stroke="#36585c" stroke-width="0.04"/>
+<circle cx="-2.8" cy="11" r="0.14" fill="#fffbdc" stroke="#36585c" stroke-width="0.04"/>
+<circle cx="0.8" cy="3" r="0.14" fill="#fffbdc" stroke="#36585c" stroke-width="0.04"/>
+<circle cx="0.8" cy="7" r="0.14" fill="#fffbdc" stroke="#36585c" stroke-width="0.04"/>
+<circle cx="0.8" cy="11" r="0.14" fill="#fffbdc" stroke="#36585c" stroke-width="0.04"/>
+<rect x="2.5" y="3" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="4" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="5" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="6" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="7" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="8" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="9" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="10" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="11" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="12" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+<rect x="2.5" y="13" width="1.1" height="0.55" fill="#ddd3c2" stroke="#59635c" stroke-width="0.04"/>
+</g><g font-family="Arial,sans-serif" font-size="14" text-anchor="middle" fill="#243332">
+<text x="572" y="190">Upper pavilion · floor 0 m</text>
+<text x="247" y="300">Guest pavilion · floor −3.25 m</text>
+<text x="570" y="480">Planted lawn</text>
+<text x="391" y="465">Pool</text>
+<text x="391" y="485">12 × 3.6 m</text>
+<text x="380" y="630">Three submerged lights on each long side</text>
+</g><text x="35" y="746" font-family="Arial,sans-serif" font-size="14">Sea west of x = −18 m · water level −3.4 m · pool nominal water level −0.1 m</text></svg>

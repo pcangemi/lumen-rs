@@ -31,6 +31,10 @@ pub enum Action {
     ToggleDenoise,
     Restart,
     Save,
+    SolarTime(f32),
+    SunAzimuth(f32),
+    LightingPreset(f32),
+    RestoreSun(crate::scene::SunSettings),
 }
 pub struct Button {
     pub rect: Rect,
@@ -72,6 +76,7 @@ pub struct ViewerState {
     pub finished: bool,
     pub last_tile: Option<Tile>,
     pub notice: String,
+    pub sun: Option<crate::scene::SunSettings>,
 }
 impl ViewerState {
     pub fn display_pixels(&self) -> &[Vec3] {
@@ -91,6 +96,7 @@ impl ViewerState {
         exposure: f32,
     ) -> Self {
         Self {
+            sun: (scene == "coastal-villa").then(crate::scene::SunSettings::default),
             preview: None,
             navigating: false,
             flying: false,
@@ -477,12 +483,76 @@ pub fn draw_cached(
         ("PRIMITIVES", state.primitives.to_string()),
         ("BVH NODES", state.bvh_nodes.to_string()),
     ];
+    let lighting_height = if let Some(sun) = state.sun {
+        let y = section_y + 106;
+        canvas.text(left, y, "COASTAL LIGHTING", MUTED, 1);
+        let minute = (sun.hour * 60.0).round() as u32 % 1440;
+        for (row, label, value, minus, plus) in [
+            (
+                0,
+                "SOLAR TIME",
+                format!("{:02}:{:02}", minute / 60, minute % 60),
+                Action::SolarTime(-0.25),
+                Action::SolarTime(0.25),
+            ),
+            (
+                1,
+                "SUN AZIMUTH",
+                format!("{:03.0} DEG", sun.azimuth),
+                Action::SunAzimuth(-15.0),
+                Action::SunAzimuth(15.0),
+            ),
+        ] {
+            let cy = y + 18 + row * 38;
+            canvas.text(left, cy, label, MUTED, 1);
+            canvas.text(left + 40, cy + 15, &value, TEXT, 1);
+            for (dx, text, action) in [(0, "-", minus), (row_width - 28, "+", plus)] {
+                let rect = Rect {
+                    x: left + dx,
+                    y: cy + 10,
+                    width: 28,
+                    height: 22,
+                };
+                canvas.rect(rect, 0x30383d);
+                canvas.text(rect.x + 10, rect.y + 7, text, ACCENT, 1);
+                buttons.push(Button { rect, action });
+            }
+        }
+        for (dx, label, hour) in [(0, "NOON", 12.0), (row_width / 2, "SUNSET", 18.5)] {
+            let rect = Rect {
+                x: left + dx,
+                y: y + 100,
+                width: row_width / 2 - 4,
+                height: 22,
+            };
+            canvas.rect(rect, 0x30383d);
+            canvas.text(rect.x + 10, rect.y + 7, label, TEXT, 1);
+            buttons.push(Button {
+                rect,
+                action: Action::LightingPreset(hour),
+            });
+        }
+        128
+    } else {
+        0
+    };
     for (i, (label, value)) in rows.iter().enumerate() {
+        if state.sun.is_some() {
+            let y = section_y + 108 + lighting_height + i * 21;
+            canvas.text(left, y, label, MUTED, 1);
+            canvas.text(left + 142, y, value, TEXT, 1);
+            continue;
+        }
         let y = section_y + 108 + i * 39;
         canvas.text(left, y, label, MUTED, 1);
         canvas.text(left, y + 15, value, TEXT, 2);
     }
-    let y = section_y + 396;
+    let y = section_y
+        + if state.sun.is_some() {
+            108 + lighting_height + rows.len() * 21 + 8
+        } else {
+            396
+        };
     for (i, (label, action)) in [
         (
             if state.paused {
@@ -519,7 +589,7 @@ pub fn draw_cached(
     if !state.notice.is_empty() {
         canvas.text(
             left,
-            section_y + 554,
+            y + 142,
             &state.notice.chars().take(28).collect::<String>(),
             ACCENT,
             1,
@@ -558,6 +628,37 @@ mod tests {
         let changed = draw_cached(&state, 640, 480, &mut cache).0;
         assert_ne!(original, changed);
         assert_eq!(changed, draw(&state, 640, 480).0);
+    }
+
+    #[test]
+    fn coastal_lighting_controls_are_reachable_without_overlapping_render_controls() {
+        let state = ViewerState::new(1920, 1080, 2048, 50, "coastal-villa", 0.0);
+        let (_, buttons) = draw(&state, 1280, 820);
+        let lighting: Vec<_> = buttons
+            .iter()
+            .filter(|b| {
+                matches!(
+                    b.action,
+                    Action::SolarTime(_) | Action::SunAzimuth(_) | Action::LightingPreset(_)
+                )
+            })
+            .collect();
+        assert_eq!(lighting.len(), 6);
+        for a in lighting {
+            assert!(a.rect.y + a.rect.height <= 820);
+            for b in &buttons {
+                if std::ptr::eq(a, b) {
+                    continue;
+                }
+                assert!(
+                    a.rect.x + a.rect.width <= b.rect.x
+                        || b.rect.x + b.rect.width <= a.rect.x
+                        || a.rect.y + a.rect.height <= b.rect.y
+                        || b.rect.y + b.rect.height <= a.rect.y,
+                    "Lighting control overlaps another button"
+                );
+            }
+        }
     }
 
     #[test]

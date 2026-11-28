@@ -62,6 +62,10 @@ def unpack(folder, name):
 def convert(record):
     name = record['name']
     folder = restore(record)
+    if record.get('kind') == 'environment':
+        for item in record['files']:
+            shutil.copyfile(folder / item['path'], ROOT / 'assets/environments' / item['path'])
+        return
     if record.get('kind') == 'texture':
         output = ROOT / 'assets/textures/coastal' / name
         output.mkdir(parents=True, exist_ok=True)
@@ -160,7 +164,7 @@ def convert(record):
         export(objects, data, slots, output, name, name)
 
 
-def export(objects, data, slots, output, library, name):
+def export(objects, data, slots, output, library, name, use_uv=True):
     points = [obj.matrix_world @ Vector(corner) for obj in objects for corner in obj.bound_box]
     lo = Vector(tuple(min(p[k] for p in points) for k in range(3)))
     hi = Vector(tuple(max(p[k] for p in points) for k in range(3)))
@@ -191,7 +195,7 @@ def export(objects, data, slots, output, library, name):
                     loop = mesh.loops[loop_index]
                     p = obj.matrix_world @ mesh.vertices[loop.vertex_index].co - center
                     n = (normal_matrix @ mesh.corner_normals[loop_index].vector).normalized()
-                    uv = mesh.uv_layers.active.data[loop_index].uv if mesh.uv_layers.active else (0, 0)
+                    uv = mesh.uv_layers.active.data[loop_index].uv if use_uv and mesh.uv_layers.active else (0, 0)
                     # glTF transforms use a top-left UV origin; OBJ uses bottom-left.
                     u, v = uv[0] * scale[0], (1 - uv[1]) * scale[1]
                     uv = (math.cos(angle) * u - math.sin(angle) * v + offset[0],

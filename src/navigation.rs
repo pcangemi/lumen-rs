@@ -115,6 +115,8 @@ pub struct Viewpoint {
     pub scene: String,
     pub camera: Camera,
     pub exposure: f32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sun: Option<crate::scene::SunSettings>,
 }
 
 impl Viewpoint {
@@ -133,6 +135,13 @@ impl Viewpoint {
             "Viewpoint belongs to scene {}",
             view.scene
         );
+        if let Some(sun) = view.sun {
+            ensure!(
+                view.scene == "coastal-villa",
+                "Sun settings require the coastal-villa preset"
+            );
+            sun.validate()?;
+        }
         let c = &mut view.camera;
         ensure!(
             bytemuck::cast_slice::<Camera, f32>(&[*c])
@@ -218,6 +227,37 @@ pub fn preview_cpu(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saved_views_keep_optional_lighting_and_load_legacy_files() {
+        let camera = Camera::new(
+            Vec3::new(0.0, 1.6, 5.0),
+            Vec3::Y,
+            45.0,
+            16.0 / 9.0,
+            0.0,
+            5.0,
+        );
+        let legacy = serde_json::json!({"scene": "studio", "camera": camera, "exposure": 0.5});
+        let view: Viewpoint = serde_json::from_value(legacy).unwrap();
+        assert!(view.sun.is_none());
+        let coastal = Viewpoint {
+            scene: "coastal-villa".into(),
+            camera,
+            exposure: -0.25,
+            sun: Some(crate::scene::SunSettings {
+                hour: 19.25,
+                azimuth: 225.0,
+            }),
+        };
+        let encoded = serde_json::to_vec(&coastal).unwrap();
+        let decoded: Viewpoint = serde_json::from_slice(&encoded).unwrap();
+        assert_eq!(decoded.sun, coastal.sun);
+        assert_eq!(
+            bytemuck::bytes_of(&decoded.camera),
+            bytemuck::bytes_of(&camera)
+        );
+    }
 
     #[test]
     fn walking_stays_level_and_rotation_preserves_lens() {

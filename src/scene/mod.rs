@@ -3,9 +3,11 @@ mod apartment;
 mod coastal_villa;
 mod file;
 mod presets;
+mod sun;
 mod water;
 pub use file::load;
-pub use presets::{PRESET_NAMES, preset};
+pub use presets::{PRESET_NAMES, preset, preset_with_sun};
+pub use sun::SunSettings;
 pub use water::Waves;
 
 use crate::{
@@ -49,6 +51,8 @@ pub struct EnvironmentMap {
     pub rotation: f32,
     /// Blend to the scene horizon below this elevation sine; zero disables fading.
     pub horizon_fade: f32,
+    /// World-to-environment rotation, before the legacy longitude offset.
+    pub orientation: glam::Quat,
 }
 impl Scene {
     fn empty(camera: Camera) -> Self {
@@ -66,13 +70,29 @@ impl Scene {
         }
     }
     pub fn finish(&mut self) -> Result<()> {
+        if let Some(medium) = self.medium {
+            let binding = medium.parameters[3];
+            ensure!(
+                binding.is_finite() && binding >= 0.0 && binding.fract() == 0.0,
+                "Invalid medium material binding"
+            );
+            if binding > 0.0 {
+                let material = self.materials.get(binding as usize - 1);
+                ensure!(
+                    material.is_some_and(|m| m.is_glass() && !m.is_thin_glass()),
+                    "A participating medium must bind to a closed dielectric material"
+                );
+            }
+        }
         if let Some(map) = self.environment_map {
             ensure!(
                 map.texture < self.textures.descriptors.len()
                     && map.intensity.is_finite()
                     && map.intensity >= 0.0
                     && map.rotation.is_finite()
-                    && (0.0..=1.0).contains(&map.horizon_fade),
+                    && (0.0..=1.0).contains(&map.horizon_fade)
+                    && map.orientation.is_finite()
+                    && (map.orientation.length_squared() - 1.0).abs() < 1e-4,
                 "Invalid environment map"
             );
         }
@@ -333,9 +353,11 @@ impl Scene {
     }
     pub fn environment(&self, d: Vec3) -> Vec3 {
         if let Some(map) = self.environment_map {
-            let u =
-                d.z.atan2(d.x) / std::f32::consts::TAU + 0.5 + map.rotation / std::f32::consts::TAU;
-            let v = 1.0 - d.y.clamp(-1.0, 1.0).acos() / std::f32::consts::PI;
+            let local = map.orientation * d;
+            let u = local.z.atan2(local.x) / std::f32::consts::TAU
+                + 0.5
+                + map.rotation / std::f32::consts::TAU;
+            let v = 1.0 - local.y.clamp(-1.0, 1.0).acos() / std::f32::consts::PI;
             let half_texel = 0.5 / self.textures.descriptors[map.texture][2] as f32;
             let radiance = self.textures.sample(
                 map.texture,
@@ -352,13 +374,17 @@ impl Scene {
             .lerp(self.sky, (d.y * 0.5 + 0.5).clamp(0.0, 1.0))
     }
     #[cfg(target_os = "macos")]
-    pub(crate) fn packed_environment(&self) -> [f32; 4] {
-        self.environment_map.map_or([0.0; 4], |map| {
+    pub(crate) fn packed_environment(&self) -> [f32; 8] {
+        self.environment_map.map_or([0.0; 8], |map| {
             [
                 (map.texture + 1) as f32,
                 map.intensity,
                 map.rotation,
                 map.horizon_fade,
+                map.orientation.x,
+                map.orientation.y,
+                map.orientation.z,
+                map.orientation.w,
             ]
         })
     }

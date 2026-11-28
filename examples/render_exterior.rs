@@ -42,6 +42,7 @@ fn main() -> Result<()> {
         scene: name.into(),
         camera: scene.camera,
         exposure: 0.0,
+        sun: None,
     }
     .save(Path::new(&format!("{base}-view.json")))?;
     #[cfg(target_os = "macos")]

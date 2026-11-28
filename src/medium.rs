@@ -17,10 +17,27 @@ pub struct Medium {
     pub max: [f32; 4],
     /// RGB single-scattering albedo; w selects homogeneous (0), cloud (1) or incense (2).
     pub scattering: [f32; 4],
-    /// Cloud: noise scale. Incense: source x/z, height and reserved value.
+    /// xyz: cloud noise scale, or incense source x/z and height.
+    /// w: containing dielectric material plus one; zero selects air.
     pub parameters: [f32; 4],
 }
 impl Medium {
+    /// Restrict collisions to paths inside a closed dielectric with this material.
+    /// Dissolved absorption remains on the dielectric; these coefficients describe
+    /// additional suspended particles, so attenuation is not counted twice.
+    pub fn in_dielectric(mut self, material: usize) -> Result<Self> {
+        ensure!(
+            material < 16_777_216,
+            "Medium material index cannot be represented exactly"
+        );
+        self.parameters[3] = (material + 1) as f32;
+        Ok(self)
+    }
+
+    pub fn active_in(&self, dielectric: Option<usize>) -> bool {
+        self.parameters[3] == dielectric.map_or(0.0, |index| (index + 1) as f32)
+    }
+
     /// A stationary, art-directed smoke plume transported as a participating medium.
     pub fn incense(source: Vec3, height: f32, extinction: f32) -> Result<Self> {
         ensure!(

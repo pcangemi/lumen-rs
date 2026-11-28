@@ -26,6 +26,7 @@ fn environment_fixture() -> scene::Scene {
         intensity: 0.5,
         rotation: 0.0,
         horizon_fade: 0.0,
+        orientation: glam::Quat::IDENTITY,
     });
     scene.finish().unwrap();
     scene
@@ -52,6 +53,15 @@ fn hdr_environment_preserves_radiance_and_clamps_poles() {
     assert_eq!(scene.environment(Vec3::Z).x, 1.25);
     scene.environment_map.as_mut().unwrap().rotation = std::f32::consts::FRAC_PI_2;
     assert_eq!(scene.environment(Vec3::X).x, 1.25);
+
+    let mut rotated = environment_fixture();
+    rotated.environment_map.as_mut().unwrap().orientation =
+        glam::Quat::from_rotation_z(std::f32::consts::FRAC_PI_2);
+    assert!((rotated.environment(Vec3::X) - Vec3::new(2.0, 0.0, 0.0)).length() < 1e-6);
+    assert!((rotated.environment(-Vec3::X) - Vec3::new(0.0, 1.0, 0.0)).length() < 1e-6);
+    rotated.environment_map.as_mut().unwrap().orientation =
+        glam::Quat::from_xyzw(0.0, 0.0, 0.0, 2.0);
+    assert!(rotated.finish().is_err());
 }
 
 #[cfg(target_os = "macos")]
@@ -65,6 +75,7 @@ fn metal_hdr_environment_matches_cpu() {
     let map = scene.environment_map.as_mut().unwrap();
     map.rotation = 0.37;
     map.horizon_fade = 0.4;
+    map.orientation = glam::Quat::from_rotation_z(0.63) * glam::Quat::from_rotation_x(-0.28);
     let settings = RenderSettings {
         width: 24,
         height: 16,
@@ -1585,5 +1596,111 @@ fn metal_dense_records_and_pixel_order_preserve_odd_tiles() {
             assert_eq!(actual.stats.invalid_samples, 0);
         }
         assert!(candidate.scene_buffer_bytes() < reference.scene_buffer_bytes());
+    }
+}
+
+/// An index-matched vessel isolates volume transport from Fresnel probabilities.
+fn particle_vessel(albedo: Vec3) -> scene::Scene {
+    use lumen_rs::{camera::Camera, medium::Medium};
+    let mut s = scene::preset("studio", 1.5).unwrap();
+    s.primitives.clear();
+    s.environment_map = None;
+    s.camera = Camera::new(Vec3::new(0.0, 0.0, -3.0), Vec3::ZERO, 18.0, 1.5, 0.0, 3.0);
+    s.materials.clear();
+    s.sky = Vec3::ZERO;
+    s.horizon = Vec3::ZERO;
+    let water = s.add_material(Material::glass(1.0, Vec3::new(0.2, 0.4, 0.7)));
+    s.add_box(-Vec3::ONE, Vec3::ONE, water);
+    let light = s.add_material(Material::light(Vec3::ONE));
+    s.add_quad(
+        Vec3::new(-5.0, -5.0, 2.0),
+        Vec3::X * 10.0,
+        Vec3::Y * 10.0,
+        light,
+    );
+    // Deliberately oversize the bounds: only the dielectric interior may scatter.
+    s.medium = Some(
+        Medium::new(Vec3::splat(-4.0), Vec3::splat(4.0), 0.6, albedo, 0.4, 0.0)
+            .unwrap()
+            .in_dielectric(water)
+            .unwrap(),
+    );
+    s.finish().unwrap();
+    s
+}
+
+#[test]
+fn dielectric_particles_preserve_beer_absorption_and_do_not_fog_the_air() {
+    let s = particle_vessel(Vec3::ZERO);
+    let ray = Ray {
+        origin: Vec3::new(0.0, 0.0, -3.0),
+        direction: Vec3::Z,
+    };
+    let trials = 60_000;
+    let estimate = (0..trials)
+        .map(|i| lumen_rs::integrator::trace(&s, ray, &mut Rng::new(i, 0, 771), 8))
+        .sum::<Vec3>()
+        / trials as f32;
+    let expected = (-2.0 * Vec3::new(0.8, 1.0, 1.3)).exp();
+    assert!(
+        (estimate - expected).abs().max_element() < 0.009,
+        "Combined dissolved/particle absorption: {estimate:?}, expected {expected:?}"
+    );
+    let air_ray = Ray {
+        origin: Vec3::new(2.0, 0.0, -3.0),
+        ..ray
+    };
+    for i in 0..100 {
+        let value = lumen_rs::integrator::trace(&s, air_ray, &mut Rng::new(i, 0, 8), 8);
+        assert_eq!(
+            value,
+            Vec3::ONE,
+            "Bound particles must not affect air paths"
+        );
+    }
+    let mut invalid = s;
+    invalid.medium.as_mut().unwrap().parameters[3] = 2.0; // Emissive material, not glass.
+    assert!(invalid.finish().is_err());
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+#[ignore = "requires a Metal GPU accessible to the test process"]
+fn metal_dielectric_particles_match_cpu_transport() {
+    for (albedo, ior) in [
+        (Vec3::ZERO, 1.0),
+        (Vec3::splat(0.98), 1.0),
+        (Vec3::splat(0.98), 1.333),
+    ] {
+        let mut s = particle_vessel(albedo);
+        s.materials[0].surface[3] = ior;
+        s.finish().unwrap();
+        let cfg = RenderSettings {
+            width: 48,
+            height: 32,
+            samples: 1024,
+            max_depth: 12,
+            ..Default::default()
+        };
+        let cpu = render::cpu(&s, cfg).unwrap();
+        let gpu = lumen_rs::metal_backend::render(&s, cfg).unwrap();
+        assert_eq!(gpu.stats.invalid_samples, 0);
+        let mean = |pixels: &[Vec3]| pixels.iter().copied().sum::<Vec3>() / pixels.len() as f32;
+        let a = mean(&cpu.pixels);
+        let b = mean(&gpu.pixels);
+        assert!(a.min_element() > 0.01 && a.max_element() < 0.85);
+        assert!(
+            ((a - b).abs() / a).max_element() < 0.04,
+            "Underwater CPU {a:?}, Metal {b:?}, albedo {albedo:?}"
+        );
+        let error = cpu
+            .pixels
+            .iter()
+            .zip(&gpu.pixels)
+            .map(|(a, b)| (*a - *b).abs().max_element())
+            .sum::<f32>()
+            / cpu.pixels.len() as f32;
+        assert!(error < 0.025, "Underwater transport MAE {error}");
+        println!("underwater albedo {albedo:?}: CPU {a:?}, Metal {b:?}, MAE {error:.6}");
     }
 }

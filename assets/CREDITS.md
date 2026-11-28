@@ -100,7 +100,7 @@ density field rendered with the engine's participating-medium transport.
 
 ## Coastal villa
 
-- **Modern four-bedroom villa with pool**, [Innerscene](https://www.innerscene.com/tools/library/3d-parts/modern-four-bedroom-villa-with-pool-3d-model-ec51544e), **CC0**. The source building, interior rooms, doors, glazing and fittings are retained. Its original pool and timber deck are replaced by this project's tiled basin and terrace. Materials are adapted to pale mineral plaster, stone and timber; small construction bevels and a timber-lined canopy are added. This is an adapted architectural model, not a scan of a Californian property.
+- **Earlier villa asset retained in the library: Modern four-bedroom villa with pool**, [Innerscene](https://www.innerscene.com/tools/library/3d-parts/modern-four-bedroom-villa-with-pool-3d-model-ec51544e), **CC0**. The source building, interior rooms, doors, glazing and fittings are retained. Its original pool and timber deck are replaced by this project's tiled basin and terrace. Materials are adapted to pale mineral plaster, stone and timber; small construction bevels and a timber-lined canopy are added. This is an adapted architectural model, not a scan of a Californian property.
 - **Pool Deck Set** and **Canopy Daybed**, [vinish.dev](https://vinish.dev/free-3d-models/outdoor-furniture), **CC BY 4.0**. Original full source meshes and texture pixels; see their bundled modification notices.
 - **Outdoor Table Chair Set 01**, **Coast Line 02**, **Grass Bermuda 01**, **Potted Plant 04**, **Quiver Tree 01** and **Shrub 04**, [Poly Haven](https://polyhaven.com/models), **CC0**. Full source geometry, 2K source maps and original UVs/normals. Grass variants are exported individually and scattered. Separate source opacity maps restore the grass and shrub cutouts omitted by their glTF exports. The coastline preserves all 756,940 source triangles. Source plant scales and placement are adapted for the landscape.
 - **White Sandstone Blocks 02**, **White Plaster 02**, **Grass Ground**, **Oak Wood Planks** and **Concrete Floor Worn 001**, [Poly Haven](https://polyhaven.com/textures), **CC0**. Original 2K color, OpenGL normal and roughness maps. The scene adjusts material tint and color-map blend strength; source pixels are not repainted.
@@ -117,3 +117,24 @@ landscape layout and wave geometry are original project work. The architectural
 composition is informed by the [Carmel Beach House by MIST/EYRC](https://www.mistarchitects.com/carmelbeachhouse),
 particularly its deep overhangs, mineral palette and connection between glazing,
 terrace and water. No reference photographs or architectural drawings are redistributed.
+
+### Stepped sunset villa revision
+
+- **Modern L Courtyard House**, by **supartwi** ([source](https://www.blenderkit.com/asset-gallery-detail/19855261-e0b4-4785-a35b-96ce6eca1a28/)): complete window-bay components are extracted and reused in the original stepped pavilions. The current scene does not use the previous Innerscene building layout.
+- **Modern House**, by **Matteo Pascale** ([source](https://www.blenderkit.com/asset-gallery-detail/80faeabe-bafd-4142-a992-bf0fa0c3c37c/)): the full 75,547-triangle `Sc Winter coniferous pine small 02` mesh is extracted. Unused non-finite UVs are discarded; geometry/normals are retained. Foliage color and bark shading are adapted, with Poly Haven pine bark maps.
+- **Reni Lounge Chair**, by **Duy Ngo** ([source](https://www.blenderkit.com/asset-gallery-detail/6715a22e-4ac5-42c5-8c3f-c3a0d01366e6/)): 233,520 triangles; full woven geometry and native UVs. Color/roughness/tangent-normal graphs baked to 4K, without lighting.
+- **Sun Lounger**, by **Dal Roron** ([source](https://www.blenderkit.com/asset-gallery-detail/965d0288-920e-4f52-8862-e010c8c77d36/)): 16,636 triangles; full mesh, material channels baked to 2K without lighting.
+
+These four BlenderKit sources are free to download under the provider's
+[royalty-free license](https://www.blenderkit.com/docs/licenses/), not CC0.
+Original files, extracted geometry and derived maps remain local in `.runtime/`
+and are not redistributed. The repository includes provenance, checksums and the
+preparation script in `models/coastal-local-sources.json` and
+`scripts/prepare-coastal-local-assets.py`. Rendered images are the published output.
+
+- **Rustic Stone Wall**, **Marble 01**, **Japanese Cedar Planks**, and the bark maps from **Pine Tree 01**, [Poly Haven](https://polyhaven.com), **CC0**: native 2K color, OpenGL normals and roughness; 16-bit source displacement for the stone and paving. Heights are turned into actual geometry; timber boards use source grain maps with modeled joints and bevels. Original pixels are retained.
+- **The Sky Is On Fire**, [Poly Haven](https://polyhaven.com/a/the_sky_is_on_fire), **CC0**: native 8K HDR panorama for sunset illumination. **Belfast Sunset (Pure Sky)** is retained as an alternative source in the library. Daylight reuses the previously credited Kloofendal environment.
+
+The stepped architecture, pool luminaires, material relief meshes, water clarity
+settings and site composition are original project adaptations. Reference
+photographs and building plans are not redistributed.

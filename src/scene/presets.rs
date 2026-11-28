@@ -1,4 +1,4 @@
-//! Built-in demonstration scenes; bundled assets require no runtime downloads.
+//! Built-in scenes; licensed coastal models require the documented local preparation step.
 use super::*;
 
 pub const PRESET_NAMES: [&str; 7] = [
@@ -12,6 +12,17 @@ pub const PRESET_NAMES: [&str; 7] = [
 ];
 
 pub fn preset(name: &str, aspect: f32) -> Result<Scene> {
+    preset_with_sun(name, aspect, None)
+}
+
+pub fn preset_with_sun(name: &str, aspect: f32, sun: Option<SunSettings>) -> Result<Scene> {
+    ensure!(
+        sun.is_none() || name == "coastal-villa",
+        "Sun controls are currently available for coastal-villa"
+    );
+    if let Some(sun) = sun {
+        sun.validate()?;
+    }
     let mut s = match name {
         "studio" => studio(aspect)?,
         "interior" => super::apartment::build(aspect, super::apartment::Lighting::Day)?,
@@ -19,7 +30,7 @@ pub fn preset(name: &str, aspect: f32) -> Result<Scene> {
         "interior-neon" => super::apartment::build(aspect, super::apartment::Lighting::NightNeon)?,
         "outdoor" => outdoor(aspect)?,
         "clouds" => clouds(aspect)?,
-        "coastal-villa" => super::coastal_villa::build(aspect)?,
+        "coastal-villa" => super::coastal_villa::build(aspect, sun.unwrap_or_default())?,
         _ => bail!(
             "Unknown scene: {name}. Choose studio, interior, interior-night, interior-neon, outdoor, clouds, or coastal-villa"
         ),

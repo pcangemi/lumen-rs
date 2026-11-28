@@ -35,6 +35,12 @@ struct Args {
     scene: String,
     #[arg(long)]
     scene_file: Option<PathBuf>,
+    /// Coastal scene local solar time; defaults to 18.5 (18:30).
+    #[arg(long)]
+    time: Option<f32>,
+    /// Coastal sun direction in degrees: 0 = +Z, 90 = +X.
+    #[arg(long)]
+    sun_azimuth: Option<f32>,
     /// Restore a saved camera and exposure on startup.
     #[arg(long)]
     viewpoint: Option<PathBuf>,
@@ -73,6 +79,23 @@ struct Args {
     raw: bool,
 }
 impl Args {
+    fn sun_settings(&self) -> Result<Option<scene::SunSettings>> {
+        if self.time.is_none() && self.sun_azimuth.is_none() {
+            return Ok(None);
+        }
+        ensure!(
+            self.scene_file.is_none(),
+            "Sun controls require the coastal-villa preset"
+        );
+        let defaults = scene::SunSettings::default();
+        let settings = scene::SunSettings {
+            hour: self.time.unwrap_or(defaults.hour),
+            azimuth: self.sun_azimuth.unwrap_or(defaults.azimuth),
+        };
+        settings.validate()?;
+        Ok(Some(settings))
+    }
+
     fn settings(&self) -> RenderSettings {
         RenderSettings {
             width: self.width,
@@ -241,6 +264,7 @@ fn reset_accumulation(state: &mut ViewerState, preview: bool) {
 
 fn main() -> Result<()> {
     let mut args = Args::parse();
+    args.sun_settings()?;
     args.settings().validate()?;
     let initial_view = if let Some(path) = &args.viewpoint {
         let key = args.scene_file.as_ref().map_or_else(
@@ -249,6 +273,10 @@ fn main() -> Result<()> {
         );
         let view = Viewpoint::load(path, &key, args.width as f32 / args.height as f32)?;
         args.exposure = view.exposure;
+        if let Some(sun) = view.sun {
+            args.time.get_or_insert(sun.hour);
+            args.sun_azimuth.get_or_insert(sun.azimuth);
+        }
         Some(view.camera)
     } else {
         None
@@ -268,7 +296,7 @@ fn main() -> Result<()> {
         let mut scene = if let Some(path) = &args.scene_file {
             scene::load(path, aspect)?
         } else {
-            scene::preset(&args.scene, aspect)?
+            scene::preset_with_sun(&args.scene, aspect, args.sun_settings()?)?
         };
         if let Some(camera) = initial_view {
             scene.camera = camera;
@@ -281,6 +309,9 @@ fn main() -> Result<()> {
             &args.scene,
             args.exposure,
         );
+        if state.sun.is_some() {
+            state.sun = Some(args.sun_settings()?.unwrap_or_default());
+        }
         state.backend = "CPU / Rayon".into();
         state.device = format!("{} CPU threads", rayon::current_num_threads());
         state.primitives = scene.primitives.len();
@@ -330,6 +361,9 @@ fn main() -> Result<()> {
         &args.scene,
         args.exposure,
     );
+    if state.sun.is_some() {
+        state.sun = Some(args.sun_settings()?.unwrap_or_default());
+    }
     let mut job = start(&args);
     if let Some(camera) = initial_view {
         job.request(camera, false);
@@ -381,6 +415,7 @@ fn main() -> Result<()> {
         let looking = input.looking;
         let mouse = window.get_mouse_pos(MouseMode::Discard);
         let mut moved = false;
+        let mut restored_sun = None;
         if let (Some(nav), Some(scene)) = (&mut navigator, &navigation_scene) {
             if input.active {
                 if looking && let (Some((x, y)), Some((px, py))) = (mouse, last_mouse) {
@@ -420,6 +455,7 @@ fn main() -> Result<()> {
                         scene: scene_key.clone(),
                         camera: nav.camera,
                         exposure: state.exposure,
+                        sun: state.sun,
                     })
                     .save(&view_path)
                     {
@@ -442,6 +478,9 @@ fn main() -> Result<()> {
                         Ok(view) => {
                             nav.camera = view.camera;
                             state.exposure = view.exposure;
+                            if view.sun.is_some() && view.sun != state.sun {
+                                restored_sun = view.sun;
+                            }
                             moved = true;
                         }
                         Err(error) => {
@@ -516,6 +555,9 @@ fn main() -> Result<()> {
             state.navigating = false;
             last_motion = None;
         }
+        if let Some(sun) = restored_sun {
+            action = Some(Action::RestoreSun(sun));
+        }
         match action {
             Some(Action::ToggleDenoise) => {
                 state.show_filtered = !state.show_filtered;
@@ -533,15 +575,54 @@ fn main() -> Result<()> {
                     frame_cache.invalidate();
                 }
             }
+            Some(
+                lighting @ (Action::SolarTime(_)
+                | Action::SunAzimuth(_)
+                | Action::LightingPreset(_)
+                | Action::RestoreSun(_)),
+            ) if state.sun.is_some() => {
+                let mut sun = state.sun.unwrap();
+                match lighting {
+                    Action::SolarTime(delta) => sun.hour = (sun.hour + delta).rem_euclid(24.0),
+                    Action::SunAzimuth(delta) => {
+                        sun.azimuth = (sun.azimuth + delta).rem_euclid(360.0)
+                    }
+                    Action::LightingPreset(hour) => sun.hour = hour,
+                    Action::RestoreSun(saved) => sun = saved,
+                    _ => unreachable!(),
+                }
+                args.time = Some(sun.hour);
+                args.sun_azimuth = Some(sun.azimuth);
+                state.sun = Some(sun);
+                let camera = navigator
+                    .as_ref()
+                    .map(|nav| nav.camera)
+                    .or(restore_initial_view);
+                let previous = job.stop();
+                job = worker::start_after(&args, previous);
+                if let Some(camera) = camera {
+                    job.request(camera, false);
+                }
+                restore_initial_view = camera;
+                navigator = None;
+                navigation_scene = None;
+                last_motion = None;
+                latest_preview = 0;
+                reset_accumulation(&mut state, false);
+                state.status = "UPDATING LIGHTING".into();
+                frame_cache.invalidate();
+            }
             Some(Action::Scene(_)) => {
                 if let Some(Action::Scene(index)) = action {
                     args.scene = scene::PRESET_NAMES[index].into();
                     args.scene_file = None;
                     args.viewpoint = None;
+                    args.time = None;
+                    args.sun_azimuth = None;
                 }
                 args.exposure = state.exposure;
-                job.control.cancelled.store(true, Ordering::Relaxed);
-                job = start(&args);
+                let previous = job.stop();
+                job = worker::start_after(&args, previous);
                 navigator = None;
                 navigation_scene = None;
                 last_motion = None;

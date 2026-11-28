@@ -88,3 +88,5 @@ The standard suite checks BVH traversal against brute force, parallel slab bound
 Native-window input requires a desktop session, and Metal execution requires an accessible GPU. The headless UI preview and shader compilation do not establish those runtime properties. The optional OIDN test checks noise reduction against a known constant field. The ignored GPU tests cover all six presets, batch invariance, partial tiles, adaptive stopping, camera resets, cancellation and lossless layout variants on an accessible device.
 
 A dependency of the Metal binding (`block` 0.1.6) emits an upstream future-compatibility warning on the current Rust toolchain; project code passes Clippy without warnings.
+
+Participating media may bind to a closed dielectric material using the reserved fourth parameter. The active nested material controls collisions and shadow extinction, so pool particles do not affect air. Dissolved RGB absorption is evaluated independently, including the segment before a volume collision and direct-light connections.
