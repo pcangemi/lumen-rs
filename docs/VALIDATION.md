@@ -362,3 +362,29 @@ invalid samples and relative pixel error 0.000019. The check is included in
 Clippy with warnings denied and release builds pass. The transport shader is
 unchanged; the opal surface uses the existing thin diffuse-transmission BSDF,
 not volumetric plastic scattering.
+
+[The code revision passed macOS CI](https://github.com/pcangemi/lumen-rs/actions/runs/46248730562),
+including release binaries and the render/viewer smoke checks. The final lamp
+close-up and the base water-level view use Full HD, 512 samples, 50 maximum
+interactions and seed 42. Raw PNGs and linear EXRs are retained locally alongside
+the denoised outputs. The scene contains 12,028,594 primitives, 446 emissive
+primitives and 67 textures; packed scene data occupies 6,592,587,712 bytes.
+These are visual validation runs, not controlled performance comparisons.
+
+| View | Transport | Denoise | Longest GPU command | Invalid samples |
+| --- | ---: | ---: | ---: | ---: |
+| Lamp close-up | 505.10 s | 3.16 s | 29.25 ms | 0 |
+| Water level, including regional refinement | 356.14 s | 3.10 s | 24.84 ms | 0 |
+
+The distant globe retained visible sampling noise at 512 samples. The published
+water-level image therefore uses 4,096 samples in the 96 × 80 region beginning
+at pixel (1040, 450), while every other pixel retains its original 512 samples.
+Average sampling is 525.274 spp. The base transport took 333.34 s; extra region
+transport took 22.80 s, followed by full-image denoising. The JSON records both
+budgets and the region coordinates. The original uniform image is retained
+locally as `coastal-water-base-512`, along with its raw EXR and saved camera.
+
+`examples/refine_region.rs` implements this workflow on linear radiance, before
+the display transform. Two additional tests verify identical pixel footprints
+and thin-lens rays, and reject invalid crops. These tests pass and are included
+in macOS CI. No scene detail, geometry or light paths are removed by refinement.

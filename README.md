@@ -225,6 +225,8 @@ adds time and sun-direction controls.
 
 ![Floating globes and water reflections](renders/coastal-water.png)
 
+![Opal plastic floating lamp with internal LEDs and a resolved waterline](renders/coastal-lamp.png)
+
 ## Import and scene files
 
 ```bash

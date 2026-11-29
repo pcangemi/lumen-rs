@@ -198,6 +198,23 @@ This is static optical geometry, not a fluid simulation.
 
 ## Validation and limits
 
+For a difficult small light or reflection, refine its actual camera samples
+without restarting the whole image. After producing a uniform base render with
+`--denoise --exr`, keep the scene unchanged and use a new output name:
+
+```bash
+CARGO_HOME=/tmp/lumen-cargo cargo run --release --example refine_region -- \
+  renders/coastal-water.png 1040 450 96 80 4096 renders/coastal-water-refined.png
+```
+
+The tool loads the saved camera and raw linear EXR, renders the selected pixels
+at the higher sample count, and denoises the entire assembled image. It preserves
+the original pixel footprints and lens, writes a new raw EXR, and records the
+region and both sample budgets in the JSON sidecar. It accepts a uniform base
+render only; adaptive and already-refined inputs are rejected because their
+per-pixel sample history is not stored in the standard EXR. The original image
+is retained. Both geometry and materials must match the base render.
+
 The underwater regression compares combined absorption against an analytic
 Beer–Lambert reference, verifies that air remains clear, and compares CPU/Metal
 transport with scattering enabled and disabled. It includes real water IOR and

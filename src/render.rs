@@ -7,7 +7,7 @@ use crate::{
 use anyhow::{Result, ensure};
 use glam::Vec3;
 use rayon::prelude::*;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::time::Instant;
 
 #[derive(Clone, Copy, Debug)]
@@ -64,7 +64,7 @@ impl RenderSettings {
         Ok(())
     }
 }
-#[derive(Serialize, Debug)]
+#[derive(Deserialize, Serialize, Debug)]
 pub struct GpuDispatchStats {
     pub command_count: u64,
     pub gpu_seconds: f64,
@@ -74,7 +74,7 @@ pub struct GpuDispatchStats {
     pub tile_size: u32,
 }
 
-#[derive(Serialize, Debug)]
+#[derive(Deserialize, Serialize, Debug)]
 pub struct RenderStats {
     pub backend: String,
     pub device: String,

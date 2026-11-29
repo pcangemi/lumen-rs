@@ -1,0 +1,29 @@
+{
+  "backend": "metal",
+  "device": "Apple M1 Pro",
+  "width": 1920,
+  "height": 1080,
+  "requested_spp": 512,
+  "average_spp": 512.0,
+  "max_depth": 50,
+  "seed": 42,
+  "adaptive_threshold": 0.0,
+  "render_seconds": 505.099765458,
+  "camera_samples_per_second": 2101927.7232039836,
+  "primitives": 12028594,
+  "bvh_nodes": 7452411,
+  "bvh_depth": 37,
+  "texture_count": 67,
+  "scene_data_bytes": 6592587712,
+  "invalid_samples": 0,
+  "denoiser": "Open Image Denoise 2.x / CPU / high",
+  "denoise_seconds": 3.161128542,
+  "gpu_dispatch": {
+    "command_count": 68715,
+    "gpu_seconds": 435.8361805921886,
+    "max_command_seconds": 0.029245999990962446,
+    "max_samples_per_command": 2,
+    "threads_per_threadgroup": 128,
+    "tile_size": 128
+  }
+}
