@@ -56,9 +56,62 @@ impl SurfaceRipple {
             * (k * distance - omega * time + self.phase).cos()
     }
 }
+
+/// A circular wetting contact on a floating hull. The rise and capillary decay
+/// are an authored equilibrium profile, not a fluid or buoyancy simulation.
+#[derive(Clone, Copy, Debug)]
+pub struct WaterContact {
+    pub center: Vec2,
+    /// Hull radius at the raised contact line, in meters.
+    pub radius: f32,
+    pub rise: f32,
+    pub decay_length: f32,
+}
+impl WaterContact {
+    fn validate(self, min: Vec3, max: Vec3) -> Result<()> {
+        ensure!(
+            self.center.is_finite()
+                && self.radius.is_finite()
+                && self.radius > 0.0
+                && self.rise.is_finite()
+                && self.rise >= 0.0
+                && self.decay_length.is_finite()
+                && self.decay_length > 0.0,
+            "Invalid floating water contact"
+        );
+        let margin = self.radius + self.blend_width();
+        ensure!(
+            self.center.x - margin > min.x
+                && self.center.x + margin < max.x
+                && self.center.y - margin > min.z
+                && self.center.y + margin < max.z,
+            "Floating water contact must stay clear of the water boundary"
+        );
+        Ok(())
+    }
+    fn blend_width(self) -> f32 {
+        (self.decay_length * 20.0).max(0.04)
+    }
+    fn height(self, p: Vec2, displacement: f32) -> f32 {
+        let distance = (p.distance(self.center) - self.radius).max(0.0);
+        let t = (distance / self.blend_width()).min(1.0);
+        let blend = t * t * (3.0 - 2.0 * t);
+        let meniscus = self.rise * (-distance / self.decay_length).exp();
+        meniscus * (1.0 - blend) + displacement * blend
+    }
+    fn intersects_cell(self, min: Vec2, max: Vec2) -> bool {
+        let nearest = self.center.clamp(min, max).distance(self.center);
+        let farthest = (min - self.center)
+            .abs()
+            .max((max - self.center).abs())
+            .length();
+        nearest < self.radius + self.decay_length * 6.0
+            && farthest > self.radius - self.decay_length * 2.0
+    }
+}
 impl Scene {
     pub fn add_water(&mut self, min: Vec3, max: Vec3, material: usize, waves: Waves) -> Result<()> {
-        self.add_water_surface(min, max, material, waves, false, &[])?;
+        self.add_water_surface(min, max, material, waves, false, &[], &[])?;
         self.add_water_boundary(min, max, material);
         Ok(())
     }
@@ -86,7 +139,23 @@ impl Scene {
         waves: Waves,
         ripples: &[SurfaceRipple],
     ) -> Result<()> {
-        self.add_water_surface(min, max, material, waves, true, ripples)?;
+        self.add_water_surface(min, max, material, waves, true, ripples, &[])?;
+        self.add_water_boundary(min, max, material);
+        Ok(())
+    }
+
+    /// Resolve small menisci with local, conforming mesh refinement. Contacts
+    /// belong to the water surface itself; no overlapping glass rings are added.
+    pub fn add_wind_water_with_contacts(
+        &mut self,
+        min: Vec3,
+        max: Vec3,
+        material: usize,
+        waves: Waves,
+        ripples: &[SurfaceRipple],
+        contacts: &[WaterContact],
+    ) -> Result<()> {
+        self.add_water_surface(min, max, material, waves, true, ripples, contacts)?;
         self.add_water_boundary(min, max, material);
         Ok(())
     }
@@ -99,9 +168,10 @@ impl Scene {
         material: usize,
         waves: Waves,
     ) -> Result<()> {
-        self.add_water_surface(min, max, material, waves, true, &[])
+        self.add_water_surface(min, max, material, waves, true, &[], &[])
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn add_water_surface(
         &mut self,
         min: Vec3,
@@ -110,6 +180,7 @@ impl Scene {
         waves: Waves,
         wind: bool,
         ripples: &[SurfaceRipple],
+        contacts: &[WaterContact],
     ) -> Result<()> {
         let extent = max - min;
         ensure!(
@@ -129,8 +200,13 @@ impl Scene {
         for ripple in ripples {
             ripple.validate()?;
         }
+        for contact in contacts {
+            contact.validate(min, max)?;
+        }
         ensure!(
-            2.0 * waves.amplitude + ripples.iter().map(|r| r.amplitude).sum::<f32>()
+            2.0 * waves.amplitude
+                + ripples.iter().map(|r| r.amplitude).sum::<f32>()
+                + contacts.iter().map(|c| c.rise).fold(0.0, f32::max)
                 < extent.y * 0.5,
             "Combined water displacement exceeds the volume depth"
         );
@@ -173,7 +249,12 @@ impl Scene {
                 .iter()
                 .map(|r| r.height(Vec2::new(x, z), waves.time))
                 .sum::<f32>();
-            max.y + (waves.amplitude * signal + disturbance) * (PI * u).sin() * (PI * v).sin()
+            let mut displacement =
+                (waves.amplitude * signal + disturbance) * (PI * u).sin() * (PI * v).sin();
+            for contact in contacts {
+                displacement = contact.height(Vec2::new(x, z), displacement);
+            }
+            max.y + displacement
         };
         let vertex = |u: f32, v: f32| {
             let x = min.x + u * extent.x;
@@ -195,19 +276,97 @@ impl Scene {
             }
         }
         let at = |x: u32, y: u32| vertices[(y * (n + 1) + x) as usize];
+        let mut refined = vec![false; (n * n) as usize];
         for y in 0..n {
             for x in 0..n {
+                let a = at(x, y).0;
+                let b = at(x + 1, y + 1).0;
+                refined[(y * n + x) as usize] = contacts.iter().any(|contact| {
+                    contact.intersects_cell(Vec2::new(a.x, a.z), Vec2::new(b.x, b.z))
+                });
+            }
+        }
+        let is_refined = |x: i32, y: i32| {
+            x >= 0
+                && y >= 0
+                && x < n as i32
+                && y < n as i32
+                && refined[(y as u32 * n + x as u32) as usize]
+        };
+        const SUBDIVISIONS: u32 = 8;
+        let mut fine_vertices = std::collections::HashMap::new();
+        let mut fine = |x: u32, y: u32| {
+            if x.is_multiple_of(SUBDIVISIONS) && y.is_multiple_of(SUBDIVISIONS) {
+                return at(x / SUBDIVISIONS, y / SUBDIVISIONS);
+            }
+            *fine_vertices.entry((x, y)).or_insert_with(|| {
+                vertex(
+                    x as f32 / (n * SUBDIVISIONS) as f32,
+                    y as f32 / (n * SUBDIVISIONS) as f32,
+                )
+            })
+        };
+        let mut triangle = |points: [(Vec3, Vec3, Vec2); 3]| {
+            self.primitives.push(Primitive::triangle(
+                points.map(|p| p.0),
+                Some(points.map(|p| p.1)),
+                points.map(|p| p.2),
+                material,
+            ));
+        };
+        for y in 0..n {
+            for x in 0..n {
+                let fx = x * SUBDIVISIONS;
+                let fy = y * SUBDIVISIONS;
+                if is_refined(x as i32, y as i32) {
+                    for j in 0..SUBDIVISIONS {
+                        for i in 0..SUBDIVISIONS {
+                            let a = fine(fx + i, fy + j);
+                            let b = fine(fx + i, fy + j + 1);
+                            let c = fine(fx + i + 1, fy + j + 1);
+                            let d = fine(fx + i + 1, fy + j);
+                            triangle([a, b, c]);
+                            triangle([a, c, d]);
+                        }
+                    }
+                    continue;
+                }
+                let neighbors = [
+                    is_refined(x as i32 - 1, y as i32),
+                    is_refined(x as i32, y as i32 + 1),
+                    is_refined(x as i32 + 1, y as i32),
+                    is_refined(x as i32, y as i32 - 1),
+                ];
+                if neighbors.iter().any(|v| *v) {
+                    // Stitch coarse cells to fine neighbors with identical shared
+                    // edge vertices, preventing cracks and duplicate water skins.
+                    let s = SUBDIVISIONS;
+                    let corners = [(fx, fy), (fx, fy + s), (fx + s, fy + s), (fx + s, fy)];
+                    let center = fine(fx + s / 2, fy + s / 2);
+                    for side in 0..4 {
+                        let (ax, ay) = corners[side];
+                        let (bx, by) = corners[(side + 1) % 4];
+                        let steps = if neighbors[side] { s } else { 1 };
+                        let edge = |i: u32| {
+                            (
+                                (ax * (steps - i) + bx * i) / steps,
+                                (ay * (steps - i) + by * i) / steps,
+                            )
+                        };
+                        for i in 0..steps {
+                            let (ax, ay) = edge(i);
+                            let (bx, by) = edge(i + 1);
+                            triangle([center, fine(ax, ay), fine(bx, by)]);
+                        }
+                    }
+                    continue;
+                }
                 let a = at(x, y);
                 let b = at(x, y + 1);
                 let c = at(x + 1, y + 1);
                 let d = at(x + 1, y);
                 for points in [[a, b, c], [a, c, d]] {
-                    self.primitives.push(Primitive::triangle(
-                        points.map(|p| p.0),
-                        Some(points.map(|p| p.1)),
-                        points.map(|p| p.2),
-                        material,
-                    ));
+                    triangle(points);
                 }
             }
         }
@@ -237,6 +396,78 @@ impl Scene {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn meniscus_refinement_is_local_and_has_no_open_internal_edges() {
+        let mut scene = Scene::empty(Camera::new(Vec3::Y, Vec3::ZERO, 40.0, 1.0, 0.0, 1.0));
+        let contact = WaterContact {
+            center: Vec2::ZERO,
+            radius: 0.18,
+            rise: 0.0025,
+            decay_length: 0.003,
+        };
+        assert!((contact.height(Vec2::X * contact.radius, -0.01) - contact.rise).abs() < 1e-7);
+        assert_eq!(contact.height(Vec2::X, -0.01), -0.01);
+        let material = scene.add_material(Material::glass(1.333, Vec3::ZERO));
+        scene
+            .add_wind_water_with_contacts(
+                Vec3::new(-1.0, -1.0, -1.0),
+                Vec3::new(1.0, 0.0, 1.0),
+                material,
+                Waves {
+                    resolution: 64,
+                    amplitude: 0.0,
+                    ..Waves::default()
+                },
+                &[],
+                &[contact],
+            )
+            .unwrap();
+        let surface = &scene.primitives[..scene.primitives.len() - 10];
+        assert!(surface.len() > 64 * 64 * 2);
+        assert!(
+            surface.len() < 64 * 64 * 8,
+            "Refine the contact, not the whole pool"
+        );
+        let key = |p: Vec3| p.to_array().map(|v| if v == 0.0 { 0 } else { v.to_bits() });
+        let mut edges = std::collections::HashMap::new();
+        let mut peak = 0.0_f32;
+        for triangle in surface {
+            let a = unpack_vec3(triangle.p0);
+            let points = [
+                a,
+                a + unpack_vec3(triangle.p1),
+                a + unpack_vec3(triangle.p2),
+            ];
+            assert!((points[1] - a).cross(points[2] - a).y > 0.0);
+            // Primitive storage uses edge vectors. Quantize sub-micron reconstruction
+            // round-off before checking shared topology, far below the ray offset.
+            let keys = points.map(|p| key((p * 1e6).round() / 1e6));
+            for i in 0..3 {
+                let p = points[i];
+                peak = peak.max(p.y);
+                if p.x.abs() == 1.0 || p.z.abs() == 1.0 {
+                    assert_eq!(p.y, 0.0);
+                }
+                let mut edge = [keys[i], keys[(i + 1) % 3]];
+                edge.sort_unstable();
+                *edges.entry(edge).or_insert(0_u32) += 1;
+            }
+        }
+        assert!(peak > contact.rise * 0.95);
+        for (edge, count) in edges {
+            if count == 1 {
+                let p = edge.map(|v| v.map(f32::from_bits));
+                assert!(
+                    (p[0][0].abs() == 1.0 && p[1][0] == p[0][0])
+                        || (p[0][2].abs() == 1.0 && p[1][2] == p[0][2]),
+                    "Open edge inside the water: {p:?}"
+                );
+            } else {
+                assert_eq!(count, 2, "No overlapping water faces");
+            }
+        }
+    }
 
     #[test]
     fn wind_water_is_repeatable_and_meets_its_closed_boundary() {

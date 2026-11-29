@@ -44,6 +44,10 @@ Other presets do not require this preparation. To restore the bundled CC0 source
 ./target/release/lumen-rs --backend metal --scene coastal-villa \
   --viewpoint scenes/coastal-water-view.json --samples 512 --bounces 50 \
   --denoise --exr --output renders/coastal-water.png
+
+./target/release/lumen-rs --backend metal --scene coastal-villa \
+  --viewpoint scenes/coastal-lamp-view.json --samples 512 --bounces 50 \
+  --denoise --exr --output renders/coastal-lamp.png
 ```
 
 The viewer's **Coastal lighting** controls adjust solar time in 15-minute steps,
@@ -158,16 +162,32 @@ the uniform component is integrated analytically and only concentration variatio
 is sampled. Both CPU and Metal use the same density and estimator, within the
 existing 64-byte medium layout.
 
-Three floating opal-white globes (32, 36 and 40 cm diameter) emit surface radiance
-into air and water. They use exact sphere intersections, with small submerged
-ballast bases. The opal shell is represented by its outgoing diffuser radiance,
-not a simulated LED assembly. Reflections, refractions and indirect illumination
-come from those emitting surfaces. Their RGB radiance is (4.0, 4.6, 5.0),
-chosen to preserve reflection detail at the saved exposure. Each globe has a localized 2 mm ripple with
-a roughly 21–24 cm wavelength and 65 cm falloff radius. The gravity-capillary
-phase changes with water time; displacement and normals belong to the actual
-closed water mesh. This is a frozen optical snapshot, not coupled buoyancy or a
-live fluid simulation. No reflection decals or glow overlays are used.
+Three floating opal-white globes (32, 36 and 40 cm diameter) have non-emissive
+plastic domes above opaque, submerged molded hulls. Seven LED chip apertures
+inside each lamp illuminate the diffuser through actual light transport. The
+assembly includes a reflector, circuit board, ceramic packages, a thicker
+diffuser lip, a molded joint and a ballast foot. The cap and sealed deck keep
+the transmitting dome and its cavity above the water. The visible shell can
+reflect external light and develops a brightness gradient from its internal LEDs;
+it no longer bypasses surface shading as an emissive white sphere.
+Six LED packages face outward and slightly upward; the central upward-facing
+package runs at half their radiance. This produces soft, broad bright areas in
+the lower diffuser without exposing clear views of individual chips.
+
+The opal material uses the engine's thin diffuse-transmission BSDF, similar to
+the [Blender Translucent BSDF](https://docs.blender.org/manual/en/4.3/render/shader_nodes/shader/translucent.html).
+This is an effective thin-wall model, not a volumetric plastic BSSRDF or a
+measured manufacturer's material. The submerged lower cap is opaque.
+
+Each hull meets a 2.5 mm raised meniscus with a 3 mm decay length. The water mesh
+is refined locally eightfold at the contact ring and stitched to the surrounding
+grid without cracks or overlapping water surfaces. Gentle 1.8 mm ripples have
+roughly 21–24 cm wavelengths and a 48 cm falloff radius. Their gravity-capillary
+phase changes with water time. Displacement and normals belong to the closed
+water mesh, so reflections and refractions respond to the same geometry.
+The contact profile and immersion are an authored, frozen optical snapshot,
+not a coupled buoyancy or live fluid simulation. No glow or reflection overlays
+are used. The close-up camera is saved in `scenes/coastal-lamp-view.json`.
 
 The blue basin and gold dolphin use individual 4 cm tesserae with recessed grout,
 small height/color variations and beveled edges. The gold is metallic. The tiled

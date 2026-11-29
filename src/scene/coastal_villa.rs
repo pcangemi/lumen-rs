@@ -3,6 +3,7 @@ mod architecture;
 mod landscape;
 mod paving;
 mod pool;
+mod pool_lights;
 mod relief;
 use super::*;
 use crate::{geometry::pack_vec3, rng::Rng};

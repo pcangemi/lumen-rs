@@ -337,3 +337,28 @@ comparisons with the previous scene.
 | Water level | 342.17 s | 4.53 s | 26.80 ms | 0 |
 | Overhead pool | 428.15 s | 7.94 s | 22.88 ms | 0 |
 | Wide villa | 356.16 s | 4.01 s | 38.76 ms | 0 |
+
+## Opal LED lamp construction and water contact
+
+The floating fixtures now use non-emissive, diffusely transmitting domes with
+seven internal LED apertures each. Their opaque lower hulls, sealed reflector
+decks, molded joints and thicker diffuser lips are separate geometry. The LEDs
+are directed toward the lower dome, with a half-power upward-facing fill chip.
+The shell has a shaded plastic finish rather than uniform surface emission.
+
+The new `WaterContact` geometry adds a 2.5 mm meniscus at each hull. Only nearby
+water cells are subdivided, with matching edge vertices on adjacent coarse
+cells. Tests check closed internal topology, upward face winding, boundary
+continuity, localized subdivision and the prescribed contact height. Fixture
+tests check the opaque hull, dry transmitting dome, internal-only emitters and
+the reduction in brightness when the LEDs are switched off.
+
+The standard suite passes 65 tests. The native Metal fixture comparison also
+passes at 48 × 48, 512 samples and 20 interactions, checking both the spatial
+diffusion pattern and total energy against CPU transport. The final arrangement
+reports summed RGB energy 850.13397 on CPU and 850.14044 on Metal, with zero
+invalid samples and relative pixel error 0.000019. The check is included in
+`scripts/check-metal.sh`. Formatting,
+Clippy with warnings denied and release builds pass. The transport shader is
+unchanged; the opal surface uses the existing thin diffuse-transmission BSDF,
+not volumetric plastic scattering.

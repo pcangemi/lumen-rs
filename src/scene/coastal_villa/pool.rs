@@ -85,8 +85,8 @@ pub(super) fn build(scene: &mut Scene) -> Result<()> {
         );
     }
     let water = scene.add_material(Material::glass(1.333, Vec3::new(0.22, 0.045, 0.018)));
-    let ripples = floating_globes(scene);
-    scene.add_wind_water_with_ripples(
+    let (ripples, contacts) = super::pool_lights::floating_globes(scene, MAX.y);
+    scene.add_wind_water_with_contacts(
         MIN - Vec3::Y * 0.02,
         MAX,
         water,
@@ -97,6 +97,7 @@ pub(super) fn build(scene: &mut Scene) -> Result<()> {
             resolution: 384,
         },
         &ripples,
+        &contacts,
     )?;
     // Suspended particles add weak forward scattering; dissolved water absorption
     // remains on the dielectric. The binding prevents any haze above the waves.
@@ -114,41 +115,6 @@ pub(super) fn build(scene: &mut Scene) -> Result<()> {
     );
     underwater_lights(scene);
     Ok(())
-}
-
-/// Opal diffusers are represented by their outgoing surface radiance. The exact
-/// sphere primitive remains smooth at any viewing distance and emits into air and water.
-fn floating_globes(scene: &mut Scene) -> [SurfaceRipple; 3] {
-    let mut diffuser = Material::light(Vec3::new(4.0, 4.6, 5.0));
-    diffuser.base = [0.78, 0.80, 0.82, 0.0];
-    diffuser.surface[0] = 0.32;
-    let opal = scene.add_material(diffuser);
-    let foot = scene.add_material(Material::matte(Vec3::splat(0.12)));
-    let positions = [
-        Vec2::new(-1.95, 3.65),
-        Vec2::new(0.10, 7.90),
-        Vec2::new(-1.70, 10.75),
-    ];
-    std::array::from_fn(|i| {
-        let p = positions[i];
-        let radius = [0.18, 0.16, 0.20][i];
-        let center = Vec3::new(p.x, MAX.y + radius * 0.46, p.y);
-        scene.add_sphere(center, radius, opal);
-        // A small submerged ballast/charging base keeps the luminous globe upright.
-        scene.rounded_box(
-            center + Vec3::new(-0.035, -radius - 0.009, -0.035),
-            center + Vec3::new(0.035, -radius + 0.015, 0.035),
-            0.006,
-            foot,
-        );
-        SurfaceRipple {
-            center: p + Vec2::new(-0.035, 0.02),
-            amplitude: 0.0020,
-            wavelength: 0.21 + i as f32 * 0.015,
-            radius: 0.65,
-            phase: i as f32 * 1.73,
-        }
-    })
 }
 
 /// Six sealed, recessed pool luminaires with real emitting apertures. The metal
