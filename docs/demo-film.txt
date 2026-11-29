@@ -1,0 +1,86 @@
+Lumen apartment demonstration film
+==================================
+
+The film is a 42-second, 1080 x 1350, 30 FPS edit for a vertical 4:5 feed.
+French titles accompany actual Lumen UI frames, a scripted navigation path,
+progressive path tracing and finished apartment images. The scene imagery is
+renderer output; no generative image/video model changes the architecture,
+materials or illumination. Detail shots and the daylight image are separate
+previous renders, not a continuous camera move or a day/night simulation.
+
+Capture (macOS and Metal)
+------------------------
+
+Install FFmpeg and the optional OIDN runtime documented in README.md. The
+apartment assets must already be available. Close other large renderer jobs
+before starting; capture loads the complete scene.
+
+  CARGO_HOME=/tmp/lumen-cargo cargo run --release --example capture_demo
+
+Defaults: interior-neon, 1920 x 1080, 512 samples/pixel, 50 maximum bounces,
+10 CPU preparation threads, 1.2 million navigation points. The existing
+production Metal renderer and original scene geometry are used unchanged.
+
+The example draws the same UI as the native viewer, without a desktop capture.
+It scripts Navigator movement and look controls and uses the Metal point
+renderer. The camera returns to its original viewpoint before the final render.
+The point preview never enters the path-tracing film.
+
+Render capture selects 300 frames at logarithmic progress thresholds, followed
+by a one-second completed-frame hold. It is explicitly labeled as accelerated
+in the edit. This is nonuniform time compression, not real-time rendering or
+a performance benchmark. Timing includes readback, UI encoding and preview
+filtering. The final image is denoised with OIDN; raw PNG and linear EXR output
+are retained beside it. No samples, geometry or bounce settings are changed
+for capture.
+
+Editing
+-------
+
+Use Python 3.10 or later.
+
+  python3 -m venv .runtime/video-venv
+  .runtime/video-venv/bin/pip install pillow numpy
+  .runtime/video-venv/bin/python scripts/make-demo-film.py
+
+Typography uses the system Baskerville/Arial fonts on macOS, or DejaVu fonts
+on Linux. No fonts are redistributed. The editorial framing preserves source
+image colors in the render panels, adding crops, slow zooms, dissolves, text
+and dark title backdrops. The default
+daylight source is renders/interior-daylight-exposure.png, with the committed
+renders/interior.png as fallback. Detail renders are neon-detail.png and
+sculpture-detail.png. Capture is Metal-only; editing works wherever FFmpeg,
+Pillow, NumPy and the listed fonts are available.
+
+The soundtrack is an original quiet instrumental synthesized from oscillators
+by the editing script. It uses no third-party recordings, sample pack or
+generative service. AAC output is normalized to an integrated -18 LUFS target
+with a -1.5 dBTP limiter target. A silent video is also exported.
+
+The output directory defaults to renders/promo and contains:
+
+  lumen-linkedin-fr.mp4         Final H.264/AAC film, BT.709, fast-start MP4
+  lumen-linkedin-fr-silent.mp4  Identical visual edit without audio
+  apartment-final.png          Full HD final still
+  apartment-final.exr          Denoised linear RGB
+  apartment-raw.png/.exr       Unfiltered render for comparison
+  lumen-cover.png              Vertical cover image
+  media-credits.txt            Asset authors, sources, licenses and changes
+  film.json / capture.json     Edit and capture provenance
+  lumen-linkedin-package.zip   Delivery bundle with videos, still, cover and credits
+  navigation.mp4               Actual point-cloud/UI capture
+  progressive.mp4              Actual progressive/UI capture
+
+These generated media remain outside Git. Keep the asset-credit link with
+the film when sharing; third-party models retain their individual licenses,
+including the guardian lion's CC BY-NC 4.0 license. Nothing is posted to a
+social network by these tools.
+
+Review
+------
+
+The editor writes representative review frames during encoding. Inspect them
+for title cropping, readability, shot composition and appropriate detail.
+Check the final MP4 with ffprobe and decode both streams before distribution.
+The capture example is covered by cargo fmt and cargo clippy; it does not
+change the transport implementation or its existing regression suite.
