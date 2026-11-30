@@ -1,12 +1,22 @@
 Lumen apartment demonstration film
 ==================================
 
-The film is a 42-second, 1080 x 1350, 30 FPS edit for a vertical 4:5 feed.
+The film is a 30-second, 1080 x 1350, 30 FPS edit for a vertical 4:5 feed.
 French titles accompany actual Lumen UI frames, a scripted navigation path,
 progressive path tracing and finished apartment images. The scene imagery is
 renderer output; no generative image/video model changes the architecture,
 materials or illumination. Detail shots and the daylight image are separate
 previous renders, not a continuous camera move or a day/night simulation.
+
+Revision 2 uses an architectural poster direction: large condensed type,
+black/ivory/orange fields, image-led framing and hard cuts on a 100 BPM grid.
+It removes the previous repeated brand bars, tracked eyebrow labels, serif
+headlines and slow chapter dissolves. A single center-out tile reveal echoes
+the renderer's progression. The desktop UI appears briefly before tighter
+crops make the actual navigation and render pixels legible on a phone.
+The six-second scripted navigation capture becomes 3.6 seconds in the edit;
+the eleven-second render capture becomes 7.2 seconds. Both are labeled as
+accelerated and neither is a real-time throughput demonstration.
 
 Capture (macOS and Metal)
 ------------------------
@@ -43,33 +53,39 @@ Use Python 3.10 or later.
   .runtime/video-venv/bin/pip install pillow numpy
   .runtime/video-venv/bin/python scripts/make-demo-film.py
 
-Typography uses the system Baskerville/Arial fonts on macOS, or DejaVu fonts
-on Linux. No fonts are redistributed. The editorial framing preserves source
-image colors in the render panels, adding crops, slow zooms, dissolves, text
-and dark title backdrops. The default
+Typography uses system DIN Condensed Bold/Arial fonts on macOS, or DejaVu Sans
+on Linux. No fonts are redistributed. All glyphs share a baseline derived
+from the font's cap height, including manually tracked text. Unicode is
+normalized to NFC before drawing; combining accents remain attached.
+This fixes the earlier per-glyph ink-top alignment that pushed accented
+capitals downward. Cedillas deliberately extend below the common baseline.
+The editorial framing preserves source image colors, adding crops, restrained
+zooms, type and solid fields. The default
 daylight source is renders/interior-daylight-exposure.png, with the committed
 renders/interior.png as fallback. Detail renders are neon-detail.png and
 sculpture-detail.png. Capture is Metal-only; editing works wherever FFmpeg,
 Pillow, NumPy and the listed fonts are available.
 
-The soundtrack is an original quiet instrumental synthesized from oscillators
+The soundtrack is an original rhythmic instrumental synthesized from oscillators
 by the editing script. It uses no third-party recordings, sample pack or
-generative service. AAC output is normalized to an integrated -18 LUFS target
+generative service. AAC output is normalized to an integrated -16 LUFS target
 with a -1.5 dBTP limiter target. A silent video is also exported.
 
-The output directory defaults to renders/promo and contains:
+The editor reads the existing capture from renders/promo and writes the new
+edit to renders/promo/v2, preserving the first film. Use --capture-directory
+and --directory to override those locations. A new scene render is unnecessary
+when revising the edit. The output directory contains:
 
   lumen-linkedin-fr.mp4         Final H.264/AAC film, BT.709, fast-start MP4
   lumen-linkedin-fr-silent.mp4  Identical visual edit without audio
   apartment-final.png          Full HD final still
-  apartment-final.exr          Denoised linear RGB
-  apartment-raw.png/.exr       Unfiltered render for comparison
   lumen-cover.png              Vertical cover image
   media-credits.txt            Asset authors, sources, licenses and changes
   film.json / capture.json     Edit and capture provenance
   lumen-linkedin-package.zip   Delivery bundle with videos, still, cover and credits
-  navigation.mp4               Actual point-cloud/UI capture
-  progressive.mp4              Actual progressive/UI capture
+
+The source capture directory retains navigation.mp4, progressive.mp4,
+apartment-final.exr and apartment-raw.png/.exr.
 
 These generated media remain outside Git. Keep the asset-credit link with
 the film when sharing; third-party models retain their individual licenses,
@@ -84,3 +100,16 @@ for title cropping, readability, shot composition and appropriate detail.
 Check the final MP4 with ffprobe and decode both streams before distribution.
 The capture example is covered by cargo fmt and cargo clippy; it does not
 change the transport implementation or its existing regression suite.
+
+Typography regression checks compare capital bodies on a shared baseline,
+including tracked text, decomposed accents and a separate cedilla check:
+
+  .runtime/video-venv/bin/python -m unittest discover -s tests -p 'test_film_typography.py' -v
+
+Generate layout and accent proof sheets from the actual captures:
+
+  .runtime/video-venv/bin/python scripts/make-demo-film.py --proof
+
+Format reference: https://business.linkedin.com/advertise/ads/sponsored-content/video-ads/specs
+The film uses MP4/H.264, AAC, 30 FPS and 1080 x 1350 (4:5), with a matching cover.
+Text-anchor reference: https://pillow.readthedocs.io/en/stable/handbook/text-anchors.html
