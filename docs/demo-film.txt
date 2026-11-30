@@ -1,21 +1,27 @@
 Lumen apartment demonstration film
 ==================================
 
-The film is a 30-second, 1080 x 1350, 30 FPS edit for a vertical 4:5 feed.
+The film is a 28-second, 1080 x 1350, 30 FPS edit for a vertical 4:5 feed.
 French titles accompany actual Lumen UI frames, a scripted navigation path,
 progressive path tracing and finished apartment images. The scene imagery is
 renderer output; no generative image/video model changes the architecture,
 materials or illumination. Detail shots and the daylight image are separate
 previous renders, not a continuous camera move or a day/night simulation.
 
-Revision 2 uses an architectural poster direction: large condensed type,
-black/ivory/orange fields, image-led framing and hard cuts on a 100 BPM grid.
-It removes the previous repeated brand bars, tracked eyebrow labels, serif
-headlines and slow chapter dissolves. A single center-out tile reveal echoes
-the renderer's progression. The desktop UI appears briefly before tighter
-crops make the actual navigation and render pixels legible on a phone.
-The six-second scripted navigation capture becomes 3.6 seconds in the edit;
-the eleven-second render capture becomes 7.2 seconds. Both are labeled as
+Revision 3 is a technology-led fashion edit. Helvetica Neue bold and bold
+italic replace the condensed display face. Tight spacing, masked type arrivals,
+spatial image-plane transitions and a 120 BPM electro score give the film its
+rhythm. Black, ivory and orange remain the palette. The film focuses on Rust,
+Metal, point-cloud navigation, path tracing, BVH, MIS, refraction, emission,
+materials and global illumination. Scene location and resolution are not titles.
+
+Transitions take 8-12 frames: lateral pushes, alternating vertical blades,
+horizontal shutters and a central split. Three short exposure samples soften
+fast motion. They are editorial effects, not renderer capabilities. After the
+technical sequence, an uninterrupted image hold shows the final rendering.
+
+The six-second scripted navigation capture becomes three seconds in the edit;
+the eleven-second render capture becomes four seconds. Both are labeled as
 accelerated and neither is a real-time throughput demonstration.
 
 Capture (macOS and Metal)
@@ -53,26 +59,29 @@ Use Python 3.10 or later.
   .runtime/video-venv/bin/pip install pillow numpy
   .runtime/video-venv/bin/python scripts/make-demo-film.py
 
-Typography uses system DIN Condensed Bold/Arial fonts on macOS, or DejaVu Sans
-on Linux. No fonts are redistributed. All glyphs share a baseline derived
+Typography uses system Helvetica Neue regular, bold and bold italic on macOS,
+or DejaVu Sans on Linux. No fonts are redistributed. All glyphs share a baseline derived
 from the font's cap height, including manually tracked text. Unicode is
 normalized to NFC before drawing; combining accents remain attached.
 This fixes the earlier per-glyph ink-top alignment that pushed accented
 capitals downward. Cedillas deliberately extend below the common baseline.
-The editorial framing preserves source image colors, adding crops, restrained
-zooms, type and solid fields. The default
+The editorial framing retains source image colors, adding crops, quick scale
+changes, masked type, moving image panels and solid fields. The default
 daylight source is renders/interior-daylight-exposure.png, with the committed
 renders/interior.png as fallback. Detail renders are neon-detail.png and
 sculpture-detail.png. Capture is Metal-only; editing works wherever FFmpeg,
 Pillow, NumPy and the listed fonts are available.
 
-The soundtrack is an original rhythmic instrumental synthesized from oscillators
+The soundtrack is an original 120 BPM electro instrumental synthesized from oscillators
 by the editing script. It uses no third-party recordings, sample pack or
 generative service. AAC output is normalized to an integrated -16 LUFS target
-with a -1.5 dBTP limiter target. A silent video is also exported.
+with a -2.5 dBTP limiter target to leave headroom for AAC peak overshoot.
+Drum, bass and short chord patterns share the
+edit grid. Transition sounds use the exact picture cut positions. A silent
+video is also exported.
 
 The editor reads the existing capture from renders/promo and writes the new
-edit to renders/promo/v2, preserving the first film. Use --capture-directory
+edit to renders/promo/v3, preserving the earlier films. Use --capture-directory
 and --directory to override those locations. A new scene render is unnecessary
 when revising the edit. The output directory contains:
 
@@ -102,7 +111,7 @@ The capture example is covered by cargo fmt and cargo clippy; it does not
 change the transport implementation or its existing regression suite.
 
 Typography regression checks compare capital bodies on a shared baseline,
-including tracked text, decomposed accents and a separate cedilla check:
+including tracked text, decomposed accents, italic accents and a cedilla check:
 
   .runtime/video-venv/bin/python -m unittest discover -s tests -p 'test_film_typography.py' -v
 
@@ -113,3 +122,10 @@ Generate layout and accent proof sheets from the actual captures:
 Format reference: https://business.linkedin.com/advertise/ads/sponsored-content/video-ads/specs
 The film uses MP4/H.264, AAC, 30 FPS and 1080 x 1350 (4:5), with a matching cover.
 Text-anchor reference: https://pillow.readthedocs.io/en/stable/handbook/text-anchors.html
+
+Implementation files:
+
+  scripts/make-demo-film.py   Timeline, shot composition, export and delivery bundle
+  scripts/film_typography.py  Font selection and shared-baseline text
+  scripts/film_motion.py      Masked type and spatial transitions
+  scripts/film_score.py       Original score and edit-synchronised sounds

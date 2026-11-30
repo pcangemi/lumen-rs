@@ -13,18 +13,22 @@ import json
 import math
 from pathlib import Path
 import subprocess
-import wave
 import shutil
 import zipfile
 
-import numpy as np
 from PIL import Image, ImageDraw
 
-from film_typography import font, headline, text
+from film_typography import font, text
+from film_motion import kinetic, snap, spatial_transition
+from film_score import make_score
 
 WIDTH, HEIGHT, FPS = 1080, 1350, 30
-DURATION = 30
-CUTS = [0, 72, 108, 216, 252, 468, 540, 612, 666, 720, 828, 900]
+DURATION = 28
+CUTS = [0, 30, 75, 120, 210, 225, 345, 390, 465, 525, 570, 630, 735, 840]
+TRANSITIONS = {1: ("shutter", 8), 2: ("push", 8), 3: ("blades", 11),
+               5: ("split", 9), 6: ("push", 8), 7: ("shutter", 11),
+               8: ("push", 9), 9: ("blades", 9), 10: ("shutter", 10),
+               11: ("split", 12), 12: ("push", 10)}
 INK = (19, 20, 18)
 PAPER = (244, 241, 233)
 ORANGE = (255, 91, 48)
@@ -59,6 +63,21 @@ def base(color: tuple = INK) -> Image.Image:
 
 def fill(image: Image.Image, rect: tuple, color: tuple) -> None:
     ImageDraw.Draw(image).rectangle(rect, fill=color)
+
+
+def motion_title(image: Image.Image, xy: tuple, value: str, size: int,
+                 frame: float, color: tuple = PAPER, *, italic: bool = False,
+                 delay: int = 0, width: int = 970, axis: str = "y", duration: int = 13) -> None:
+    """Fit kinetic display type without stretching or changing its baseline."""
+    while size > 24:
+        face = font(size, True, italic)
+        tracking = -size * 0.035
+        advance = sum(face.getlength(c) for c in value) + tracking * (len(value) - 1)
+        if advance <= width:
+            break
+        size -= 1
+    kinetic(image, xy, value, size, color, frame, delay=delay, italic=italic,
+            tracking=tracking, axis=axis, duration=duration)
 
 
 class Clip:
@@ -155,108 +174,120 @@ class Film:
         progress = local / max(1, length - 1)
         drift = ease(progress)
         image = base()
+
         if shot == 0:
-            # A poster composition, with three image cuts under a stable headline.
             image = base(ORANGE)
-            if local < 18:
-                source = self.glass
-                center = (0.53, 0.48)
-                zoom = 1.03
-            elif local < 36:
-                source = self.day
-                center = (0.42, 0.83)
-                zoom = 1.45
-            else:
-                source = self.night
-                center = (0.53, 0.55)
-                zoom = 1.0 + drift * 0.018
-            image.paste(crop_fill(source, (1080, 742), zoom, center), (0, 300))
-            fill(image, (0, 1042, 1080, 1350), PAPER)
-            headline(image, (52, 56), "PARIS.", 320, INK)
-            headline(image, (52, 1068), "EN RUST.", 280, INK)
+            picture = crop_fill(self.night, (1080, 925), 1.03, (0.53, 0.55))
+            for column in range(3):
+                arrival = snap((local + 5 - column * 2) / 18)
+                offset = round(925 * (1 - arrival))
+                panel = picture.crop((column * 360, 0, (column + 1) * 360, 925))
+                image.paste(panel, (column * 360, 425 + offset))
+            motion_title(image, (48, 80), "LUMEN", 250, local + 7, INK)
+            text(image, (55, 320), "Rust × Metal", 42, INK)
 
         elif shot == 1:
-            headline(image, (48, 332), "LUMEN", 430)
-            text(image, (56, 708), "Mon moteur de rendu 3D.", 51)
-            image.paste(crop_fill(self.night, (1080, 380), 1.1, (0.52, 0.55)), (0, 970))
+            image.paste(crop_fill(self.glass, (340, 1350), 1.0, (0.58, 0.49)), (740, 0))
+            motion_title(image, (48, 205), "LA", 170, local)
+            motion_title(image, (48, 400), "LUMIÈRE", 177, local, delay=3)
+            motion_title(image, (48, 615), "SE CALCULE.", 150, local,
+                         ORANGE, italic=True, delay=6)
+            text(image, (55, 1190), "Un moteur de rendu écrit en Rust.", 37)
 
         elif shot == 2:
             image = base(PAPER)
-            headline(image, (52, 72), "BOUGER", 276, INK)
-            frame = self.ui("navigation", min(179, round(progress * 179)))
-            if local < 36:
-                image.paste(frame.resize((1080, 692), Image.Resampling.LANCZOS), (0, 346))
-                text(image, (56, 1120), "Choisir son point de vue.", 48, INK)
-            else:
-                image.paste(crop_fill(self.viewport(frame), (1080, 1020), 1.0,
-                                      (0.54, 0.52)), (0, 280))
-                fill(image, (0, 1170, 1080, 1350), INK)
-                text(image, (56, 1188), "Nuage de points", 48)
-            text(image, (56, 1244), "Parcours automatisé · séquence accélérée", 28,
-                 INK if local < 36 else MUTED)
+            boundary = 710 - round(70 * snap(local / 18))
+            fill(image, (0, boundary, 1080, 1350), ORANGE)
+            motion_title(image, (48, 160), "RUST", 310, local, INK, axis="x")
+            motion_title(image, (640, 435), "×", 180, local, INK, delay=4, width=220)
+            motion_title(image, (48, 805), "METAL", 265, local, INK,
+                         italic=True, delay=5, axis="x")
 
         elif shot == 3:
-            image = base(ORANGE)
-            headline(image, (52, 460), "ARRÊT.", 346, INK)
-            text(image, (56, 823), "Le rendu reprend.", 52, INK)
+            frame = self.ui("navigation", min(179, round(progress * 179)))
+            image = crop_fill(self.viewport(frame), (1080, 1350),
+                              1.0, (0.51 + 0.05 * progress, 0.50))
+            fill(image, (0, 0, 1080, 275), PAPER)
+            motion_title(image, (48, 105), "EXPLORER.", 160, local, INK)
+            fill(image, (0, 1170, 1080, 1350), INK)
+            text(image, (54, 1200), "Nuage de points", 40)
+            text(image, (54, 1270), "Parcours automatisé · accéléré", 26, MUTED)
 
         elif shot == 4:
-            headline(image, (52, 66), "ÇA CALCULE.", 236)
-            frame = self.ui("progressive", min(329, round(progress * 329)))
-            if local < 30:
-                image.paste(frame.resize((1080, 692), Image.Resampling.LANCZOS), (0, 328))
-            else:
-                # Leave room below the baseline for the capital cedilla in ÇA.
-                image.paste(crop_fill(self.viewport(frame), (1080, 844), 1.0,
-                                      (0.53, 0.53)), (0, 312))
-            if local < 90:
-                detail = "Illumination globale · Réflexions"
-            elif local < 180:
-                detail = "BVH + MIS · Calcul sur Metal"
-            else:
-                detail = f"{self.samples} échantillons / pixel"
-            text(image, (56, 1196), detail, 39)
-            text(image, (56, 1244), "Rendu accéléré · Débruitage OIDN", 28, MUTED)
+            image = base(ORANGE)
+            motion_title(image, (45, 530), "STOP.", 318, local + 4, INK,
+                         duration=6, axis="x")
 
         elif shot == 5:
-            image.paste(crop_fill(self.neon, (1080, 940), 1.0 + drift * 0.07,
-                                  (0.46 + drift * 0.025, 0.46)), (0, 0))
-            headline(image, (52, 1020), "ÉMISSION", 242)
-            text(image, (56, 1230), "Le néon éclaire la pièce.", 34)
+            frame = self.ui("progressive", min(329, round(progress * 329)))
+            motion_title(image, (48, 70), "PATH", 200, local)
+            motion_title(image, (48, 260), "TRACING.", 190, local, ORANGE,
+                         italic=True, delay=3)
+            if local < 30:
+                image.paste(frame.resize((1080, 692), Image.Resampling.LANCZOS), (0, 466))
+            else:
+                image.paste(crop_fill(self.viewport(frame), (1080, 700),
+                                      1.0, (0.53, 0.53)), (0, 458))
+            text(image, (54, 1200), "La lumière se construit.", 39)
+            text(image, (54, 1270), "Rendu accéléré · Débruitage OIDN", 26, MUTED)
 
         elif shot == 6:
-            image = base(PAPER)
-            image.paste(crop_fill(self.glass, (1080, 940), 1.04 + drift * 0.06,
-                                  (0.535, 0.48)), (0, 0))
-            headline(image, (52, 1050), "RÉFRACTION", 246, INK)
-            text(image, (56, 1244), "La lumière traverse le verre.", 34, INK)
+            image = base(ORANGE)
+            reveal = round(540 * snap(local / 12))
+            fill(image, (1080 - reveal, 0, 1080, 1350), PAPER)
+            motion_title(image, (48, 180), "BVH", 290, local, INK)
+            text(image, (55, 475), "Parcourir la scène.", 40, INK)
+            motion_title(image, (380, 770), "MIS", 285, local, INK,
+                         italic=True, delay=5, width=640, axis="x")
+            text(image, (175, 1110), "Échantillonner la lumière.", 40, INK)
 
-        elif shot in (7, 8):
-            day = shot == 7
-            image = base(PAPER if day else INK)
-            headline(image, (52, 65), "JOUR" if day else "NUIT", 288, INK if day else PAPER)
-            image.paste(crop_fill(self.day if day else self.night, (1080, 1030),
-                                  1.02 + drift * 0.015, (0.50 if day else 0.54, 0.53)), (0, 320))
+        elif shot == 7:
+            image = crop_fill(self.glass, (1080, 1350),
+                              1.20 - 0.14 * snap(local / 20) + 0.025 * drift, (0.55, 0.49))
+            fill(image, (0, 1070, 1080, 1350), PAPER)
+            motion_title(image, (48, 1150), "RÉFRACTION.", 139, local - 3, INK,
+                         italic=True, axis="x")
+
+        elif shot == 8:
+            image = crop_fill(self.neon, (1080, 1350),
+                              1.12 - 0.08 * snap(local / 18), (0.47, 0.49))
+            fill(image, (0, 0, 1080, 270), ORANGE)
+            motion_title(image, (48, 95), "ÉMISSION.", 170, local, INK)
+            fill(image, (0, 1210, 1080, 1350), INK)
+            text(image, (54, 1255), "Le matériau devient source de lumière.", 32)
 
         elif shot == 9:
             image = base(PAPER)
-            headline(image, (52, 65), "C’EST DE", 208, INK)
-            headline(image, (52, 237), "LA 3D.", 208, INK)
-            # Preserve the entire finished landscape composition for the final reveal.
-            image.paste(self.night.resize((1080, 608), Image.Resampling.LANCZOS), (0, 460))
-            text(image, (56, 1145), f"{self.samples} échantillons par pixel.", 44, INK)
-            text(image, (56, 1230), "Rendu final · 1920 × 1080", 37, INK)
+            image.paste(crop_fill(self.day, (1080, 925),
+                                  2.1 + drift * 0.08, (0.46, 0.85)), (0, 425))
+            motion_title(image, (48, 115), "MATIÈRE.", 180, local, INK,
+                         italic=True, axis="x")
+            text(image, (54, 330), "Textures · Reflets · Relief", 37, INK)
+
+        elif shot == 10:
+            day = crop_fill(self.day, (1080, 1350), 1.02, (0.5, 0.53))
+            night = crop_fill(self.night, (1080, 1350), 1.02, (0.54, 0.53))
+            image = spatial_transition(day, night, (local - 23) / 12, "blades", ORANGE)
+            fill(image, (0, 920, 1080, 1350), INK)
+            motion_title(image, (48, 995), "ILLUMINATION", 123, local, PAPER)
+            motion_title(image, (48, 1140), "GLOBALE.", 157, local, ORANGE,
+                         italic=True, delay=3)
+
+        elif shot == 11:
+            # Let the finished image breathe after the faster technical sequence.
+            image = crop_fill(self.night, (1080, 1350),
+                              1.025 + drift * 0.045, (0.55 - drift * 0.025, 0.54))
 
         else:
             image = base(ORANGE)
-            headline(image, (48, 140), "LUMEN", 430, INK)
-            text(image, (56, 560), "Rust × Metal", 60, INK)
-            text(image, (56, 700), "Pierre Cangemi", 48, INK)
-            text(image, (56, 780), "github.com/pcangemi/lumen-rs", 38, INK)
-            text(image, (56, 1106), "Modèles : SolidXperts · Eric Chadwick / Wayfair", 26, INK)
-            text(image, (56, 1154), "vinish.dev · Poly Haven · tevy.dev", 26, INK)
-            text(image, (56, 1202), "Crédits, licences et adaptations dans le dépôt", 26, INK)
-            text(image, (56, 1250), "assets/CREDITS.md", 26, INK)
+            motion_title(image, (48, 180), "LUMEN", 255, local, INK, axis="x")
+            motion_title(image, (48, 455), "CODE / LUMIÈRE", 115, local, INK,
+                         italic=True, delay=4)
+            text(image, (54, 710), "Pierre Cangemi", 43, INK)
+            text(image, (54, 780), "github.com/pcangemi/lumen-rs", 36, INK)
+            text(image, (54, 1090), "Modèles : SolidXperts · Eric Chadwick / Wayfair", 26, INK)
+            text(image, (54, 1140), "vinish.dev · Poly Haven · tevy.dev", 26, INK)
+            text(image, (54, 1210), "Crédits et licences : assets/CREDITS.md", 26, INK)
         return image
 
     def close(self):
@@ -264,93 +295,8 @@ class Film:
             clip.close()
 
 
-def make_score(path: Path) -> None:
-    """Original 100 BPM instrumental, with edit accents aligned to the cut grid."""
-    rate = 48000
-    count = (DURATION + 3) * rate
-    audio = np.zeros((count, 2), dtype=np.float32)
-    rng = np.random.default_rng(711)
-    beat = 0.6
-
-    def place(start, signal, amplitude, pan=0.0):
-        begin = round(start * rate)
-        count = min(len(signal), len(audio) - begin)
-        if begin < 0 or count <= 0:
-            return
-        gains = np.array([math.sqrt((1 - pan) / 2), math.sqrt((1 + pan) / 2)])
-        audio[begin:begin + count] += signal[:count, None] * gains * amplitude
-
-    def note(start, midi, duration, amplitude, pan=0.0, pad=False):
-        t = np.arange(round(duration * rate), dtype=np.float32) / rate
-        frequency = 440 * 2 ** ((midi - 69) / 12)
-        if pad:
-            envelope = np.minimum(t / 0.5, 1) * np.minimum((duration - t) / 1.2, 1)
-        else:
-            envelope = (1 - np.exp(-t * 170)) * np.exp(-t / 0.7)
-        signal = (np.sin(2 * np.pi * frequency * t)
-                  + 0.19 * np.sin(2 * np.pi * frequency * 2.002 * t)
-                  + 0.055 * np.sin(2 * np.pi * frequency * 3.005 * t)) * envelope
-        place(start, signal, amplitude, pan)
-
-    # Spacious minor-seventh voicings, a muted bass and dry syncopated plucks.
-    chords = [[45, 52, 55, 59, 60], [41, 48, 52, 55, 57],
-              [48, 55, 59, 62, 64], [43, 50, 55, 57, 59]]
-    for bar in range(7):
-        start = bar * beat * 8
-        chord = chords[bar % 4]
-        if start >= DURATION:
-            break
-        for index, midi in enumerate(chord[1:]):
-            note(start, midi, 5.7, 0.016, (index - 1.5) * 0.25, True)
-        for offset in [0, 1.5, 3, 4, 5.5, 7]:
-            note(start + offset * beat, chord[0] - 12, 0.85, 0.12)
-        for step, offset in enumerate([0.5, 2, 3.5, 4.5, 6, 7]):
-            note(start + offset * beat, chord[1 + step % 4] + 12, 2.0, 0.047,
-                 -0.30 if step % 2 else 0.30)
-
-    for index in range(int(DURATION / beat)):
-        start = index * beat
-        # Short low drum, with a continuous phase sweep to avoid clicks.
-        t = np.arange(round(0.24 * rate), dtype=np.float32) / rate
-        phase = 2 * np.pi * (46 * t + 70 * 0.028 * (1 - np.exp(-t / 0.028)))
-        kick = np.sin(phase) * np.exp(-t * 17) * (1 - np.exp(-t * 900))
-        place(start, kick, 0.22 if index % 4 == 0 else 0.13)
-        if index % 2:
-            t = np.arange(round(0.12 * rate), dtype=np.float32) / rate
-            noise = rng.normal(0, 1, len(t)).astype(np.float32)
-            brush = np.convolve(noise, np.ones(7) / 7, mode="same")
-            brush *= np.exp(-t * 40) * (1 - np.exp(-t * 1500))
-            place(start, brush, 0.10, 0.12)
-        for offset in [0, 0.5]:
-            t = np.arange(round(0.055 * rate), dtype=np.float32) / rate
-            noise = rng.normal(0, 1, len(t)).astype(np.float32)
-            high = noise - np.convolve(noise, np.ones(9) / 9, mode="same")
-            hat = high * np.exp(-t * 90) * (1 - np.exp(-t * 1700))
-            place(start + offset * beat, hat, 0.014, -0.4 if offset else 0.4)
-
-    # One gentle sweep introduces the tile reveal. The rest of the cuts stay dry.
-    t = np.arange(round(0.28 * rate), dtype=np.float32) / rate
-    noise = rng.normal(0, 1, len(t)).astype(np.float32)
-    sweep = np.convolve(noise, np.ones(18) / 18, mode="same") * np.sin(np.pi * t / 0.28) ** 2
-    place(8.3, sweep, 0.035)
-    dry = audio.copy()
-    for delay, gain in [(0.30, 0.085), (0.60, 0.045)]:
-        offset = round(delay * rate)
-        audio[offset:] += dry[:-offset, ::-1] * gain
-    audio = audio[:DURATION * rate]
-    audio[:480] *= np.linspace(0, 1, 480)[:, None]
-    tail = round(0.8 * rate)
-    audio[-tail:] *= np.linspace(1, 0, tail)[:, None]
-    audio *= 0.80 / max(float(np.max(np.abs(audio))), 1e-8)
-    with wave.open(str(path), "wb") as output:
-        output.setnchannels(2)
-        output.setsampwidth(2)
-        output.setframerate(rate)
-        output.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
-
-
 def proofs(film: Film) -> None:
-    sheet = Image.new("RGB", (1080, 1014), INK)
+    sheet = Image.new("RGB", (1080, math.ceil((len(CUTS) - 1) / 4) * 338), INK)
     for shot in range(len(CUTS) - 1):
         local = (CUTS[shot + 1] - CUTS[shot]) // 2
         frame = film.frame(shot, local)
@@ -361,23 +307,13 @@ def proofs(film: Film) -> None:
     proof = base(PAPER)
     for row, display in enumerate((True, False)):
         y = 160 + row * 540
-        face = font(130, display)
+        face = font(100, display)
         baseline = y - face.getbbox("H", anchor="ls")[1]
         ImageDraw.Draw(proof).line((56, baseline, 1024, baseline), fill=ORANGE, width=2)
-        text(proof, (56, y), "E É È Ê A À C Ç", 130, INK, display)
-        text(proof, (56, y + 240), "LUMIÈRE · ÉMISSION", 76, INK, display, spacing=3)
+        text(proof, (56, y), "E É È Ê A À C Ç", 100, INK, display)
+        text(proof, (56, y + 240), "LUMIÈRE · ÉMISSION", 64, INK, display, spacing=3)
     proof.save(film.directory / "accent-proof.png")
 
-
-def tile_reveal(previous: Image.Image, current: Image.Image, progress: float) -> Image.Image:
-    """One center-out transition echoes the renderer's real tile progression."""
-    result = previous.copy()
-    cells = sorted(((x, y) for y in range(10) for x in range(8)),
-                   key=lambda p: (p[0] - 3.5) ** 2 + (p[1] - 4.5) ** 2)
-    for x, y in cells[:round(ease(progress) * len(cells))]:
-        rect = (x * 135, y * 135, (x + 1) * 135, (y + 1) * 135)
-        result.paste(current.crop(rect), rect[:2])
-    return result
 
 
 def encode(film: Film) -> None:
@@ -410,8 +346,10 @@ def encode(film: Film) -> None:
                 last_shot = shot
                 print(f"Composing shot {shot + 1}/{len(CUTS) - 1}", flush=True)
             frame = film.frame(shot, local)
-            if hold is not None and shot == 4 and local < 12:
-                frame = tile_reveal(hold, frame, local / 11)
+            if hold is not None and shot in TRANSITIONS:
+                kind, duration = TRANSITIONS[shot]
+                if local < duration:
+                    frame = spatial_transition(hold, frame, local / (duration - 1), kind, ORANGE)
             encoder.stdin.write(frame.tobytes())
             previous = frame
             if local == (CUTS[shot + 1] - CUTS[shot]) // 2:
@@ -426,29 +364,30 @@ def encode(film: Film) -> None:
         film.close()
 
     score = output / "original-score.wav"
-    make_score(score)
+    make_score(score, DURATION, CUTS, FPS)
     subprocess.run([
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(silent),
         "-i", str(score), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-        "-af", "loudnorm=I=-16:TP=-1.5:LRA=7", "-c:a", "aac", "-b:a", "192k",
+        "-af", "loudnorm=I=-16:TP=-2.5:LRA=7", "-c:a", "aac", "-b:a", "192k",
         "-ar", "48000", "-t", str(DURATION), "-movflags", "+faststart",
-        "-metadata", "title=Lumen — Paris en Rust",
+        "-metadata", "title=Lumen — Code to Light",
         "-metadata", "artist=Pierre Cangemi",
         str(output / "lumen-linkedin-fr.mp4"),
     ], check=True)
-    film.frame(0, 54).save(output / "lumen-cover.png")
+    film.frame(0, 29).save(output / "lumen-cover.png")
     manifest = {
         "video": "lumen-linkedin-fr.mp4", "silent_video": silent.name,
         "final_still": "apartment-final.png", "cover": "lumen-cover.png",
         "width": WIDTH, "height": HEIGHT, "fps": FPS, "duration_seconds": DURATION,
-        "revision": 2, "art_direction": "Architectural type poster; bold condensed type, hard cuts, black/ivory/orange",
-        "typography": "Shared baselines, NFC normalization, no tracked eyebrow labels",
+        "revision": 3, "art_direction": "Technology fashion film; kinetic grotesk type, spatial transitions, black/ivory/orange",
+        "typography": "Helvetica Neue bold and bold italic; baseline-aligned French accents; masked kinetic type",
         "language": "French", "soundtrack": "Original procedural instrumental; no third-party recordings",
         "capture": "Actual Lumen UI and renderer; scripted navigation; nonuniform render time-lapse",
         "final_image": "Full HD path trace with Open Image Denoise; raw PNG and linear EXR retained",
-        "chapters": ["Paris in Rust", "Lumen", "Point-cloud navigation", "Stop moving",
-                     "Progressive rendering", "Emission", "Refraction", "Day", "Night",
-                     "Final image", "Project credits"],
+        "chapters": ["Lumen", "Light computation", "Rust and Metal", "Point-cloud navigation",
+                     "Stop moving", "Path tracing", "BVH and MIS", "Refraction", "Emission",
+                     "Materials", "Global illumination", "Final image", "Project credits"],
+        "transitions": {str(k): {"kind": v[0], "frames": v[1]} for k, v in TRANSITIONS.items()},
     }
     (output / "film.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (output / "media-credits.txt").write_text(
@@ -486,7 +425,7 @@ def encode(film: Film) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--directory", type=Path, default=ROOT / "renders/promo/v2")
+    parser.add_argument("--directory", type=Path, default=ROOT / "renders/promo/v3")
     parser.add_argument("--capture-directory", type=Path, default=ROOT / "renders/promo")
     parser.add_argument("--proof", action="store_true", help="Render a contact sheet and accent proof without encoding a film")
     args = parser.parse_args()

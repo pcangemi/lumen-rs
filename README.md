@@ -69,10 +69,10 @@ The default final resolution remains 1920 × 1080. `--preview-width` changes onl
 
 Compiler experiments, quality gates and the official Apple references are documented in [Metal performance work](docs/metal-performance.md).
 
-The [apartment demo capture and film editor](docs/demo-film.txt) produce a 30-second,
+The [apartment demo capture and film editor](docs/demo-film.txt) produce a 28-second,
 4:5 video from the actual navigation renderer, progressive viewer UI and final
-Full HD image, with bold French typography, graphic cuts and an optional original
-instrumental soundtrack. Accented capitals share a common baseline.
+Full HD image, with kinetic French typography, short spatial transitions and an optional
+original electro soundtrack. Accented capitals share a common baseline.
 
 ## Render to files
 

@@ -8,23 +8,25 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 @functools.lru_cache(maxsize=128)
-def font(size: int, display: bool = False) -> ImageFont.FreeTypeFont:
-    candidates = (
-        ["/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf",
-         "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf"]
-        if display else
-        ["/System/Library/Fonts/Supplemental/Arial.ttf",
-         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
-    )
-    for path in candidates:
+def font(size: int, display: bool = False, italic: bool = False) -> ImageFont.FreeTypeFont:
+    index = (1 if display else 0) + (2 if italic else 0)
+    if italic:
+        suffix = "-BoldOblique" if display else "-Oblique"
+    else:
+        suffix = "-Bold" if display else ""
+    candidates = [
+        ("/System/Library/Fonts/HelveticaNeue.ttc", index),
+        (f"/usr/share/fonts/truetype/dejavu/DejaVuSans{suffix}.ttf", 0),
+    ]
+    for path, index in candidates:
         if Path(path).exists():
-            return ImageFont.truetype(path, size)
-    raise RuntimeError("Install DIN Condensed/Arial or DejaVu Sans fonts")
+            return ImageFont.truetype(path, size, index=index)
+    raise RuntimeError("Install Helvetica Neue or DejaVu Sans fonts")
 
 
 def text(image: Image.Image, xy: tuple[int, int], value: str, size: int = 40,
          color: tuple = (244, 241, 234), display: bool = False,
-         spacing: int = 0) -> None:
+         spacing: float = 0, italic: bool = False) -> None:
     """Place cap height at y; accents rise above it and descenders fall below it.
 
     Each glyph, including tracked glyphs, shares the same baseline. Using the
@@ -33,7 +35,7 @@ def text(image: Image.Image, xy: tuple[int, int], value: str, size: int = 40,
     """
     value = unicodedata.normalize("NFC", value)
     draw = ImageDraw.Draw(image)
-    face = font(size, display)
+    face = font(size, display, italic)
     x, cap_y = xy
     baseline = cap_y - face.getbbox("H", anchor="ls")[1]
     if spacing:
