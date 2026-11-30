@@ -8,12 +8,17 @@ renderer output; no generative image/video model changes the architecture,
 materials or illumination. Detail shots and the daylight image are separate
 previous renders, not a continuous camera move or a day/night simulation.
 
-Revision 3 is a technology-led fashion edit. Helvetica Neue bold and bold
+Revision 4 is a technology-led fashion edit. Helvetica Neue bold and bold
 italic replace the condensed display face. Tight spacing, masked type arrivals,
 spatial image-plane transitions and a 120 BPM electro score give the film its
 rhythm. Black, ivory and orange remain the palette. The film focuses on Rust,
 Metal, point-cloud navigation, path tracing, BVH, MIS, refraction, emission,
 materials and global illumination. Scene location and resolution are not titles.
+
+Rust and Metal share a centered multiplication sign across the two colour fields.
+Explanatory subtitle lines are removed; a small in-footage label discloses time
+compression. The closing card pairs the Lumen wordmark with the complete final
+image, then separates authorship/repository information from compact asset credits.
 
 Transitions take 8-12 frames: lateral pushes, alternating vertical blades,
 horizontal shutters and a central split. Three short exposure samples soften
@@ -81,7 +86,7 @@ edit grid. Transition sounds use the exact picture cut positions. A silent
 video is also exported.
 
 The editor reads the existing capture from renders/promo and writes the new
-edit to renders/promo/v3, preserving the earlier films. Use --capture-directory
+edit to renders/promo/v4, preserving the earlier films. Use --capture-directory
 and --directory to override those locations. A new scene render is unnecessary
 when revising the edit. The output directory contains:
 

@@ -19,7 +19,7 @@ import zipfile
 from PIL import Image, ImageDraw
 
 from film_typography import font, text
-from film_motion import kinetic, snap, spatial_transition
+from film_motion import kinetic, snap, spatial_transition, type_stamp
 from film_score import make_score
 
 WIDTH, HEIGHT, FPS = 1080, 1350, 30
@@ -32,7 +32,6 @@ TRANSITIONS = {1: ("shutter", 8), 2: ("push", 8), 3: ("blades", 11),
 INK = (19, 20, 18)
 PAPER = (244, 241, 233)
 ORANGE = (255, 91, 48)
-MUTED = (181, 184, 176)
 ROOT = Path(__file__).resolve().parents[1]
 VIDEO_METADATA = (
     "h264_metadata=colour_primaries=1:transfer_characteristics=1:"
@@ -67,7 +66,8 @@ def fill(image: Image.Image, rect: tuple, color: tuple) -> None:
 
 def motion_title(image: Image.Image, xy: tuple, value: str, size: int,
                  frame: float, color: tuple = PAPER, *, italic: bool = False,
-                 delay: int = 0, width: int = 970, axis: str = "y", duration: int = 13) -> None:
+                 delay: int = 0, width: int = 970, axis: str = "y", duration: int = 13,
+                 centered: bool = False) -> None:
     """Fit kinetic display type without stretching or changing its baseline."""
     while size > 24:
         face = font(size, True, italic)
@@ -76,8 +76,40 @@ def motion_title(image: Image.Image, xy: tuple, value: str, size: int,
         if advance <= width:
             break
         size -= 1
+    if centered:
+        stamp, padding, _ = type_stamp(value, size, color, italic, tracking)
+        bounds = stamp.getchannel("A").getbbox()
+        xy = (xy[0] + padding - (bounds[0] + bounds[2]) / 2, xy[1])
     kinetic(image, xy, value, size, color, frame, delay=delay, italic=italic,
             tracking=tracking, axis=axis, duration=duration)
+
+
+def coupling_mark(image: Image.Image, center: tuple[float, float], frame: int) -> None:
+    """A centered multiplication sign bridging the two colour fields."""
+    scale = 0.82 + 0.18 * snap((frame - 3) / 12)
+    half_length, half_weight = 196 * scale, 37 * scale
+    # Supersample this vector mark so its diagonal edges match the type quality.
+    size, supersampling = 360, 4
+    mark = Image.new("RGBA", (size * supersampling, size * supersampling))
+    draw = ImageDraw.Draw(mark)
+    for angle in (-math.pi / 4, math.pi / 4):
+        corners = [(-half_length, -half_weight), (half_length, -half_weight),
+                   (half_length, half_weight), (-half_length, half_weight)]
+        points = [((size / 2 + x * math.cos(angle) - y * math.sin(angle)) * supersampling,
+                   (size / 2 + x * math.sin(angle) + y * math.cos(angle)) * supersampling)
+                  for x, y in corners]
+        draw.polygon(points, fill=INK)
+    mark = mark.resize((size, size), Image.Resampling.LANCZOS)
+    image.paste(mark, (round(center[0] - size / 2), round(center[1] - size / 2)), mark)
+
+
+def capture_label(image: Image.Image, top: int) -> None:
+    """Disclose time compression inside the footage, without a subtitle band."""
+    label = "ACCÉLÉRÉ"
+    width = math.ceil(font(22).getlength(label)) + 28
+    left = WIDTH - 32 - width
+    fill(image, (left, top, WIDTH - 32, top + 42), INK)
+    text(image, (left + 14, top + 15), label, 22, PAPER)
 
 
 class Clip:
@@ -177,31 +209,30 @@ class Film:
 
         if shot == 0:
             image = base(ORANGE)
-            picture = crop_fill(self.night, (1080, 925), 1.03, (0.53, 0.55))
+            picture = crop_fill(self.night, (1080, 1035), 1.03, (0.53, 0.55))
             for column in range(3):
                 arrival = snap((local + 5 - column * 2) / 18)
-                offset = round(925 * (1 - arrival))
-                panel = picture.crop((column * 360, 0, (column + 1) * 360, 925))
-                image.paste(panel, (column * 360, 425 + offset))
+                offset = round(1035 * (1 - arrival))
+                panel = picture.crop((column * 360, 0, (column + 1) * 360, 1035))
+                image.paste(panel, (column * 360, 315 + offset))
             motion_title(image, (48, 80), "LUMEN", 250, local + 7, INK)
-            text(image, (55, 320), "Rust × Metal", 42, INK)
 
         elif shot == 1:
-            image.paste(crop_fill(self.glass, (340, 1350), 1.0, (0.58, 0.49)), (740, 0))
+            image.paste(crop_fill(self.glass, (1080, 550), 1.0, (0.55, 0.40)), (0, 800))
             motion_title(image, (48, 205), "LA", 170, local)
             motion_title(image, (48, 400), "LUMIÈRE", 177, local, delay=3)
             motion_title(image, (48, 615), "SE CALCULE.", 150, local,
                          ORANGE, italic=True, delay=6)
-            text(image, (55, 1190), "Un moteur de rendu écrit en Rust.", 37)
 
         elif shot == 2:
             image = base(PAPER)
-            boundary = 710 - round(70 * snap(local / 18))
+            boundary = HEIGHT // 2
             fill(image, (0, boundary, 1080, 1350), ORANGE)
-            motion_title(image, (48, 160), "RUST", 310, local, INK, axis="x")
-            motion_title(image, (640, 435), "×", 180, local, INK, delay=4, width=220)
-            motion_title(image, (48, 805), "METAL", 265, local, INK,
-                         italic=True, delay=5, axis="x")
+            motion_title(image, (WIDTH / 2, 205), "RUST", 310, local, INK,
+                         axis="x", centered=True)
+            motion_title(image, (WIDTH / 2, 920), "METAL", 265, local, INK,
+                         italic=True, delay=5, axis="x", centered=True)
+            coupling_mark(image, (WIDTH / 2, boundary), local)
 
         elif shot == 3:
             frame = self.ui("navigation", min(179, round(progress * 179)))
@@ -209,9 +240,7 @@ class Film:
                               1.0, (0.51 + 0.05 * progress, 0.50))
             fill(image, (0, 0, 1080, 275), PAPER)
             motion_title(image, (48, 105), "EXPLORER.", 160, local, INK)
-            fill(image, (0, 1170, 1080, 1350), INK)
-            text(image, (54, 1200), "Nuage de points", 40)
-            text(image, (54, 1270), "Parcours automatisé · accéléré", 26, MUTED)
+            capture_label(image, 299)
 
         elif shot == 4:
             image = base(ORANGE)
@@ -224,22 +253,19 @@ class Film:
             motion_title(image, (48, 260), "TRACING.", 190, local, ORANGE,
                          italic=True, delay=3)
             if local < 30:
-                image.paste(frame.resize((1080, 692), Image.Resampling.LANCZOS), (0, 466))
+                image.paste(frame.resize((1080, 692), Image.Resampling.LANCZOS), (0, 555))
             else:
-                image.paste(crop_fill(self.viewport(frame), (1080, 700),
+                image.paste(crop_fill(self.viewport(frame), (1080, 892),
                                       1.0, (0.53, 0.53)), (0, 458))
-            text(image, (54, 1200), "La lumière se construit.", 39)
-            text(image, (54, 1270), "Rendu accéléré · Débruitage OIDN", 26, MUTED)
+            capture_label(image, 479)
 
         elif shot == 6:
             image = base(ORANGE)
             reveal = round(540 * snap(local / 12))
             fill(image, (1080 - reveal, 0, 1080, 1350), PAPER)
             motion_title(image, (48, 180), "BVH", 290, local, INK)
-            text(image, (55, 475), "Parcourir la scène.", 40, INK)
             motion_title(image, (380, 770), "MIS", 285, local, INK,
                          italic=True, delay=5, width=640, axis="x")
-            text(image, (175, 1110), "Échantillonner la lumière.", 40, INK)
 
         elif shot == 7:
             image = crop_fill(self.glass, (1080, 1350),
@@ -253,16 +279,13 @@ class Film:
                               1.12 - 0.08 * snap(local / 18), (0.47, 0.49))
             fill(image, (0, 0, 1080, 270), ORANGE)
             motion_title(image, (48, 95), "ÉMISSION.", 170, local, INK)
-            fill(image, (0, 1210, 1080, 1350), INK)
-            text(image, (54, 1255), "Le matériau devient source de lumière.", 32)
 
         elif shot == 9:
             image = base(PAPER)
-            image.paste(crop_fill(self.day, (1080, 925),
-                                  2.1 + drift * 0.08, (0.46, 0.85)), (0, 425))
+            image.paste(crop_fill(self.day, (1080, 1035),
+                                  2.1 + drift * 0.08, (0.46, 0.85)), (0, 315))
             motion_title(image, (48, 115), "MATIÈRE.", 180, local, INK,
                          italic=True, axis="x")
-            text(image, (54, 330), "Textures · Reflets · Relief", 37, INK)
 
         elif shot == 10:
             day = crop_fill(self.day, (1080, 1350), 1.02, (0.5, 0.53))
@@ -280,14 +303,19 @@ class Film:
 
         else:
             image = base(ORANGE)
-            motion_title(image, (48, 180), "LUMEN", 255, local, INK, axis="x")
-            motion_title(image, (48, 455), "CODE / LUMIÈRE", 115, local, INK,
-                         italic=True, delay=4)
-            text(image, (54, 710), "Pierre Cangemi", 43, INK)
-            text(image, (54, 780), "github.com/pcangemi/lumen-rs", 36, INK)
-            text(image, (54, 1090), "Modèles : SolidXperts · Eric Chadwick / Wayfair", 26, INK)
-            text(image, (54, 1140), "vinish.dev · Poly Haven · tevy.dev", 26, INK)
-            text(image, (54, 1210), "Crédits et licences : assets/CREDITS.md", 26, INK)
+            motion_title(image, (WIDTH / 2, 112), "LUMEN", 255, local, INK,
+                         axis="x", centered=True)
+            image.paste(self.night.resize((1080, 608), Image.Resampling.LANCZOS), (0, 400))
+            text(image, (56, 1082), "Pierre Cangemi", 28, INK)
+            repository = "github.com/pcangemi/lumen-rs"
+            repository_x = WIDTH - 56 - math.ceil(font(24).getlength(repository))
+            text(image, (repository_x, 1085), repository, 24, INK)
+            text(image, (56, 1192), "Modèles : SolidXperts · Eric Chadwick / Wayfair", 22, INK)
+            text(image, (56, 1232), "vinish.dev · Poly Haven · tevy.dev", 22, INK)
+            credits = "Crédits et licences\nassets/CREDITS.md"
+            for row, line in enumerate(credits.splitlines()):
+                x = WIDTH - 56 - math.ceil(font(22).getlength(line))
+                text(image, (x, 1192 + row * 40), line, 22, INK)
         return image
 
     def close(self):
@@ -379,7 +407,7 @@ def encode(film: Film) -> None:
         "video": "lumen-linkedin-fr.mp4", "silent_video": silent.name,
         "final_still": "apartment-final.png", "cover": "lumen-cover.png",
         "width": WIDTH, "height": HEIGHT, "fps": FPS, "duration_seconds": DURATION,
-        "revision": 3, "art_direction": "Technology fashion film; kinetic grotesk type, spatial transitions, black/ivory/orange",
+        "revision": 4, "art_direction": "Technology fashion film; kinetic grotesk type, spatial transitions, black/ivory/orange",
         "typography": "Helvetica Neue bold and bold italic; baseline-aligned French accents; masked kinetic type",
         "language": "French", "soundtrack": "Original procedural instrumental; no third-party recordings",
         "capture": "Actual Lumen UI and renderer; scripted navigation; nonuniform render time-lapse",
@@ -425,7 +453,7 @@ def encode(film: Film) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--directory", type=Path, default=ROOT / "renders/promo/v3")
+    parser.add_argument("--directory", type=Path, default=ROOT / "renders/promo/v4")
     parser.add_argument("--capture-directory", type=Path, default=ROOT / "renders/promo")
     parser.add_argument("--proof", action="store_true", help="Render a contact sheet and accent proof without encoding a film")
     args = parser.parse_args()
