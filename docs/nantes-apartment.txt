@@ -1,0 +1,74 @@
+Nantes apartment study
+======================
+
+Source: Atelier Fil, Rue des Pres apartment renovation, Nantes, 2017.
+Portfolio pages 66 and 67:
+https://www.architectes-pour-tous.fr/sites/cnoa/files/2024-01/field_portfolio/28263-plaquette_atelier_fil-internet.pdf
+
+The user selected this reference for an agency visualization demonstration.
+The source PDF and photographs remain local reference documents under
+.runtime/reference-plans/; they are not bundled as engine textures or claimed
+as original Lumen assets. No explicit commercial reuse license was identified
+in the reviewed source pages. The engine's MIT license does not license the
+reference architecture or photographs.
+
+Geometry and scope
+------------------
+
+scenes/nantes-apartment.plan.json is a manual transcription, not automatic
+PDF recognition. It separates source annotations, assumptions, room labels,
+floor regions, wall centerlines and openings. All geometry uses metres with
+Y up. X runs rightward on the source plan and Z runs downward. This coordinate
+system makes no geographic north or orientation claim.
+The plan is compiled into these presets; rebuild after editing its coordinates.
+It is a distinct schema from the existing --scene-file primitive format.
+
+The 2.50 m ceiling height is explicit in the source. Room labels retain the
+source's 34 m2 living space, 9 m2 office, 4.4 m2 bathroom, 5 m2 hall and
+9.3/9.4 m2 bedrooms. Their 71.1 m2 sum differs from the 78 m2 project description;
+this study does not derive or certify an official usable area.
+
+Wall junctions are reconciled from the published drawing. Dimensions missing
+from it, including most sill and head heights, are assumptions. This is a
+reviewable architectural study rather than a construction model.
+
+The living-space joinery, dark blue finish and built-in seating interpret the
+photographs. Moveable furniture, pillows and private-room staging are proposals,
+not exact replicas of the original household's possessions. Bathroom fittings
+remain schematic. Interior door leaves are omitted to allow inspection of the
+room connections. The external view is a neutral sky study, not the actual site.
+
+Both presets share the same camera, walls, built-ins and lighting:
+
+  ./target/release/viewer --backend metal --scene nantes-apartment
+  ./target/release/viewer --backend metal --scene nantes-apartment-empty
+
+The empty preset removes moveable staging while retaining the kitchen, fixed
+seating joinery, radiators, wardrobes and sanitary fixtures. Neither preset
+changes the integrator, sampling quality or scene detail of existing presets.
+The viewer retains its point-cloud navigation and refinement controls.
+
+Generate a plan check from the same data used by the renderer:
+
+  python3 scripts/draw-apartment-plan.py
+
+Render the first Full HD study:
+
+  ./target/release/lumen-rs --backend metal --scene nantes-apartment \
+    --width 1920 --height 1080 --samples 128 --bounces 16 \
+    --denoise --exr --output renders/nantes-apartment.png
+
+Materials and lighting
+----------------------
+
+The study reuses the already credited CC0 Poly Haven oak, plaster and linen
+maps, coffee table, tea set, armchair and plants. See assets/CREDITS.md for
+source provenance. Furniture UVs, shading normals and material maps are retained.
+Plaster also uses the existing normal map; oak boards have real joints and
+individual UV offsets; cushions use wrinkled geometry and seam piping.
+
+Windows use the engine's existing thin-glass dielectric approximation.
+Daylight combines the existing photographic HDR sky and exterior area sources
+representing diffuse sky illumination. Ceiling downlights are emissive geometry.
+This is not a measured solar or photometric reconstruction. Raw renders remain
+available alongside denoised previews for judging sampling and fine details.

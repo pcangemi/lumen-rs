@@ -1,7 +1,7 @@
 //! Built-in scenes; licensed coastal models require the documented local preparation step.
 use super::*;
 
-pub const PRESET_NAMES: [&str; 7] = [
+pub const PRESET_NAMES: [&str; 9] = [
     "studio",
     "interior",
     "interior-night",
@@ -9,6 +9,8 @@ pub const PRESET_NAMES: [&str; 7] = [
     "outdoor",
     "clouds",
     "coastal-villa",
+    "nantes-apartment",
+    "nantes-apartment-empty",
 ];
 
 pub fn preset(name: &str, aspect: f32) -> Result<Scene> {
@@ -31,9 +33,9 @@ pub fn preset_with_sun(name: &str, aspect: f32, sun: Option<SunSettings>) -> Res
         "outdoor" => outdoor(aspect)?,
         "clouds" => clouds(aspect)?,
         "coastal-villa" => super::coastal_villa::build(aspect, sun.unwrap_or_default())?,
-        _ => bail!(
-            "Unknown scene: {name}. Choose studio, interior, interior-night, interior-neon, outdoor, clouds, or coastal-villa"
-        ),
+        "nantes-apartment" => super::nantes::build(aspect, true)?,
+        "nantes-apartment-empty" => super::nantes::build(aspect, false)?,
+        _ => bail!("Unknown scene: {name}. Choose {}", PRESET_NAMES.join(", ")),
     };
     s.finish()?;
     Ok(s)

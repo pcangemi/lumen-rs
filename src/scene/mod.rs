@@ -2,6 +2,7 @@
 mod apartment;
 mod coastal_villa;
 mod file;
+mod nantes;
 mod presets;
 mod sun;
 mod water;

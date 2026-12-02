@@ -1,0 +1,76 @@
+{
+  "name": "Nantes apartment study",
+  "units": "meters",
+  "ceiling_height": 2.5,
+  "source": {
+    "author": "Atelier Fil",
+    "project": "Rue des Pres, Nantes, 2017",
+    "url": "https://www.architectes-pour-tous.fr/sites/cnoa/files/2024-01/field_portfolio/28263-plaquette_atelier_fil-internet.pdf",
+    "pages": [66, 67],
+    "status": "Manually transcribed study, not a surveyed or construction-certified model.",
+    "assumptions": [
+      "X follows the drawing from left to right; Z runs from its top facade to its bottom facade. Geographic north is unknown.",
+      "The 2.50 m ceiling height and opening widths follow the annotations. Wall junctions are reconciled from the published raster drawing; do not treat coordinates as survey measurements.",
+      "Window sill heights, heads, facade thickness and door heights are inferred where not explicitly dimensioned.",
+      "Furniture and finish dimensions are interpreted from photographs. Bedroom and bathroom fittings are illustrative.",
+      "Exterior surroundings and daylight are a neutral lighting study, not a reconstruction of the property's actual view or orientation.",
+      "The source describes 78 square metres; individual room annotations total 71.1. No certified usable area is calculated from this transcription."
+    ]
+  },
+  "rooms": [
+    {"name": "Living / kitchen", "source_area": 34.0, "label": [7.6, 4.9]},
+    {"name": "Office", "source_area": 9.0, "label": [2.25, 1.5]},
+    {"name": "Bathroom", "source_area": 4.4, "label": [4.55, 1.75]},
+    {"name": "Hall", "source_area": 5.0, "label": [3.1, 3.65]},
+    {"name": "Bedroom 1", "source_area": 9.3, "label": [1.35, 5.55]},
+    {"name": "Bedroom 2", "source_area": 9.4, "label": [4.45, 5.6]}
+  ],
+  "floor_regions": [
+    {"min": [0.74, 0.0], "max": [10.19, 3.1]},
+    {"min": [0.55, 3.1], "max": [10.19, 4.1]},
+    {"min": [0.0, 4.1], "max": [10.19, 7.73]}
+  ],
+  "camera": {"from": [6.15, 1.55, 3.8], "target": [9.7, 1.2, 5.75], "fov": 52.0},
+  "walls": [
+    {"name": "Top facade", "start": [0.5, -0.12], "end": [10.43, -0.12], "thickness": 0.24, "openings": [
+      {"name": "PF1", "offset": 0.98, "width": 1.30, "bottom": 0.03, "top": 2.28, "kind": "glazing", "leaves": 2},
+      {"name": "F1", "offset": 3.6, "width": 1.09, "bottom": 1.3, "top": 2.28, "kind": "glazing", "leaves": 2},
+      {"name": "PF2", "offset": 5.49, "width": 1.27, "bottom": 0.03, "top": 2.28, "kind": "glazing", "leaves": 2},
+      {"name": "F2", "offset": 7.83, "width": 1.30, "bottom": 0.78, "top": 2.28, "kind": "glazing", "leaves": 2}
+    ]},
+    {"name": "Bottom facade", "start": [-0.24, 7.85], "end": [10.43, 7.85], "thickness": 0.24, "openings": [
+      {"name": "F5", "offset": 1.20, "width": 1.30, "bottom": 0.78, "top": 2.28, "kind": "glazing", "leaves": 2},
+      {"name": "F4", "offset": 3.51, "width": 1.30, "bottom": 0.78, "top": 2.28, "kind": "glazing", "leaves": 2},
+      {"name": "PF3", "offset": 6.05, "width": 0.99, "bottom": 0.03, "top": 2.28, "kind": "glazing", "leaves": 1},
+      {"name": "F3", "offset": 7.44, "width": 2.35, "bottom": 0.45, "top": 2.28, "kind": "glazing", "leaves": 3}
+    ]},
+    {"name": "Living end wall", "start": [10.31, 0.0], "end": [10.31, 7.73], "thickness": 0.24},
+    {"name": "Office stair wall", "start": [0.62, 0.0], "end": [0.62, 3.1], "thickness": 0.24},
+    {"name": "Entrance", "start": [0.43, 3.1], "end": [0.43, 4.1], "thickness": 0.24, "openings": [
+      {"name": "Apartment entrance", "offset": 0.06, "width": 0.88, "bottom": 0.0, "top": 2.1, "kind": "entrance"}
+    ]},
+    {"name": "Entrance return", "start": [0.43, 3.1], "end": [0.74, 3.1], "thickness": 0.12},
+    {"name": "Bedroom side wall", "start": [-0.12, 4.1], "end": [-0.12, 7.73], "thickness": 0.24},
+    {"name": "Entrance step", "start": [-0.12, 4.1], "end": [0.55, 4.1], "thickness": 0.16},
+    {"name": "Office bathroom upper", "start": [4.06, 0.0], "end": [4.06, 1.05], "thickness": 0.08},
+    {"name": "Bathroom recess", "start": [3.68, 1.05], "end": [4.10, 1.05], "thickness": 0.08},
+    {"name": "Office bathroom lower", "start": [3.68, 1.05], "end": [3.68, 3.06], "thickness": 0.08},
+    {"name": "Office hall", "start": [0.74, 3.06], "end": [3.64, 3.06], "thickness": 0.08, "openings": [
+      {"name": "Office door", "offset": 1.65, "width": 0.83, "bottom": 0.0, "top": 2.1, "kind": "passage"}
+    ]},
+    {"name": "Bathroom kitchen", "start": [5.55, 0.0], "end": [5.55, 2.35], "thickness": 0.08},
+    {"name": "Bathroom service recess", "start": [5.20, 2.35], "end": [5.59, 2.35], "thickness": 0.08},
+    {"name": "Bathroom WC side", "start": [5.20, 2.35], "end": [5.20, 3.06], "thickness": 0.08},
+    {"name": "Bathroom hall", "start": [3.64, 3.06], "end": [5.24, 3.06], "thickness": 0.08, "openings": [
+      {"name": "Bathroom door", "offset": 0.08, "width": 0.78, "bottom": 0.0, "top": 2.1, "kind": "passage"}
+    ]},
+    {"name": "Bedroom hall", "start": [0.55, 4.06], "end": [5.80, 4.06], "thickness": 0.08, "openings": [
+      {"name": "Bedroom 1 door", "offset": 0.35, "width": 0.83, "bottom": 0.0, "top": 2.1, "kind": "passage"},
+      {"name": "Bedroom 2 door", "offset": 2.62, "width": 0.83, "bottom": 0.0, "top": 2.1, "kind": "passage"}
+    ]},
+    {"name": "Bedroom divider upper", "start": [3.04, 4.1], "end": [3.04, 6.25], "thickness": 0.08},
+    {"name": "Bedroom divider step", "start": [2.52, 6.25], "end": [3.08, 6.25], "thickness": 0.08},
+    {"name": "Bedroom divider lower", "start": [2.52, 6.25], "end": [2.52, 7.73], "thickness": 0.08},
+    {"name": "Bedroom living wall", "start": [5.76, 4.1], "end": [5.76, 7.73], "thickness": 0.08}
+  ]
+}

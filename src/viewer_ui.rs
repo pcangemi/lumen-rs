@@ -402,18 +402,20 @@ pub fn draw_cached(
     let row_width = sidebar_width.saturating_sub(40);
     canvas.text(left, 94, "SCENE", MUTED, 1);
     let mut buttons = Vec::new();
+    // Keep the controls below the scene list at their original vertical position.
+    let scene_row_height = (168 / crate::scene::PRESET_NAMES.len()).clamp(16, 24);
     for (i, name) in crate::scene::PRESET_NAMES.iter().enumerate() {
         let rect = Rect {
             x: left,
-            y: 110 + i * 24,
+            y: 110 + i * scene_row_height,
             width: row_width,
-            height: 20,
+            height: scene_row_height - 2,
         };
         let selected = state.scene == *name;
         canvas.rect(rect, if selected { 0x334337 } else { 0x252b30 });
         canvas.text(
             left + 12,
-            rect.y + 7,
+            rect.y + (rect.height - 8) / 2,
             &name.to_uppercase(),
             if selected { ACCENT } else { TEXT },
             1,
@@ -423,7 +425,7 @@ pub fn draw_cached(
             action: Action::Scene(i),
         });
     }
-    let section_y = 110 + crate::scene::PRESET_NAMES.len() * 24;
+    let section_y = 110 + crate::scene::PRESET_NAMES.len() * scene_row_height;
     canvas.line(left, section_y, row_width, 0x353a3e);
     canvas.text(left, section_y + 20, &state.status, ACCENT, 1);
     if !state.finished {

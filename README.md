@@ -122,6 +122,14 @@ This requests about 4.25 billion camera paths. Four times as many independent sa
 
 ## Scenes
 
+The `nantes-apartment` and `nantes-apartment-empty` presets add a manually
+transcribed real apartment reference with six spaces and eight exterior openings.
+They share the same architecture and camera, with removable staging in the first.
+The dimensioned plan, source information and explicit assumptions are recorded in
+[`scenes/nantes-apartment.plan.json`](scenes/nantes-apartment.plan.json).
+See [the reference study and commands](docs/nantes-apartment.txt). This is an
+architectural study, not an automatic plan importer or a surveyed property model.
+
 | Studio | Interior | Outdoor |
 | --- | --- | --- |
 | ![Glass, gold and ceramic](renders/studio.png) | ![Chevron parquet apartment](renders/interior.png) | ![Courtyard and water](renders/outdoor.png) |
