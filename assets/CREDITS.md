@@ -17,6 +17,16 @@ Open Image Denoise is an optional external dependency installed by `scripts/setu
 
 ## Apartment furniture
 
+The Nantes study additionally uses IKEA's official product-viewer meshes:
+[LISABO 004.572.35](https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/),
+[POANG 595.143.85](https://www.ikea.com/fr/fr/p/poaeng-fauteuil-plaque-bouleau-gunnared-beige-s59514385/)
+and [STOCKHOLM 2025 505.865.55](https://www.ikea.com/fr/fr/p/stockholm-2025-table-basse-plaque-chene-brun-fonce-50586555/).
+These are local study assets, not CC0 assets. No redistribution or commercial-use
+license has been identified; the files are excluded from Git and the project's
+MIT license. `models/ikea-sources.json` records article numbers, public model URLs,
+catalogue dimensions and pinned SHA-256 checksums. Preparation instructions and
+limitations are in [the Nantes study](../docs/nantes-apartment.txt).
+
 These Poly Haven meshes and their 1K base-color, normal, roughness and metallic maps are CC0-1.0:
 
 | Local model | Author | Source |

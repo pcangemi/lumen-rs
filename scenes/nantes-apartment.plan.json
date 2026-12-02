@@ -30,7 +30,7 @@
     {"min": [0.55, 3.1], "max": [10.19, 4.1]},
     {"min": [0.0, 4.1], "max": [10.19, 7.73]}
   ],
-  "camera": {"from": [6.15, 1.55, 3.8], "target": [9.7, 1.2, 5.75], "fov": 52.0},
+  "camera": {"from": [6.15, 1.50, 3.10], "target": [8.70, 1.0, 5.85], "fov": 58.0},
   "walls": [
     {"name": "Top facade", "start": [0.5, -0.12], "end": [10.43, -0.12], "thickness": 0.24, "openings": [
       {"name": "PF1", "offset": 0.98, "width": 1.30, "bottom": 0.03, "top": 2.28, "kind": "glazing", "leaves": 2},

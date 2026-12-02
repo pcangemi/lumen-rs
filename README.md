@@ -129,6 +129,10 @@ The dimensioned plan, source information and explicit assumptions are recorded i
 [`scenes/nantes-apartment.plan.json`](scenes/nantes-apartment.plan.json).
 See [the reference study and commands](docs/nantes-apartment.txt). This is an
 architectural study, not an automatic plan importer or a surveyed property model.
+The furnished preset uses local IKEA LISABO, POANG and STOCKHOLM product-viewer
+meshes. Run `scripts/prepare-ikea-assets.py` with Blender before using it;
+the study documentation includes the command and asset-use limitations.
+The empty preset remains independent of these local downloads.
 
 | Studio | Interior | Outdoor |
 | --- | --- | --- |

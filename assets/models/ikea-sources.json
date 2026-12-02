@@ -1,0 +1,44 @@
+[
+  {
+    "name": "lisabo",
+    "product": "LISABO chair, ash",
+    "article": "00457235",
+    "product_url": "https://www.ikea.com/fr/fr/p/lisabo-chaise-frene-00457235/",
+    "model_url": "https://web-api.ikea.com/fr/fr/rotera/static/models/00457235-mini.glb",
+    "dimensions_m": [
+      0.44,
+      0.8,
+      0.51
+    ],
+    "sha256": "a4a73978652514bda387a7503e7f00a4abe89ef0542375eb443729b705b745d1",
+    "retrieved": "2026-12-03"
+  },
+  {
+    "name": "poang",
+    "product": "POANG armchair, birch veneer / Gunnared beige",
+    "article": "59514385",
+    "product_url": "https://www.ikea.com/fr/fr/p/poaeng-fauteuil-plaque-bouleau-gunnared-beige-s59514385/",
+    "model_url": "https://web-api.ikea.com/fr/fr/rotera/static/models/59514385-mini.glb",
+    "dimensions_m": [
+      0.68,
+      1.0,
+      0.83
+    ],
+    "sha256": "209af1f7f5e420b68eacbf4081ee616974fe1730da6543ebfd572c8d08069b74",
+    "retrieved": "2026-12-03"
+  },
+  {
+    "name": "stockholm",
+    "product": "STOCKHOLM 2025 coffee table, dark brown oak veneer",
+    "article": "50586555",
+    "product_url": "https://www.ikea.com/fr/fr/p/stockholm-2025-table-basse-plaque-chene-brun-fonce-50586555/",
+    "model_url": "https://web-api.ikea.com/fr/fr/rotera/static/models/50586555-mini.glb",
+    "dimensions_m": [
+      0.9,
+      0.38,
+      0.9
+    ],
+    "sha256": "f0849c9a4fc99e39afe6691439dfdef5f3ebb647bd0d0494e76f2296dc4fbb49",
+    "retrieved": "2026-12-03"
+  }
+]

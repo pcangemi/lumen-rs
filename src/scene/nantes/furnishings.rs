@@ -4,7 +4,7 @@ use super::{
     geometry::{cushion, cylinder, ring, tube},
 };
 use anyhow::Result;
-use glam::{Mat3, Vec3};
+use glam::Vec3;
 use std::{f32::consts::PI, path::Path};
 
 fn cabinet(scene: &mut Scene, min: Vec3, max: Vec3, material: usize, front_x: bool) {
@@ -239,6 +239,9 @@ pub(super) fn built_ins(scene: &mut Scene, m: &Palette) {
 }
 
 pub(super) fn furnishings(scene: &mut Scene, root: &Path, m: &Palette) -> Result<()> {
+    // Measured top of the original STOCKHOLM mesh, in metres above the floor.
+    const COFFEE_TABLE_TOP: f32 = 0.381_73;
+    super::ikea::furnishings(scene)?;
     for (i, z) in [4.70, 5.64, 6.57].into_iter().enumerate() {
         cushion(
             scene,
@@ -283,20 +286,14 @@ pub(super) fn furnishings(scene: &mut Scene, root: &Path, m: &Palette) -> Result
     );
     for (name, position, scale, angle) in [
         (
-            "modern_coffee_table_01",
-            Vec3::new(8.55, 0.005, 5.65),
-            1.1,
+            "tea_set_01",
+            Vec3::new(8.48, COFFEE_TABLE_TOP, 5.80),
+            0.55,
             0.0,
         ),
-        ("tea_set_01", Vec3::new(8.50, 0.435, 5.75), 0.65, 15.0),
-        (
-            "modern_arm_chair_01",
-            Vec3::new(6.55, 0.005, 5.70),
-            0.93,
-            88.0,
-        ),
         ("potted_plant_02", Vec3::new(9.75, 1.005, 3.65), 0.65, 28.0),
-        ("potted_plant_04", Vec3::new(6.91, 0.0, 0.59), 0.60, 15.0),
+        // This is a small countertop plant, not a floor-standing planter.
+        ("potted_plant_04", Vec3::new(9.86, 0.87, 2.48), 1.0, 15.0),
     ] {
         scene.import_obj(
             &root.join("models").join(name).join(format!("{name}.obj")),
@@ -305,16 +302,6 @@ pub(super) fn furnishings(scene: &mut Scene, root: &Path, m: &Palette) -> Result
             angle,
             None,
         )?;
-    }
-    for (x, z, angle) in [
-        (7.01, 2.33, -PI * 0.5),
-        (8.77, 2.50, PI * 0.5),
-        (7.83, 3.64, PI),
-    ] {
-        chair(scene, Vec3::new(x, 0.0, z), angle, m);
-    }
-    for (x, z) in [(1.57, 0.91), (1.57, 2.15)] {
-        chair(scene, Vec3::new(x, 0.0, z), PI * 0.5, m);
     }
     // Beds are staging, not a claim about the existing private rooms.
     for (x, z) in [(0.92, 6.0), (4.53, 6.02)] {
@@ -343,64 +330,19 @@ pub(super) fn furnishings(scene: &mut Scene, root: &Path, m: &Palette) -> Result
     }
     // Books are dimensional objects with separate covers and page blocks.
     for i in 0..3 {
-        let y = 0.435 + i as f32 * 0.027;
+        let y = COFFEE_TABLE_TOP + i as f32 * 0.028;
         scene.add_box(
-            Vec3::new(8.60, y, 5.29),
-            Vec3::new(8.87, y + 0.025, 5.48),
+            Vec3::new(8.56, y, 5.38),
+            Vec3::new(8.81, y + 0.025, 5.55),
             m.white,
         );
         scene.add_box(
-            Vec3::new(8.59, y + 0.025, 5.28),
-            Vec3::new(8.88, y + 0.028, 5.49),
+            Vec3::new(8.55, y + 0.025, 5.37),
+            Vec3::new(8.82, y + 0.028, 5.56),
             m.blue,
         );
     }
     Ok(())
-}
-
-fn chair(scene: &mut Scene, position: Vec3, yaw: f32, m: &Palette) {
-    let rotation = Mat3::from_rotation_y(yaw);
-    let point = |p| position + rotation * p;
-    for x in [-0.19, 0.19] {
-        for z in [-0.19, 0.19] {
-            tube(
-                scene,
-                &[
-                    point(Vec3::new(x * 1.1, 0.018, z * 1.1)),
-                    point(Vec3::new(x, 0.45, z)),
-                ],
-                0.021,
-                m.timber,
-            );
-        }
-        tube(
-            scene,
-            &[
-                point(Vec3::new(x, 0.40, -0.19)),
-                point(Vec3::new(x, 0.86, -0.24)),
-            ],
-            0.018,
-            m.timber,
-        );
-    }
-    // A curved back has actual thickness and smooth cylinder joints.
-    for y in [0.70, 0.78, 0.85] {
-        let points: Vec<_> = (0..=20)
-            .map(|i| {
-                let x = -0.23 + 0.46 * i as f32 / 20.0;
-                point(Vec3::new(x, y, -0.24 + 0.28 * x * x))
-            })
-            .collect();
-        tube(scene, &points, 0.028, m.timber);
-    }
-    cushion(
-        scene,
-        position + Vec3::Y * 0.455,
-        Vec3::new(0.23, 0.035, 0.23),
-        yaw,
-        m.dark,
-        1.0,
-    );
 }
 
 fn radiator(scene: &mut Scene, base: Vec3, width: f32, m: &Palette) {

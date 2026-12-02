@@ -43,6 +43,48 @@ Both presets share the same camera, walls, built-ins and lighting:
   ./target/release/viewer --backend metal --scene nantes-apartment
   ./target/release/viewer --backend metal --scene nantes-apartment-empty
 
+Prepare the furnished preset's local IKEA models once, using Blender:
+
+  /Applications/Blender.app/Contents/MacOS/Blender --background \
+    --disable-autoexec --python-exit-code 1 \
+    --python scripts/prepare-ikea-assets.py
+
+The empty preset does not require these downloads. The furnished preset reports
+missing assets explicitly rather than substituting generic furniture.
+
+IKEA staging
+------------
+
+The freestanding furniture uses product-viewer GLBs downloaded directly from
+IKEA's public server, with article numbers, source URLs and SHA-256 checksums in
+assets/models/ikea-sources.json:
+
+  LISABO ash chair, 004.572.35: two at the dining table, two at the office desk.
+  POANG birch / Gunnared beige armchair, 595.143.85: facing the built-in sofa.
+  STOCKHOLM 2025 dark oak coffee table, 505.865.55: 90 cm diameter, 38 cm high.
+
+These are IKEA's web-viewer models, not manufacturing CAD or higher-resolution
+production assets. Their complete source meshes (5,804 / 6,342 / 1,760 triangles)
+are retained without decimation or artificial subdivision. Original UVs and
+normals are preserved, and embedded color/normal/roughness/metallic maps are
+converted to PNG at their source resolution. Source ambient occlusion is not
+multiplied into the materials: the path tracer computes geometric visibility.
+Source dimensions are checked against the catalogue; no furniture is resized
+to fit the room. Repeated chairs share their imported materials and textures.
+
+The two dining chairs are tucked in and face the tabletop; the former end chair
+in the hall-to-living circulation route has been removed. Office chairs face
+their desk. The small plant formerly placed on the floor now rests on the
+kitchen cabinet. Books and the tea set rest at the actual coffee-table height.
+The architectural built-in sofa remains a source-photograph interpretation,
+not an IKEA product.
+
+Original and converted IKEA files stay under .runtime and are not redistributed
+in Git. Public download availability is not a redistribution or commercial-use
+license. No such license has been identified for these product-viewer files;
+agency deployment needs an appropriately licensed asset catalogue. IKEA is not
+affiliated with this project. The engine's MIT license does not cover IKEA assets.
+
 The empty preset removes moveable staging while retaining the kitchen, fixed
 seating joinery, radiators, wardrobes and sanitary fixtures. Neither preset
 changes the integrator, sampling quality or scene detail of existing presets.
@@ -62,7 +104,7 @@ Materials and lighting
 ----------------------
 
 The study reuses the already credited CC0 Poly Haven oak, plaster and linen
-maps, coffee table, tea set, armchair and plants. See assets/CREDITS.md for
+maps, tea set and plants alongside the local IKEA models. See assets/CREDITS.md for
 source provenance. Furniture UVs, shading normals and material maps are retained.
 Plaster also uses the existing normal map; oak boards have real joints and
 individual UV offsets; cushions use wrinkled geometry and seam piping.

@@ -2,6 +2,7 @@
 mod architecture;
 mod furnishings;
 mod geometry;
+mod ikea;
 mod plan;
 
 use super::{Camera, EnvironmentMap, Material, Scene};
