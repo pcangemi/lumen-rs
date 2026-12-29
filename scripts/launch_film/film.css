@@ -1,0 +1,27 @@
+* { margin: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #05070d; color: #f6f3ec; font-family: "Helvetica Neue", Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+.scene, .fill { position: absolute; inset: 0; }
+.scene { overflow: hidden; display: none; }
+img { display: block; }
+img.fill { width: 1920px; height: 1080px; object-fit: cover; }
+.type { position: absolute; font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; white-space: nowrap; }
+.type .word { display: inline-block; overflow: hidden; padding: 0.06em 0.06em 0.16em; margin: -0.06em -0.06em -0.16em; vertical-align: top; }
+.type .word > span { display: inline-block; will-change: transform; }
+.center { left: 0; right: 0; text-align: center; }
+.small { font-weight: 500; letter-spacing: -0.015em; }
+.gold { color: #ffcf74; }
+.dim { opacity: 0.55; }
+.window { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1px #ffffff24, 0 70px 160px #000c, 0 20px 50px #0008; background: #1c1e24; }
+.window img { width: 100%; height: 100%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(0deg, #04060ce0 0%, #04060c60 30%, #04060c00 55%); }
+.pill { position: absolute; display: flex; align-items: center; gap: 16px; height: 68px; padding: 0 28px; border-radius: 34px; background: #0c1120d9; box-shadow: inset 0 0 0 1px #ffffff26; font-size: 30px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.pill i { width: 12px; height: 12px; border-radius: 6px; background: #ffcf74; }
+.key { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 15px; background: #ffffff1c; box-shadow: inset 0 0 0 1.5px #ffffff50; font-size: 32px; font-weight: 500; }
+.card { position: absolute; border-radius: 14px; overflow: hidden; background: #11151f; }
+.card img { width: 100%; height: 100%; object-fit: cover; }
+
+/* The look of the film: a little more depth than the photographs of the app. */
+.graded { filter: contrast(1.1) saturate(1.08); }
+/* Over a white window. */
+.deep { background: linear-gradient(0deg, #04060cfa 0%, #04060ce8 22%, #04060c00 52%); }
