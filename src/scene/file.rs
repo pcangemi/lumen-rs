@@ -174,6 +174,8 @@ pub fn load(path: &Path, aspect: f32) -> Result<Scene> {
         );
         let mut material = Material {
             maps: [0; 4],
+            grain: [0.0; 4],
+            finish: [0.0; 4],
             base: crate::geometry::pack_vec3(Vec3::from(m.color), 0.0),
             surface: [m.roughness, m.metallic, m.transmission, m.ior],
             emission: crate::geometry::pack_vec3(Vec3::from(m.emission), 0.0),

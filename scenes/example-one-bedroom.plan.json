@@ -1,0 +1,637 @@
+{
+ "name": "One-bedroom example",
+ "units": "meters",
+ "mood": "olive",
+ "ceiling_height": 2.5,
+ "source": {
+  "author": "Lumen",
+  "project": "Invented example",
+  "url": "",
+  "pages": [],
+  "status": "Example with invented dimensions; it describes no real property.",
+  "assumptions": [
+   "Every dimension is invented to show the plan format."
+  ]
+ },
+ "rooms": [
+  {
+   "name": "Living / kitchen",
+   "source_area": 31.0,
+   "label": [
+    1.8,
+    3.1
+   ]
+  },
+  {
+   "name": "Bedroom",
+   "source_area": 12.9,
+   "label": [
+    6.2,
+    2.9
+   ],
+   "floor": "parquet"
+  },
+  {
+   "name": "Bathroom",
+   "source_area": 7.3,
+   "label": [
+    6.8,
+    5.1
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  }
+ ],
+ "clear_zones": [
+  {
+   "name": "Entrance path",
+   "min": [
+    0.3,
+    3.7
+   ],
+   "max": [
+    1.2,
+    6.1
+   ]
+  }
+ ],
+ "camera": {
+  "from": [
+   4.3,
+   1.5,
+   3.2
+  ],
+  "target": [
+   1.2,
+   0.9,
+   1.2
+  ],
+  "fov": 62.0
+ },
+ "finishes": {
+  "sage": {
+   "color": [
+    0.21,
+    0.27,
+    0.21
+   ],
+   "surface": "wall-paint"
+  },
+  "parquet": {
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "surface": "herringbone"
+  },
+  "tiles": {
+   "color": [
+    0.85,
+    0.84,
+    0.82
+   ],
+   "surface": "terrazzo-tiles"
+  },
+  "wall-tiles": {
+   "color": [
+    0.8,
+    0.8,
+    0.79
+   ],
+   "surface": "white-square-tiles"
+  }
+ },
+ "lights": [
+  {
+   "kind": "downlight",
+   "position": [
+    2.4,
+    1.6
+   ],
+   "radius": 0.034,
+   "emission": [
+    9,
+    7.6,
+    5.5
+   ]
+  },
+  {
+   "kind": "downlight",
+   "position": [
+    3.2,
+    4.2
+   ],
+   "radius": 0.034,
+   "emission": [
+    9,
+    7.6,
+    5.5
+   ]
+  },
+  {
+   "kind": "downlight",
+   "position": [
+    6.6,
+    2.0
+   ],
+   "radius": 0.034,
+   "emission": [
+    9,
+    7.6,
+    5.5
+   ]
+  },
+  {
+   "kind": "downlight",
+   "position": [
+    6.6,
+    5.1
+   ],
+   "radius": 0.034,
+   "emission": [
+    9,
+    7.6,
+    5.5
+   ]
+  }
+ ],
+ "walls": [
+  {
+   "name": "Top facade",
+   "start": [
+    -0.3,
+    -0.15
+   ],
+   "end": [
+    8.7,
+    -0.15
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Living French window",
+     "kind": "glazing",
+     "offset": 1.8,
+     "width": 1.8,
+     "bottom": 0.0,
+     "top": 2.2,
+     "leaves": 2
+    },
+    {
+     "name": "Bedroom window",
+     "kind": "glazing",
+     "offset": 6.4,
+     "width": 1.4,
+     "bottom": 0.9,
+     "top": 2.2,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Bottom facade",
+   "start": [
+    -0.3,
+    6.35
+   ],
+   "end": [
+    8.7,
+    6.35
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Entrance",
+     "kind": "entrance",
+     "offset": 0.6,
+     "width": 0.9,
+     "bottom": 0.0,
+     "top": 2.1
+    }
+   ]
+  },
+  {
+   "name": "Left facade",
+   "start": [
+    -0.15,
+    0
+   ],
+   "end": [
+    -0.15,
+    6.2
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Living window",
+     "kind": "glazing",
+     "offset": 2.0,
+     "width": 1.4,
+     "bottom": 0.9,
+     "top": 2.2,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Right facade",
+   "start": [
+    8.55,
+    0
+   ],
+   "end": [
+    8.55,
+    6.2
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Bathroom window",
+     "kind": "glazing",
+     "offset": 5.0,
+     "width": 0.8,
+     "bottom": 1.2,
+     "top": 2.2
+    }
+   ]
+  },
+  {
+   "name": "Living partition",
+   "start": [
+    5.05,
+    0
+   ],
+   "end": [
+    5.05,
+    6.2
+   ],
+   "thickness": 0.1,
+   "openings": [
+    {
+     "name": "Bedroom door",
+     "kind": "door",
+     "offset": 2.9,
+     "width": 0.8,
+     "bottom": 0.0,
+     "top": 2.1,
+     "hinge": "end",
+     "swing": "left",
+     "open": 88
+    },
+    {
+     "name": "Bathroom door",
+     "kind": "door",
+     "offset": 4.5,
+     "width": 0.8,
+     "bottom": 0.0,
+     "top": 2.1,
+     "hinge": "start",
+     "swing": "left",
+     "open": 88
+    }
+   ],
+   "panels": [
+    {
+     "finish": "sage",
+     "side": "right",
+     "offset": 0.05,
+     "width": 2.7,
+     "bottom": 0.01,
+     "top": 2.49
+    }
+   ]
+  },
+  {
+   "name": "Bedroom bathroom",
+   "start": [
+    5.1,
+    3.95
+   ],
+   "end": [
+    8.4,
+    3.95
+   ],
+   "thickness": 0.1
+  }
+ ],
+ "furniture": [
+  {
+   "id": "Sofa",
+   "model": "vimle-sofa-3",
+   "position": [
+    0.495,
+    2.0
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "Coffee table",
+   "model": "stockholm-coffee-table",
+   "position": [
+    1.75,
+    2.0
+   ]
+  },
+  {
+   "id": "Coffee table books",
+   "model": "book-pile",
+   "position": [
+    1.7,
+    2.1
+   ],
+   "yaw": 15,
+   "support": {
+    "on": "Coffee table"
+   }
+  },
+  {
+   "id": "Vase",
+   "model": "stilren-vase",
+   "position": [
+    1.95,
+    1.8
+   ],
+   "support": {
+    "on": "Coffee table"
+   }
+  },
+  {
+   "id": "Armchair",
+   "model": "poang-armchair",
+   "position": [
+    3.35,
+    1.3
+   ],
+   "yaw": -65
+  },
+  {
+   "id": "Television bench",
+   "model": "besta-bench-180",
+   "position": [
+    4.8,
+    1.7
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "Living shelf",
+   "model": "lack-shelf-190",
+   "position": [
+    4.867,
+    1.7
+   ],
+   "yaw": -90,
+   "support": "wall",
+   "elevation": 1.5
+  },
+  {
+   "id": "Shelf books",
+   "model": "shelf-books-a",
+   "position": [
+    4.87,
+    1.3
+   ],
+   "yaw": -90,
+   "support": {
+    "on": "Living shelf"
+   }
+  },
+  {
+   "id": "Shelf plant",
+   "model": "plant-small",
+   "position": [
+    4.88,
+    2.3
+   ],
+   "support": {
+    "on": "Living shelf"
+   }
+  },
+  {
+   "id": "Living plant",
+   "model": "plant-large",
+   "position": [
+    4.5,
+    0.42
+   ]
+  },
+  {
+   "id": "Island",
+   "model": "tornviken-island-sink",
+   "position": [
+    3.2,
+    4.2
+   ],
+   "drawn": [
+    1.26,
+    0.95
+   ]
+  },
+  {
+   "id": "Island sink",
+   "model": "black-sink",
+   "position": [
+    3.2,
+    4.2
+   ],
+   "support": {
+    "within": "Island"
+   },
+   "elevation": 0.684
+  },
+  {
+   "id": "Base cabinet",
+   "model": "knoxhult-base-120",
+   "position": [
+    3.8,
+    5.89
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "Hob",
+   "model": "matmassig-hob",
+   "position": [
+    3.8,
+    5.87
+   ],
+   "yaw": 180,
+   "support": {
+    "within": "Base cabinet"
+   },
+   "elevation": 0.846
+  },
+  {
+   "id": "Fridge",
+   "model": "lagan-fridge",
+   "position": [
+    4.71,
+    5.92
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "Washing machine",
+   "model": "uddarp-washer",
+   "position": [
+    2.87,
+    5.875
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "Bed",
+   "model": "double-bed-grey",
+   "position": [
+    7.298,
+    1.7
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "Wardrobe 1",
+   "model": "pax-forsand-100",
+   "position": [
+    7.88,
+    3.595
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "Wardrobe 2",
+   "model": "pax-forsand-100",
+   "position": [
+    6.87,
+    3.595
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "Bookcase",
+   "model": "billy-80",
+   "position": [
+    5.243,
+    1.0
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "Bookcase books",
+   "model": "shelf-books-b",
+   "position": [
+    5.24,
+    0.85
+   ],
+   "yaw": 90,
+   "support": {
+    "on": "Bookcase"
+   },
+   "elevation": 0.772
+  },
+  {
+   "id": "Bedroom radiator",
+   "model": "radiator-panel-60",
+   "position": [
+    6.8,
+    0.1
+   ],
+   "support": "floor",
+   "drawn": [
+    0.9,
+    0.084
+   ],
+   "height": 0.7
+  },
+  {
+   "id": "Shower",
+   "model": "shower-corner",
+   "position": [
+    7.977,
+    4.423
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "Toilet",
+   "model": "wall-hung-toilet",
+   "position": [
+    7.6,
+    5.92
+   ],
+   "yaw": 180,
+   "support": "wall",
+   "elevation": 0.05
+  },
+  {
+   "id": "Vanity",
+   "model": "nysjon-vanity",
+   "position": [
+    6.3,
+    5.994
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "Mirror",
+   "model": "lettan-mirror",
+   "position": [
+    6.3,
+    6.187
+   ],
+   "yaw": 180,
+   "support": "wall",
+   "elevation": 1.1
+  },
+  {
+   "id": "Towel radiator",
+   "model": "towel-radiator",
+   "position": [
+    6.3,
+    4.04
+   ],
+   "support": "wall",
+   "elevation": 0.5
+  },
+  {
+   "id": "Downlight fitting 1",
+   "model": "recessed-spot",
+   "position": [
+    2.4,
+    1.6
+   ],
+   "support": "ceiling",
+   "elevation": 2.4965
+  },
+  {
+   "id": "Downlight fitting 2",
+   "model": "recessed-spot",
+   "position": [
+    3.2,
+    4.2
+   ],
+   "support": "ceiling",
+   "elevation": 2.4965
+  },
+  {
+   "id": "Downlight fitting 3",
+   "model": "recessed-spot",
+   "position": [
+    6.6,
+    2.0
+   ],
+   "support": "ceiling",
+   "elevation": 2.4965
+  },
+  {
+   "id": "Downlight fitting 4",
+   "model": "recessed-spot",
+   "position": [
+    6.6,
+    5.1
+   ],
+   "support": "ceiling",
+   "elevation": 2.4965
+  }
+ ]
+}

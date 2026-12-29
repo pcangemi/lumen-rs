@@ -6,7 +6,12 @@
 
 pub mod bvh;
 pub mod camera;
+pub mod edges;
+pub mod files;
 pub mod geometry;
+mod light_environment;
+pub mod light_grid;
+pub mod light_volume;
 pub mod material;
 #[cfg(target_os = "macos")]
 pub mod metal_backend;
@@ -17,6 +22,7 @@ pub mod scene;
 
 pub mod integrator;
 pub mod output;
+pub mod photo;
 pub mod progressive;
 pub mod viewer_ui;
 

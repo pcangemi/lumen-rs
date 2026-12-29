@@ -1,0 +1,276 @@
+{
+ "name": "T2 50 m² avec WC séparés",
+ "units": "meters",
+ "ceiling_height": 2.5,
+ "source": {
+  "author": "Lumen",
+  "project": "Catalogue",
+  "url": "",
+  "pages": [],
+  "status": "Typical layout drawn for the Lumen catalogue. It describes no real property.",
+  "assumptions": [
+   "Every dimension is a design choice."
+  ]
+ },
+ "rooms": [
+  {
+   "name": "Séjour / cuisine",
+   "source_area": 28.54,
+   "label": [
+    2.15,
+    2.0
+   ]
+  },
+  {
+   "name": "Chambre 1",
+   "source_area": 13.31,
+   "label": [
+    6.65,
+    2.0
+   ]
+  },
+  {
+   "name": "Entrée",
+   "source_area": 3.25,
+   "label": [
+    4.95,
+    4.75
+   ]
+  },
+  {
+   "name": "Salle de bain",
+   "source_area": 2.93,
+   "label": [
+    6.65,
+    4.75
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  },
+  {
+   "name": "WC",
+   "source_area": 2.39,
+   "label": [
+    6.65,
+    6.1
+   ],
+   "floor": "tiles"
+  }
+ ],
+ "arrange": true,
+ "environment": {
+  "map": {
+   "file": "meadow_2_8k.hdr",
+   "intensity": 1.0
+  }
+ },
+ "camera": {
+  "from": [
+   1.15,
+   1.4,
+   1.0
+  ],
+  "target": [
+   2.15,
+   1.1,
+   2.0
+  ],
+  "fov": 60
+ },
+ "mood": "terre",
+ "finishes": {
+  "tiles": {},
+  "wall-tiles": {}
+ },
+ "walls": [
+  {
+   "name": "Mur 1",
+   "start": [
+    -0.15,
+    -0.3
+   ],
+   "end": [
+    -0.15,
+    7.0
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 3.1",
+     "kind": "glazing",
+     "offset": 3.05,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 2",
+   "start": [
+    4.3,
+    -0.04
+   ],
+   "end": [
+    4.3,
+    6.74
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Séjour / cuisine",
+     "kind": "door",
+     "offset": 5.78,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "right",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 3",
+   "start": [
+    5.6,
+    3.96
+   ],
+   "end": [
+    5.6,
+    6.74
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Salle de bain",
+     "kind": "door",
+     "offset": 0.16,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 40.0
+    },
+    {
+     "name": "Porte WC",
+     "kind": "door",
+     "offset": 1.72,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 40.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 4",
+   "start": [
+    7.85,
+    -0.3
+   ],
+   "end": [
+    7.85,
+    7.0
+   ],
+   "thickness": 0.3
+  },
+  {
+   "name": "Mur 5",
+   "start": [
+    -0.3,
+    -0.15
+   ],
+   "end": [
+    8.0,
+    -0.15
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 1.1",
+     "kind": "glazing",
+     "offset": 1.35,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 2.1",
+     "kind": "glazing",
+     "offset": 5.7,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 6",
+   "start": [
+    4.26,
+    4.0
+   ],
+   "end": [
+    7.74,
+    4.0
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Chambre 1",
+     "kind": "door",
+     "offset": 0.27,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 7",
+   "start": [
+    5.56,
+    5.5
+   ],
+   "end": [
+    7.74,
+    5.5
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 8",
+   "start": [
+    -0.3,
+    6.85
+   ],
+   "end": [
+    8.0,
+    6.85
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Entrée",
+     "kind": "entrance",
+     "offset": 4.78,
+     "width": 0.94,
+     "bottom": 0.0,
+     "top": 2.12,
+     "hinge": "start",
+     "swing": "left"
+    }
+   ]
+  }
+ ]
+}

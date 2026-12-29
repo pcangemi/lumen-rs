@@ -1,0 +1,476 @@
+{
+ "name": "T5 127 m²",
+ "units": "meters",
+ "ceiling_height": 2.5,
+ "source": {
+  "author": "Lumen",
+  "project": "Catalogue",
+  "url": "",
+  "pages": [],
+  "status": "Typical layout drawn for the Lumen catalogue. It describes no real property.",
+  "assumptions": [
+   "Every dimension is a design choice."
+  ]
+ },
+ "rooms": [
+  {
+   "name": "Chambre 1",
+   "source_area": 11.2,
+   "label": [
+    1.55,
+    1.85
+   ]
+  },
+  {
+   "name": "Chambre 2",
+   "source_area": 10.32,
+   "label": [
+    4.55,
+    1.85
+   ]
+  },
+  {
+   "name": "Chambre 3",
+   "source_area": 15.81,
+   "label": [
+    7.45,
+    1.85
+   ]
+  },
+  {
+   "name": "Séjour / cuisine",
+   "source_area": 40.94,
+   "label": [
+    12.8,
+    1.85
+   ]
+  },
+  {
+   "name": "Dégagement",
+   "source_area": 11.6,
+   "label": [
+    1.55,
+    4.3
+   ]
+  },
+  {
+   "name": "Salle de bain",
+   "source_area": 11.2,
+   "label": [
+    1.55,
+    7.4
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  },
+  {
+   "name": "WC",
+   "source_area": 3.44,
+   "label": [
+    4.55,
+    5.55
+   ],
+   "floor": "tiles"
+  },
+  {
+   "name": "Bureau",
+   "source_area": 10.32,
+   "label": [
+    7.45,
+    7.4
+   ]
+  },
+  {
+   "name": "Entrée",
+   "source_area": 5.2,
+   "label": [
+    9.65,
+    7.4
+   ]
+  },
+  {
+   "name": "Buanderie",
+   "source_area": 6.66,
+   "label": [
+    4.55,
+    7.4
+   ],
+   "floor": "tiles"
+  }
+ ],
+ "arrange": true,
+ "environment": {
+  "map": {
+   "file": "meadow_2_8k.hdr",
+   "intensity": 1.0
+  }
+ },
+ "camera": {
+  "from": [
+   11.8,
+   1.4,
+   0.8500000000000001
+  ],
+  "target": [
+   12.8,
+   1.1,
+   1.85
+  ],
+  "fov": 60
+ },
+ "mood": "terre",
+ "finishes": {
+  "tiles": {},
+  "wall-tiles": {}
+ },
+ "walls": [
+  {
+   "name": "Mur 1",
+   "start": [
+    -0.15,
+    -0.3
+   ],
+   "end": [
+    -0.15,
+    8.9
+   ],
+   "thickness": 0.3
+  },
+  {
+   "name": "Mur 2",
+   "start": [
+    3.1,
+    -0.04
+   ],
+   "end": [
+    3.1,
+    3.74
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 3",
+   "start": [
+    3.1,
+    4.86
+   ],
+   "end": [
+    3.1,
+    8.64
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Buanderie",
+     "kind": "door",
+     "offset": 2.12,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 40.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 4",
+   "start": [
+    6.0,
+    -0.04
+   ],
+   "end": [
+    6.0,
+    3.74
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 5",
+   "start": [
+    6.0,
+    4.86
+   ],
+   "end": [
+    6.0,
+    8.64
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 6",
+   "start": [
+    8.9,
+    4.86
+   ],
+   "end": [
+    8.9,
+    8.64
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 7",
+   "start": [
+    10.4,
+    -0.04
+   ],
+   "end": [
+    10.4,
+    8.64
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Séjour / cuisine",
+     "kind": "door",
+     "offset": 7.68,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "left",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 8",
+   "start": [
+    15.35,
+    -0.3
+   ],
+   "end": [
+    15.35,
+    8.9
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 5.1",
+     "kind": "glazing",
+     "offset": 2.033,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 5.2",
+     "kind": "glazing",
+     "offset": 5.967,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 9",
+   "start": [
+    -0.3,
+    -0.15
+   ],
+   "end": [
+    15.5,
+    -0.15
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 1.1",
+     "kind": "glazing",
+     "offset": 1.25,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 2.1",
+     "kind": "glazing",
+     "offset": 4.25,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 3.1",
+     "kind": "glazing",
+     "offset": 6.967,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 3.2",
+     "kind": "glazing",
+     "offset": 8.833,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 4.1",
+     "kind": "glazing",
+     "offset": 12.0,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 10",
+   "start": [
+    -0.04,
+    3.7
+   ],
+   "end": [
+    10.44,
+    3.7
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Chambre 1",
+     "kind": "door",
+     "offset": 2.18,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "left",
+     "open": 85.0
+    },
+    {
+     "name": "Porte Chambre 2",
+     "kind": "door",
+     "offset": 5.08,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "left",
+     "open": 85.0
+    },
+    {
+     "name": "Porte Chambre 3",
+     "kind": "door",
+     "offset": 6.16,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 11",
+   "start": [
+    -0.04,
+    4.9
+   ],
+   "end": [
+    10.44,
+    4.9
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Salle de bain",
+     "kind": "door",
+     "offset": 2.18,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "right",
+     "open": 40.0
+    },
+    {
+     "name": "Porte WC",
+     "kind": "door",
+     "offset": 3.26,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "right",
+     "open": 40.0
+    },
+    {
+     "name": "Porte Bureau",
+     "kind": "door",
+     "offset": 6.16,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "right",
+     "open": 85.0
+    },
+    {
+     "name": "Passage 9",
+     "kind": "passage",
+     "offset": 9.19,
+     "width": 1.0,
+     "bottom": 0.0,
+     "top": 2.2
+    }
+   ]
+  },
+  {
+   "name": "Mur 12",
+   "start": [
+    3.06,
+    6.2
+   ],
+   "end": [
+    6.04,
+    6.2
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 13",
+   "start": [
+    -0.3,
+    8.75
+   ],
+   "end": [
+    15.5,
+    8.75
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 6.1",
+     "kind": "glazing",
+     "offset": 7.15,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Entrée",
+     "kind": "entrance",
+     "offset": 9.48,
+     "width": 0.94,
+     "bottom": 0.0,
+     "top": 2.12,
+     "hinge": "start",
+     "swing": "left"
+    }
+   ]
+  }
+ ]
+}

@@ -16,5 +16,95 @@
     "md5": "816340c969d2e60d659051d13ac3c4dc",
     "sha256": "3061c00a16ecae748e84fd6c44c04804f539c118bb66325db858bad87b11bf88",
     "bytes": 20674857
+  },
+  {
+    "name": "urban_street_04",
+    "file": "urban_street_04_8k.hdr",
+    "source": "https://polyhaven.com/a/urban_street_04",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/urban_street_04_8k.hdr",
+    "license": "CC0-1.0",
+    "sha256": "63a7d55feeca97dd7ae98e10bb4194d680c12d601724d5f974d370080f6c2524",
+    "bytes": 104485118,
+    "directory": ".runtime/assets/environments",
+    "sun": {
+      "u": 0.5999,
+      "elevation": 29.4
+    },
+    "view": {
+      "id": "street",
+      "name": "Rue résidentielle"
+    }
+  },
+  {
+    "name": "meadow_2",
+    "file": "meadow_2_8k.hdr",
+    "source": "https://polyhaven.com/a/meadow_2",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/meadow_2_8k.hdr",
+    "license": "CC0-1.0",
+    "sha256": "3d1ee05bb27449ca664a0073b2d0f9548a543ab677a37be71a122640ecaeb638",
+    "bytes": 102456979,
+    "directory": ".runtime/assets/environments",
+    "view": {
+      "id": "park",
+      "name": "Parc arboré"
+    },
+    "sun": {
+      "u": 0.6003,
+      "elevation": 27.0
+    }
+  },
+  {
+    "name": "symmetrical_garden_02",
+    "file": "symmetrical_garden_02_8k.hdr",
+    "source": "https://polyhaven.com/a/symmetrical_garden_02",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/symmetrical_garden_02_8k.hdr",
+    "license": "CC0-1.0",
+    "sha256": "8bfe7a01e3ebe4fa4d7cba3bbd38932ee2f446b75e30d6a0799ede5cfe31e4c7",
+    "bytes": 103202254,
+    "directory": ".runtime/assets/environments",
+    "view": {
+      "id": "garden",
+      "name": "Jardin paysager"
+    },
+    "sun": {
+      "u": 0.6005,
+      "elevation": 65.9
+    }
+  },
+  {
+    "name": "quadrangle_sunny",
+    "file": "quadrangle_sunny_8k.hdr",
+    "source": "https://polyhaven.com/a/quadrangle_sunny",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/quadrangle_sunny_8k.hdr",
+    "license": "CC0-1.0",
+    "sha256": "6a2e084aaa792b50b47b6c47020dc2f25ca2ad28cc1cbe03adb0e8283add8820",
+    "bytes": 100434409,
+    "directory": ".runtime/assets/environments",
+    "view": {
+      "id": "courtyard",
+      "name": "Cœur de résidence"
+    },
+    "sun": {
+      "u": 0.5997,
+      "elevation": 58.8
+    }
+  },
+  {
+    "name": "spiaggia_di_mondello",
+    "file": "spiaggia_di_mondello_8k.hdr",
+    "source": "https://polyhaven.com/a/spiaggia_di_mondello",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/spiaggia_di_mondello_8k.hdr",
+    "license": "CC0-1.0",
+    "sha256": "f382caa4aa81475a494149ec4806a658f2cebf461862e06e362f36923cca6bb6",
+    "bytes": 97193287,
+    "directory": ".runtime/assets/environments",
+    "view": {
+      "id": "sea",
+      "name": "Plage et pinède"
+    },
+    "sun": {
+      "u": 0.6008,
+      "elevation": 25.3
+    }
   }
 ]

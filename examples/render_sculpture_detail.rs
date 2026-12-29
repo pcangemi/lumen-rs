@@ -41,7 +41,7 @@ fn main() -> Result<()> {
     let guides = Guides::new(&scene, settings.width, settings.height);
     rendered.pixels =
         Denoiser::new()?.filter(&rendered.pixels, &guides, settings.width, settings.height)?;
-    rendered.stats.denoiser = Some("Open Image Denoise 2.x / CPU / high".into());
+    rendered.stats.denoiser = Some("Open Image Denoise 2.x / high".into());
     rendered.stats.denoise_seconds = started.elapsed().as_secs_f64();
     output::save(
         &rendered,

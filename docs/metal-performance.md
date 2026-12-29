@@ -2,7 +2,53 @@
 
 The target is native Apple M1 Pro rendering with the complete scene, unchanged materials, full precision, and the requested sample and bounce counts. Navigation previews are a separate display mode and never enter the final accumulation.
 
-## What the current implementation does
+## Current implementation (December 2026)
+
+Production rendering changed from one large kernel per path to a wavefront with learned light selection:
+
+- **Wavefront.** Small kernels intersect, shade, test shadows and start new paths over compact queues of live paths. Paths that end cost nothing. The GPU sizes its own dispatches; commands adapt toward 20 ms, two at a time. The image does not depend on queue order, pool size or command length.
+- **Four-way BVH and packed textures.** Eight-bit textures take four bytes per texel in 4 × 4 blocks and decode through a table to the same linear values; shared-exponent skies stay in that form.
+- **Light grid.** Pilot paths find the regions a view reaches. Test rays measure, for each region, which clusters of lights and which parts of the sky arrive there, through window panes included. Diffuse bounces are guided the same way.
+- **Stratified samples.** Pixels use Owen-scrambled Sobol sequences.
+
+These change individual samples, so they are judged statistically and not by equal pixels. Every light and every direction keeps a non-zero probability: the estimate is unbiased. `metal_matches_cpu_statistics_and_batching` compares the average with the CPU path tracer. The bounce limit is the one difference: production connects to lights through panes without spending a bounce on each pane, so it loses less light to a low limit. Behind windows it is 1.6 % brighter than the CPU at 8 bounces, and equal within 0.2 % at 32 (337.1 ± 0.3 against 337.1 ± 0.4, six seeds of 512 samples). The scenes of plan files also widen the roughness that a path sees after a diffuse bounce (`caustic_roughness` = 0.4). That one is a deliberate, small approximation: it removes caustics too rare to converge.
+
+### Measurements (2026-12-28)
+
+Furnished Nantes apartment, 3.0 million primitives and 3.7 GB of textures, M1 Pro with 16 GB, no denoiser.
+
+| Same scene, same machine | Previous engine | Current engine |
+| --- | ---: | ---: |
+| 1920 × 1080, 16 samples, 12 bounces (tracing time, median of 2) | 14.0 s | 6.2 s |
+| Relative error after equal time, worst pixels excluded, 480 × 320 | 24 | 1 |
+| The same ratio on the `interior` preset | 4 | 1 |
+
+The second line is the one that matters for a finished image: at equal time the previous engine leaves about 24 times more squared error, because it cannot aim at the sun and the street through the windows. Including its rare very bright pixels, the ratio exceeds 10,000. The reference is the current engine at 2,048 samples; its own agreement with the CPU is checked by the test above.
+
+The coastal villa is an exception: with few samples, the light grid was noisier there than the wavefront alone (relative error 0.137 against 0.067 in an earlier 8-sample measurement). This is not solved.
+
+```bash
+cargo run --release --example benchmark_metal_tuning -- --scene nantes-apartment \
+  --width 1920 --height 1080 --samples 16 --bounces 12 --repeats 2 \
+  --reference previous --variants previous,production --allow-differences
+cargo run --release --example benchmark_metal_tuning -- --scene nantes-apartment \
+  --width 480 --height 320 --samples 64 --bounces 12 --seeds 4 --truth-samples 2048 \
+  --reference production --variants previous,production
+```
+
+Complete commands, from launch to saved files:
+
+| Command | Time |
+| --- | ---: |
+| One room, 1920 × 1080, 128 samples | 68 s, including 11 s of loading |
+| Six rooms, 900 × 600, 96 samples | 77 s |
+| The same with the denoiser | 87 s |
+
+Loading was shortened without changing a pixel: model files are read in parallel, textures are decoded while the scene is assembled and written straight into GPU memory, one renderer serves every room, and viewpoints are searched in two passes. The same 16-sample image takes 11.3 s instead of 19.3 s from launch to file, and is identical bit for bit.
+
+Everything below records earlier passes. "Production" there means the engine of that date.
+
+## What the November 2026 implementation did
 
 - A software binary SAH BVH runs inside a Metal compute kernel, with lossless 32-byte nodes and cached per-ray bounds calculations. Intersection geometry and shading attributes use separate streams. Each path keeps a traversal stack and a nested dielectric stack.
 - One thread traces a camera path, including its subsequent surface and volume interactions. Materials share a large shader with dynamic branches.

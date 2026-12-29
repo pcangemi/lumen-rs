@@ -1,4 +1,5 @@
 //! Native Metal compute backend. Buffers use explicit 16-byte records shared with MSL.
+use crate::light_grid::LightGrid;
 use crate::progressive::{RenderControl, TileUpdate, tiles_with_size};
 use crate::{
     camera::Camera,
@@ -13,13 +14,22 @@ use metal::*;
 use objc::{msg_send, sel, sel_impl};
 use std::ffi::CStr;
 use std::time::Instant;
+#[path = "metal_bvh4.rs"]
+mod bvh4;
 #[path = "metal_layout.rs"]
 mod layout;
 #[path = "metal_native.rs"]
 mod native;
 #[path = "metal_submission.rs"]
 mod submission;
+#[path = "metal_textures.rs"]
+mod textures;
+#[path = "metal_volume.rs"]
+mod volume;
+#[path = "metal_wavefront.rs"]
+mod wavefront;
 use layout::Geometry as IntersectionPrimitive;
+pub(crate) use textures::PackedTextures;
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]
 struct Params {
@@ -44,6 +54,57 @@ fn buffer<T: Pod>(device: &Device, data: &[T]) -> Buffer {
             MTLResourceOptions::StorageModeShared,
         )
     }
+}
+
+/// Pack textures straight into GPU memory: a second copy could exceed that of the machine.
+fn texture_buffer(
+    device: &Device,
+    atlas: &crate::texture::TextureAtlas,
+    packed: &textures::PackedTextures,
+) -> Buffer {
+    if let Some(buffer) = atlas
+        .shared()
+        .and_then(|s| s.owner.downcast_ref::<Buffer>())
+    {
+        return buffer.clone();
+    }
+    let (buffer, words) = texture_words(device, packed);
+    textures::write(atlas, packed, words);
+    buffer
+}
+
+/// A buffer for packed textures, and its words while nothing else can use it.
+fn texture_words<'a>(
+    device: &Device,
+    packed: &textures::PackedTextures,
+) -> (Buffer, &'a mut [u32]) {
+    let buffer = device.new_buffer(
+        4 * packed.size as u64,
+        MTLResourceOptions::StorageModeShared,
+    );
+    // SAFETY: the shared buffer holds `size` words, which Metal clears to zero, and is aligned
+    // to a page. The callers write them once, before anything else reads the buffer, and keep it.
+    let words =
+        unsafe { std::slice::from_raw_parts_mut(buffer.contents().cast::<u32>(), packed.size) };
+    (buffer, words)
+}
+
+/// Move the textures of a finished scene to memory that both the GPU and the CPU read. The
+/// renderers made afterwards use them there, which saves the gigabytes of a second copy.
+pub fn adopt_textures(scene: &mut Scene) -> Result<()> {
+    if scene.textures.shared().is_some() {
+        return Ok(());
+    }
+    let device = Device::system_default().ok_or_else(|| anyhow!("No Metal GPU is accessible"))?;
+    let packed = textures::plan(&scene.textures)?;
+    let (buffer, words) = texture_words(&device, &packed);
+    textures::drain(&mut scene.textures, &packed, words);
+    // SAFETY: The buffer keeps its place, and no kernel writes to it.
+    let shared = unsafe {
+        crate::texture::Shared::new(words, packed.descriptors, textures::read, Box::new(buffer))
+    };
+    scene.textures.share(shared);
+    Ok(())
 }
 
 #[allow(
@@ -128,16 +189,32 @@ pub struct MetalTuning {
     pub command_window: usize,
     /// Zero keeps the compiler default; otherwise constrain its register allocation.
     pub threadgroup_limit: u64,
+    /// Four-way hierarchy with distance-ordered traversal.
+    pub bvh4: bool,
+    /// Separate queued kernels for intersection, shading and shadows.
+    pub wavefront: bool,
+    /// Paths in flight in the wavefront; zero keeps 128 Ki.
+    pub pool: u32,
+    /// Choose lights, the sun and the sky by measured visibility per region instead of
+    /// power alone. This option and the next two need `wavefront`.
+    pub light_grid: bool,
+    /// Send half of the diffuse bounces where indirect light comes from. Needs `light_grid`.
+    pub guided_bounces: bool,
+    /// Owen-scrambled Sobol samples instead of independent ones.
+    pub stratified: bool,
 }
 
 impl MetalTuning {
-    /// Lossless configuration validated on the M1 Pro at delivery resolution.
+    /// Fastest configuration validated on the M1 Pro; see docs/metal-performance.md.
     pub fn production() -> Self {
         Self {
             split_geometry: true,
-            compact_nodes: true,
-            cached_bounds: true,
-            command_window: 2,
+            specialize_scene: true,
+            bvh4: true,
+            wavefront: true,
+            light_grid: true,
+            guided_bounces: true,
+            stratified: true,
             ..Self::default()
         }
     }
@@ -147,11 +224,20 @@ impl MetalTuning {
 /// All methods run on the owning render thread; submissions complete before buffer reuse.
 pub struct MetalRenderer<'a> {
     scene: &'a Scene,
+    wavefront: Option<wavefront::Wavefront>,
+    /// Light tables of the last rendered view.
+    light_tables: std::sync::Mutex<Option<(Vec<u8>, wavefront::LightTables)>>,
+    /// Importance tree of the environment, built once for every view.
+    sky: std::sync::OnceLock<Option<crate::light_environment::EnvironmentTree>>,
     command_window: usize,
     simd_groups: u64,
     device: Device,
     pipeline: ComputePipelineState,
     preview_pipeline: ComputePipelineState,
+    /// Images lit by the light volume, and the light of its probes.
+    volume_pipelines: Option<[ComputePipelineState; 2]>,
+    /// Light in the air of a home, once traced.
+    volume: Option<volume::Volume>,
     queue: CommandQueue,
     acceleration: Option<AccelerationStructure>,
     intersections: Option<IntersectionFunctionTable>,
@@ -258,7 +344,25 @@ impl<'a> MetalRenderer<'a> {
             // Depth-first binary traversal needs at most one pending sibling per level,
             // plus the current node. A four-way node adds at most three pending
             // siblings per two binary levels: depth 60 fits in 128 entries.
-            let stack_size = if tuning.wide_bvh {
+            ensure!(
+                !(tuning.wavefront && tuning.native_traversal),
+                "The wavefront uses its own traversal"
+            );
+            ensure!(
+                tuning.wavefront
+                    || !(tuning.light_grid || tuning.guided_bounces || tuning.stratified),
+                "Guided and stratified sampling require the wavefront"
+            );
+            let light_grid = tuning.light_grid && LightGrid::applies(scene);
+            let volumes = !tuning.native_traversal;
+            let packed = textures::plan(&scene.textures)?;
+            let tree = tuning
+                .bvh4
+                .then(|| bvh4::build(&scene.bvh.nodes))
+                .transpose()?;
+            let stack_size = if let Some(tree) = &tree {
+                tree.stack
+            } else if tuning.wide_bvh {
                 if tuning.compact_stack {
                     (3 * scene.bvh.depth.div_ceil(2) + 1).next_power_of_two()
                 } else {
@@ -273,8 +377,24 @@ impl<'a> MetalRenderer<'a> {
                 scene.bvh.depth <= 60,
                 "BVH exceeds the supported traversal depth"
             );
+            // Only solid dielectrics push onto the nested-medium stack.
+            let media = if tuning.specialize_scene
+                && !scene
+                    .materials
+                    .iter()
+                    .any(|m| m.is_glass() && !m.is_thin_glass())
+            {
+                1
+            } else {
+                16
+            };
             let source = format!(
-                "#define LUMEN_VISIBILITY_FLAGS {}\n#define LUMEN_DENSE_GEOMETRY {}\n#define LUMEN_DENSE_ATTRIBUTES {}\n#define LUMEN_MORTON_ORDER {}\n#define LUMEN_BVH_STACK_SIZE {stack_size}\n#define LUMEN_WIDE_BVH {}\n#define LUMEN_NATIVE_TRAVERSAL {}\n#define LUMEN_SPLIT_GEOMETRY {}\n#define LUMEN_COMPACT_NODES {}\n#define LUMEN_CACHED_BOUNDS {}\n{}",
+                "#define LUMEN_MEDIA_STACK {media}\n#define LUMEN_BVH4 {}\n#define LUMEN_WAVEFRONT {}\n#define LUMEN_LIGHT_GRID {}\n#define LUMEN_GUIDE {}\n#define LUMEN_STRATIFIED {}\n#define LUMEN_VISIBILITY_FLAGS {}\n#define LUMEN_DENSE_GEOMETRY {}\n#define LUMEN_DENSE_ATTRIBUTES {}\n#define LUMEN_MORTON_ORDER {}\n#define LUMEN_BVH_STACK_SIZE {stack_size}\n#define LUMEN_WIDE_BVH {}\n#define LUMEN_NATIVE_TRAVERSAL {}\n#define LUMEN_SPLIT_GEOMETRY {}\n#define LUMEN_COMPACT_NODES {}\n#define LUMEN_CACHED_BOUNDS {}\n{}",
+                u8::from(tuning.bvh4),
+                u8::from(tuning.wavefront),
+                u8::from(light_grid),
+                u8::from(tuning.guided_bounces),
+                u8::from(tuning.stratified),
                 u8::from(tuning.visibility_flags),
                 u8::from(tuning.dense_geometry),
                 u8::from(tuning.dense_attributes),
@@ -286,6 +406,16 @@ impl<'a> MetalRenderer<'a> {
                 u8::from(tuning.cached_bounds),
                 include_str!("pathtrace.metal")
             );
+            let source = if volumes {
+                source + volume::SOURCE
+            } else {
+                source
+            };
+            let source = if tuning.wavefront {
+                source + wavefront::SOURCE
+            } else {
+                source
+            };
             let library = device
                 .new_library_with_source(&source, &options)
                 .map_err(|e| anyhow!("Metal shader compilation: {e}"))?;
@@ -320,7 +450,7 @@ impl<'a> MetalRenderer<'a> {
                         .map_err(|e| anyhow!("Native intersection: {e}"))
                 })
                 .transpose()?;
-            let make_pipeline = |name| -> Result<ComputePipelineState> {
+            let make_pipeline = |name: &str| -> Result<ComputePipelineState> {
                 let constants = Some(make_constants());
                 let function = library
                     .get_function(name, constants)
@@ -351,8 +481,26 @@ impl<'a> MetalRenderer<'a> {
                     .new_compute_pipeline_state(&descriptor)
                     .map_err(|e| anyhow!("Metal pipeline: {e}"))
             };
-            let pipeline = make_pipeline("pathtrace")?;
+            let wavefront = tuning
+                .wavefront
+                .then(|| {
+                    wavefront::Wavefront::new(&device, tuning, media, light_grid, make_pipeline)
+                })
+                .transpose()?;
+            let pipeline = make_pipeline(if tuning.wavefront {
+                "wave_shade"
+            } else {
+                "pathtrace"
+            })?;
             let preview_pipeline = make_pipeline("navigation_preview")?;
+            let volume_pipelines = volumes
+                .then(|| {
+                    anyhow::Ok([
+                        make_pipeline("walk_preview")?,
+                        make_pipeline("gather_light")?,
+                    ])
+                })
+                .transpose()?;
             let intersections = intersection_function
                 .as_ref()
                 .map(|f| native::table(&pipeline, f))
@@ -367,6 +515,9 @@ impl<'a> MetalRenderer<'a> {
                 .then(|| native::build(&device, &queue, scene))
                 .transpose()?;
             Ok(Self {
+                wavefront,
+                light_tables: std::sync::Mutex::default(),
+                sky: std::sync::OnceLock::new(),
                 command_window: tuning.command_window.max(1),
                 simd_groups: if tuning.simd_groups == 0 {
                     4
@@ -375,6 +526,8 @@ impl<'a> MetalRenderer<'a> {
                 },
                 pipeline,
                 preview_pipeline,
+                volume_pipelines,
+                volume: None,
                 queue,
                 acceleration,
                 intersections,
@@ -427,7 +580,9 @@ impl<'a> MetalRenderer<'a> {
                 } else {
                     buffer::<IntersectionPrimitive>(&device, &[])
                 },
-                nodes: if tuning.wide_bvh {
+                nodes: if let Some(tree) = &tree {
+                    buffer(&device, &tree.nodes)
+                } else if tuning.wide_bvh {
                     buffer(&device, &layout::wide_nodes(&scene.bvh.nodes)?)
                 } else if tuning.compact_nodes {
                     buffer(&device, &layout::compact_nodes(&scene.bvh.nodes)?)
@@ -436,8 +591,8 @@ impl<'a> MetalRenderer<'a> {
                 },
                 materials: buffer(&device, &scene.materials),
                 lights: buffer(&device, &scene.lights),
-                texels: buffer(&device, &scene.textures.pixels),
-                texture_info: buffer(&device, &scene.textures.descriptors),
+                texels: texture_buffer(&device, &scene.textures, &packed),
+                texture_info: buffer(&device, &packed.descriptors),
                 film: buffer::<[f32; 4]>(&device, &[]),
                 moments: buffer::<[f32; 4]>(&device, &[]),
                 pixel_count: 0,
@@ -480,8 +635,36 @@ impl<'a> MetalRenderer<'a> {
         let count = s.width as usize * s.height as usize;
         self.prepare_film(count);
         let scene = self.scene;
+        if let Some(wave) = &self.wavefront {
+            let params = Params {
+                camera,
+                sky: pack_vec3(scene.sky, 0.0),
+                horizon: pack_vec3(scene.horizon, 0.0),
+                environment: scene.packed_environment(),
+                image: [s.width, s.height, 0, 0],
+                config: [
+                    s.max_depth,
+                    s.seed,
+                    scene.lights.len() as u32,
+                    s.min_samples,
+                ],
+                adaptive: [
+                    s.adaptive,
+                    scene.caustic_roughness,
+                    scene.section.height(),
+                    0.0,
+                ],
+                tile: [0; 4],
+                medium: scene.medium.unwrap_or_else(crate::medium::Medium::zeroed),
+            };
+            return objc::rc::autoreleasepool(|| {
+                let start = Instant::now();
+                let dispatch =
+                    self.trace_wavefront(wave, &params, s, control, progressive, on_tile)?;
+                self.output(s, control, start.elapsed().as_secs_f64(), dispatch)
+            });
+        }
         let Self {
-            device,
             pipeline,
             queue,
             primitives,
@@ -544,7 +727,12 @@ impl<'a> MetalRenderer<'a> {
                                 scene.lights.len() as u32,
                                 s.min_samples,
                             ],
-                            adaptive: [s.adaptive, 0.0, 0.0, 0.0],
+                            adaptive: [
+                                s.adaptive,
+                                scene.caustic_roughness,
+                                scene.section.height(),
+                                0.0,
+                            ],
                             tile: [tile.x, tile.y, tile.width, tile.height],
                             medium: scene.medium.unwrap_or_else(crate::medium::Medium::zeroed),
                         };
@@ -640,31 +828,51 @@ impl<'a> MetalRenderer<'a> {
                 sample_batch = suggested.clamp(1, sample_batch * 2).min(s.batch).min(16);
                 sample = pass_end;
             }
-            ensure!(
-                !(control.discard_cancelled
-                    && control.cancelled.load(std::sync::atomic::Ordering::Relaxed)),
-                "Render cancelled"
-            );
-            let elapsed = start.elapsed().as_secs_f64();
-            // SAFETY: Shared buffers were allocated for count float4s; the GPU has completed all writes.
-            let values =
-                unsafe { std::slice::from_raw_parts(film.contents().cast::<[f32; 4]>(), count) };
-            // SAFETY: The same completed-command guarantee applies to the moment buffer.
-            let moment_values =
-                unsafe { std::slice::from_raw_parts(moments.contents().cast::<[f32; 4]>(), count) };
-            let samples: Vec<u32> = values.iter().map(|v| v[3] as u32).collect();
-            let pixels = values
-                .iter()
-                .map(|v| Vec3::new(v[0], v[1], v[2]) / v[3].max(1.0))
-                .collect();
-            let bad = moment_values.iter().map(|v| v[3] as u64).sum();
-            let mut stats = stats(scene, s, "metal", device.name(), elapsed, &samples, bad);
-            stats.gpu_dispatch = Some(dispatch_stats);
-            Ok(RenderOutput {
-                pixels,
-                samples,
-                stats,
-            })
+            self.output(s, control, start.elapsed().as_secs_f64(), dispatch_stats)
+        })
+    }
+
+    /// Average the finished film and report its statistics.
+    fn output(
+        &self,
+        s: RenderSettings,
+        control: &RenderControl,
+        elapsed: f64,
+        dispatch_stats: GpuDispatchStats,
+    ) -> Result<RenderOutput> {
+        let count = self.pixel_count;
+        let (film, moments) = (&self.film, &self.moments);
+        ensure!(
+            !(control.discard_cancelled
+                && control.cancelled.load(std::sync::atomic::Ordering::Relaxed)),
+            "Render cancelled"
+        );
+        // SAFETY: Shared buffers were allocated for count float4s; the GPU has completed all writes.
+        let values =
+            unsafe { std::slice::from_raw_parts(film.contents().cast::<[f32; 4]>(), count) };
+        // SAFETY: The same completed-command guarantee applies to the moment buffer.
+        let moment_values =
+            unsafe { std::slice::from_raw_parts(moments.contents().cast::<[f32; 4]>(), count) };
+        let samples: Vec<u32> = values.iter().map(|v| v[3] as u32).collect();
+        let pixels = values
+            .iter()
+            .map(|v| Vec3::new(v[0], v[1], v[2]) / v[3].max(1.0))
+            .collect();
+        let bad = moment_values.iter().map(|v| v[3] as u64).sum();
+        let mut stats = stats(
+            self.scene,
+            s,
+            "metal",
+            self.device.name(),
+            elapsed,
+            &samples,
+            bad,
+        );
+        stats.gpu_dispatch = Some(dispatch_stats);
+        Ok(RenderOutput {
+            pixels,
+            samples,
+            stats,
         })
     }
 

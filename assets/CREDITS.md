@@ -154,3 +154,40 @@ The coastal paving now selects 13 grout-free UV windows inside the original
 per-slab flips and restrained material variation. The source image files are
 unchanged. Cut slab geometry, mitered pool coping, floating opal globe fixtures
 and local water ripples are original project geometry.
+
+## Furnished plan catalogue
+
+`models/plan-models.json` lists every model a plan file may use, with its author, page,
+license, size and SHA-256. `scripts/prepare-plan-models.py` downloads the sources and
+converts them on your machine, into `.runtime/`, which is not in the repository. The tea set
+and two potted plants that the catalogue also uses are credited above.
+No model is generated: conversion changes units, orientation, triangle counts and material
+formats, and the manifest records any colour or roughness that was set by hand.
+
+- **IKEA**: product-viewer files from ikea.com. They are local study assets with
+  no redistribution or commercial-use license. Their products and article numbers are in the manifest.
+- **BlenderKit**, under the [royalty-free license](https://www.blenderkit.com/docs/licenses/),
+  which does not allow redistributing the files. Authors: Abdelrahman Mohamed, Adam Krhanek, Agustin Paternoster, antoine f, Ardis mari, ArtAmin, Blaž Mraz, Blendkit Community, Demycs, dleon3D, Duy Ngo, Fiq KM, Flareworks Studio, FREDO Genttleman, GL3D Gabriela Linhares, Guinter Ramos, Jan Hecl, Jesse Kojo Kuntoh, JH.dizajn, jhon maycon, Joris LM, Julia, Ken Xie, KGPeak Design Group, L'ANE, Lajos Makra, Lucas Paludo, marouane duboc, Matteo Pascale, Mesk911, Michal Stetina, Mohammad Saeed, Mohammed Fouad, Moreira3Dart, Nobody, Pandora Land, Patrik, Patryk Zemsta, Paweł Wałasiewicz, Pink parot, Ricardo Soares, Rudolf Wohland, Russo 3D, Rustam Taralov, Sanjin LA, Sero tonin, Slawomir Miazga, Tomasz Jaworski, Tun Htet Paing, Yahku le Roux, Yuriy Madar.
+- **Poly Haven**, **CC0**: [Antique Ceramic Vase 01](https://polyhaven.com/a/antique_ceramic_vase_01), James Ray Cock; [Binder Notebook](https://polyhaven.com/a/binder_notebook), DaDrood; [Book Encyclopedia Set 01](https://polyhaven.com/a/book_encyclopedia_set_01), John Malcolm; [Ceramic Vase 01](https://polyhaven.com/a/ceramic_vase_01), James Ray Cock; [Ceramic Vase 02](https://polyhaven.com/a/ceramic_vase_02), James Ray Cock; [Ceramic Vase 03](https://polyhaven.com/a/ceramic_vase_03), James Ray Cock; [Ceramic Vase 04](https://polyhaven.com/a/ceramic_vase_04), James Ray Cock; [Decorative Book Set 01](https://polyhaven.com/a/decorative_book_set_01), James Ray Cock; [Desk Lamp Arm 01](https://polyhaven.com/a/desk_lamp_arm_01), Yann Kervran, Kuutti Siitonen; [Hanging Picture Frame 01](https://polyhaven.com/a/hanging_picture_frame_01), James Ray Cock; [Hanging Picture Frame 02](https://polyhaven.com/a/hanging_picture_frame_02), James Ray Cock; [Lemon](https://polyhaven.com/a/lemon), Kuutti Siitonen; [Modern Ceiling Lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01), James Ray Cock; [Potted Plant 01](https://polyhaven.com/a/potted_plant_01), Rico Cilliers; [Side Table 01](https://polyhaven.com/a/side_table_01), James Ray Cock; [Standing Picture Frame 01](https://polyhaven.com/a/standing_picture_frame_01), James Ray Cock; [Wall Clock](https://polyhaven.com/a/wall_clock), PierreB3D; [Wicker Basket 02](https://polyhaven.com/a/wicker_basket_02), Kuutti Siitonen; [Wine Bottles 01](https://polyhaven.com/a/wine_bottles_01), Rico Cilliers, Jurita Burger; [Wooden Bowl 01](https://polyhaven.com/a/wooden_bowl_01), Oliver Harries; [Wooden Cutting Board](https://polyhaven.com/a/wooden_cutting_board), Kuutti Siitonen.
+
+Wall and floor materials are listed with their checksums in `textures/surfaces.json` and
+downloaded by the same script. All are **CC0**:
+
+- **Poly Haven**: [Laminate Floor 02](https://polyhaven.com/a/laminate_floor_02), [Laminate Floor 03](https://polyhaven.com/a/laminate_floor_03), [Herringbone Parquet](https://polyhaven.com/a/herringbone_parquet), [Long White Tiles](https://polyhaven.com/a/long_white_tiles), [Interior Tiles](https://polyhaven.com/a/interior_tiles), [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall).
+- **ambientCG**: [Tiles 107](https://ambientcg.com/a/Tiles107) and [Tiles 040](https://ambientcg.com/a/Tiles040), two procedural materials.
+
+The views through the windows, which also light the rooms, are panoramas by Poly Haven,
+**CC0**: [Meadow 2](https://polyhaven.com/a/meadow_2),
+[Symmetrical Garden 02](https://polyhaven.com/a/symmetrical_garden_02),
+[Quadrangle Sunny](https://polyhaven.com/a/quadrangle_sunny),
+[Spiaggia di Mondello](https://polyhaven.com/a/spiaggia_di_mondello) and
+[Urban Street 04](https://polyhaven.com/a/urban_street_04).
+
+Artwork behind the glass of the frames comes from the Cleveland Museum of Art, which releases
+these reproductions under **CC0**:
+
+- Anna Atkins, *Scolopendrium Vulgare*, [accession 1995.26](https://clevelandart.org/art/1995.26) (`picture-cyanotype-50x70`).
+- Odilon Redon, *Vase of Flowers*, [accession 1958.46](https://clevelandart.org/art/1958.46) (`picture-flowers-50x70`).
+- Katsushika Hokusai, *South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji*, [accession 1930.189](https://clevelandart.org/art/1930.189) (`picture-fuji-70x50`).
+- James McNeill Whistler, *Nocturne*, [accession 1922.457](https://clevelandart.org/art/1922.457) (`picture-nocturne-40x30`).
+- Charles Angrand, *End of the Harvest*, [accession 1999.49](https://clevelandart.org/art/1999.49) (`picture-harvest-84x59`).

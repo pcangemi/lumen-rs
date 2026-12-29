@@ -1,0 +1,166 @@
+[
+  {
+    "id": "linen",
+    "file": ".runtime/assets/grains/linen.png",
+    "size_m": 0.271,
+    "relief": 0.9,
+    "tone": 0.9,
+    "source": "https://polyhaven.com/a/rough_linen",
+    "license": "CC0-1.0",
+    "maps": {
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+        "sha256": "04897d7611d7390ddf5b2c6f7273f448dfc48341fdbd1f4f207fa30b331d7f57"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+        "sha256": "e2402166d1a489f7414814e69e1836ab672aa24e30bec2d41fea356f81687e53"
+      }
+    },
+    "on": {
+      "curtain-linen-pair": [
+        "Tissus curtain"
+      ],
+      "curtain-linen-panel": [
+        "Tissus curtain"
+      ],
+      "bed-double-140": [
+        "Fabric1",
+        "Fabric3"
+      ],
+      "bed-single-90": [
+        "Fabric1",
+        "Fabric3",
+        "Fabric5"
+      ]
+    }
+  },
+  {
+    "id": "hopsack",
+    "file": ".runtime/assets/grains/hopsack.png",
+    "size_m": 0.45,
+    "relief": 1.2,
+    "tone": 1.0,
+    "source": "https://polyhaven.com/a/hessian_230",
+    "license": "CC0-1.0",
+    "maps": {
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_diff_1k.jpg",
+        "sha256": "ef9ac1a0129b6d0f44b6d5beb68db7be7a0adf11e09fe52fd2cdc9370b27d4ba"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_nor_gl_1k.jpg",
+        "sha256": "6d5a6d23c880dbaae98477ed33dbd5d7c0eeda910a39319aec2d0014892974aa"
+      }
+    },
+    "on": {
+      "vimle-sofa-3": [
+        "*"
+      ],
+      "office-chair-flintan": [
+        "Chair_base_fabric",
+        "Chair_fabric_rough",
+        "Chair_fabric_thin"
+      ],
+      "cushion-woven": [
+        "Almofada estampa A",
+        "Almofada estampa B"
+      ],
+      "cushion-terracotta": [
+        "*"
+      ]
+    }
+  },
+  {
+    "id": "boucle",
+    "file": ".runtime/assets/grains/boucle.png",
+    "size_m": 0.315,
+    "relief": 1.0,
+    "tone": 0.8,
+    "source": "https://polyhaven.com/a/wool_boucle",
+    "license": "CC0-1.0",
+    "maps": {
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_diff_1k.jpg",
+        "sha256": "fee39653b3c78efe89636508f2c10ceb38ecb10c0d735ae8dd4e9935cf26540e"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wool_boucle/wool_boucle_nor_gl_1k.jpg",
+        "sha256": "2cc13a2be4d0bb942a59a86d613665c0d24ff201560daa4d841cee597af0c752"
+      }
+    },
+    "on": {
+      "bronden-rug-200": [
+        "*"
+      ],
+      "strog-rug-155": [
+        "*"
+      ],
+      "bed-double-140": [
+        "Fabric2",
+        "Fabric4"
+      ],
+      "bed-single-90": [
+        "Fabric2",
+        "Fabric4"
+      ],
+      "cushion-mustard": [
+        "*"
+      ],
+      "marenas-armchair": [
+        "*"
+      ]
+    }
+  },
+  {
+    "id": "terry",
+    "file": ".runtime/assets/grains/terry.png",
+    "size_m": 0.367,
+    "relief": 1.0,
+    "tone": 0.8,
+    "source": "https://polyhaven.com/a/terry_cloth",
+    "license": "CC0-1.0",
+    "maps": {
+      "color": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/terry_cloth/terry_cloth_diff_1k.jpg",
+        "sha256": "8605d028a0109de5f2db5992795581f441b56266f27f7969dca32d30866eb9db"
+      },
+      "normal": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/terry_cloth/terry_cloth_nor_gl_1k.jpg",
+        "sha256": "06ba21255a91259a95115b63cd894fd073327bde05948e51786f37cf46795955"
+      }
+    },
+    "on": {
+      "towels-stack": [
+        "scan texture"
+      ],
+      "towel-rack-oak": [
+        "Fabric Towel"
+      ],
+      "toftbo-bath-mat-120": [
+        "*"
+      ],
+      "toftbo-bath-mat": [
+        "*"
+      ]
+    }
+  },
+  {
+    "id": "paint",
+    "file": ".runtime/assets/grains/paint.png",
+    "size_m": 0.7,
+    "relief": 0.2,
+    "tone": 0.35,
+    "source": "https://polyhaven.com/a/white_plaster_02",
+    "license": "CC0-1.0",
+    "maps": {
+      "color": {
+        "path": "assets/textures/coastal/white_plaster_02/diff.jpg"
+      },
+      "normal": {
+        "path": "assets/textures/coastal/white_plaster_02/nor_gl.jpg"
+      }
+    },
+    "on": {}
+  }
+]

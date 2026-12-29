@@ -35,6 +35,15 @@ fn main() -> anyhow::Result<()> {
         /// Capture the first measured render. Set MTL_CAPTURE_ENABLED=1 before launch.
         #[arg(long)]
         capture: Option<std::path::PathBuf>,
+        /// Camera from a viewpoint file, instead of the scene's own.
+        #[arg(long)]
+        viewpoint: Option<std::path::PathBuf>,
+        /// Independent seeds per variant: report bias and error at equal time instead.
+        #[arg(long, default_value_t = 0)]
+        seeds: u32,
+        /// Samples per pixel of the reference used by `--seeds`, split into eight seeds.
+        #[arg(long, default_value_t = 1024)]
+        truth_samples: u32,
         /// Record experimental pixel differences instead of failing the quality gate.
         #[arg(long)]
         allow_differences: bool,
@@ -50,7 +59,11 @@ fn main() -> anyhow::Result<()> {
         ..Default::default()
     };
     settings.validate()?;
-    let scene = scene::preset(&args.scene, args.width as f32 / args.height as f32)?;
+    let mut scene = scene::preset(&args.scene, args.width as f32 / args.height as f32)?;
+    if let Some(path) = &args.viewpoint {
+        let view: serde_json::Value = serde_json::from_slice(&std::fs::read(path)?)?;
+        scene.camera = serde_json::from_value(view["camera"].clone())?;
+    }
     // Freeze the 8743910 production settings, even when the current defaults change.
     let previous = MetalTuning {
         split_geometry: true,
@@ -59,10 +72,34 @@ fn main() -> anyhow::Result<()> {
         command_window: 2,
         ..Default::default()
     };
+    // Same estimator as `previous`: queued kernels and a four-way hierarchy.
+    let wavefront = MetalTuning {
+        split_geometry: true,
+        specialize_scene: true,
+        bvh4: true,
+        wavefront: true,
+        ..Default::default()
+    };
     let variants = [
         ("generic", MetalTuning::default()),
         ("production", MetalTuning::production()),
         ("previous", previous),
+        ("wavefront", wavefront),
+        (
+            "light-grid",
+            MetalTuning {
+                light_grid: true,
+                ..wavefront
+            },
+        ),
+        (
+            "stratified",
+            MetalTuning {
+                light_grid: true,
+                stratified: true,
+                ..wavefront
+            },
+        ),
         (
             "visibility",
             MetalTuning {
@@ -259,6 +296,124 @@ fn main() -> anyhow::Result<()> {
     // Establish the reference image before experimenting with scheduling order.
     selected.sort_by_key(|&index| (index != reference_index, index));
     let control = RenderControl::default();
+    if args.seeds > 0 {
+        ensure!(args.seeds > 1, "Error bars need at least two seeds");
+        // Pixel statistics over independent renders.
+        let measure = |tuning: MetalTuning,
+                       samples: u32,
+                       first_seed: u32,
+                       seeds: u32|
+         -> anyhow::Result<(Vec<Vec<glam::Vec3>>, f64)> {
+            let mut renderer = MetalRenderer::with_tuning(&scene, tuning)?;
+            let mut images = Vec::new();
+            let mut seconds = 0.0;
+            for seed in 0..seeds {
+                let run = RenderSettings {
+                    samples,
+                    seed: first_seed + seed,
+                    ..settings
+                };
+                let result = renderer.render(scene.camera, run, &control, false, |_| {})?;
+                ensure!(result.stats.invalid_samples == 0, "Invalid samples");
+                seconds += result.stats.render_seconds;
+                images.push(result.pixels);
+            }
+            Ok((images, seconds / f64::from(seeds)))
+        };
+        let average = |images: &[Vec<glam::Vec3>]| -> Vec<glam::DVec3> {
+            (0..images[0].len())
+                .map(|i| {
+                    images.iter().map(|m| m[i].as_dvec3()).sum::<glam::DVec3>()
+                        / images.len() as f64
+                })
+                .collect()
+        };
+        // Mean luminance and its standard error over blocks of pixels.
+        let blocks = |images: &[Vec<glam::Vec3>]| -> Vec<(f64, f64)> {
+            let (columns, rows) = (32usize, 18usize);
+            let (w, h) = (args.width as usize, args.height as usize);
+            (0..columns * rows + 1)
+                .map(|block| {
+                    let inside = |i: usize| {
+                        block == columns * rows
+                            || (i / w * rows / h) * columns + i % w * columns / w == block
+                    };
+                    let means: Vec<f64> = images
+                        .iter()
+                        .map(|image| {
+                            let (sum, n) = image
+                                .iter()
+                                .enumerate()
+                                .filter(|(i, _)| inside(*i))
+                                .fold((0.0, 0), |(s, n), (_, c)| {
+                                    (
+                                        s + f64::from(
+                                            c.dot(glam::Vec3::new(0.2126, 0.7152, 0.0722)),
+                                        ),
+                                        n + 1,
+                                    )
+                                });
+                            sum / f64::from(n)
+                        })
+                        .collect();
+                    let n = means.len() as f64;
+                    let mean = means.iter().sum::<f64>() / n;
+                    (
+                        mean,
+                        (means.iter().map(|m| (m - mean).powi(2)).sum::<f64>() / (n - 1.0) / n)
+                            .sqrt(),
+                    )
+                })
+                .collect()
+        };
+        let (truth_images, _) = measure(
+            variants[reference_index].1,
+            args.truth_samples.div_ceil(8),
+            100_000,
+            8,
+        )?;
+        let truth = average(&truth_images);
+        let truth_blocks = blocks(&truth_images);
+        let mut base = None;
+        for &index in &selected {
+            let (name, tuning) = variants[index];
+            let (images, seconds) = measure(tuning, args.samples, 1, args.seeds)?;
+            // Relative squared error per pixel; the trimmed value ignores the worst 0.1%.
+            let mut errors: Vec<f64> = images
+                .iter()
+                .flat_map(|image| {
+                    image.iter().zip(&truth).map(|(a, b)| {
+                        (a.as_dvec3() - *b).length_squared() / (b.length_squared() + 1e-2)
+                    })
+                })
+                .collect();
+            let mse = errors.iter().sum::<f64>() / errors.len() as f64;
+            errors.sort_by(f64::total_cmp);
+            let kept = errors.len() - errors.len() / 1000;
+            let trimmed = errors[..kept].iter().sum::<f64>() / kept as f64;
+            let own = blocks(&images);
+            let z: Vec<f64> = own
+                .iter()
+                .zip(&truth_blocks)
+                .map(|(a, b)| (a.0 - b.0) / (a.1 * a.1 + b.1 * b.1).sqrt().max(1e-9))
+                .collect();
+            let (overall, z) = z.split_last().unwrap();
+            let spread = (z.iter().map(|z| z * z).sum::<f64>() / z.len() as f64).sqrt();
+            let mut magnitude: Vec<f64> = z.iter().map(|z| z.abs()).collect();
+            magnitude.sort_by(f64::total_cmp);
+            let (last, reference) = (own.last().unwrap(), truth_blocks.last().unwrap());
+            let (base_mse, base_trimmed) = *base.get_or_insert((mse * seconds, trimmed * seconds));
+            println!(
+                "{name:14} {seconds:.3}s relMSE {mse:.5} trimmed {trimmed:.5} | efficiency x{:.2} trimmed x{:.2} | mean {:+.3}% (z {overall:+.1}) blocks z rms {spread:.2} median {:.2} max {:.1}",
+                base_mse / (mse * seconds),
+                base_trimmed / (trimmed * seconds),
+                (last.0 / reference.0 - 1.0) * 100.0,
+                magnitude[magnitude.len() / 2],
+                magnitude[magnitude.len() - 1],
+            );
+        }
+        return Ok(());
+    }
     let mut reference = None;
     let mut records = Vec::new();
     for repeat in 0..args.repeats {

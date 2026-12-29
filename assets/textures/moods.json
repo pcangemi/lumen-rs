@@ -1,0 +1,835 @@
+{
+ "dyes": [
+  {
+   "part": "fronts",
+   "from": "#eeefeb",
+   "reach": 0.16,
+   "on": [
+    "knoxhult-base-120",
+    "knoxhult-base-120-sink",
+    "knoxhult-base-180",
+    "knoxhult-wall-120",
+    "knoxhult-wall-60",
+    "knoxhult-tall-60"
+   ]
+  },
+  {
+   "part": "storage",
+   "from": "#f8f8f4",
+   "reach": 0.16,
+   "on": [
+    "pax-forsand-100",
+    "billy-80",
+    "billy-oxberg-80",
+    "besta-drawers-180",
+    "washbasin-cabinet-80"
+   ]
+  },
+  {
+   "part": "sofa",
+   "from": "#ccc8ba",
+   "reach": 0.17,
+   "on": [
+    "vimle-sofa-3"
+   ]
+  },
+  {
+   "part": "joinery",
+   "from": "#e6e5e2",
+   "reach": 0.14,
+   "on": [
+    "door-frame-interior",
+    "door-leaf-interior",
+    "door-frame-entrance",
+    "door-leaf-entrance"
+   ]
+  }
+ ],
+ "cloths": {
+  "towel-rack-oak": {
+   "part": "towel",
+   "material": "Fabric Towel",
+   "from": "#aba8a3"
+  }
+ },
+ "handles": {
+  "window-1-leaf-125": [
+   "Scuffed Copper"
+  ],
+  "window-1-leaf-75": [
+   "Scuffed Copper.002"
+  ],
+  "window-1-leaf-85": [
+   "Scuffed Copper.001"
+  ],
+  "window-2-leaf-150": [
+   "Scuffed Copper.001",
+   "Scuffed Copper"
+  ],
+  "window-2-leaf-220": [
+   "Scuffed Copper.001",
+   "Scuffed Copper"
+  ],
+  "door-leaf-interior": [
+   "door MF metal"
+  ],
+  "door-frame-interior": [
+   "door MF metal"
+  ],
+  "door-leaf-entrance": [
+   "inox"
+  ],
+  "washbasin-cabinet-80": [
+   "chrome"
+  ],
+  "shower-corner": [
+   "Clean chrome",
+   "Clean chrome.001",
+   "Corrugated Chrome Metal",
+   "Grids.001"
+  ],
+  "wall-hung-toilet": [
+   "Chrome.009"
+  ],
+  "bathtub-170": [
+   "Material.009",
+   "Material #2147463399.002",
+   "Material #2147463399.001",
+   "Material #2147463399.005"
+  ],
+  "towel-radiator": [
+   "chrome"
+  ],
+  "brogrund-paper-holder": [
+   "SimplygonCastMaterial"
+  ]
+ },
+ "metals": {
+  "alu": {
+   "name": "Aluminium brossé",
+   "color": "#cfcfcb",
+   "roughness": 0.34,
+   "metallic": 1
+  },
+  "laiton": {
+   "name": "Laiton brossé",
+   "color": "#c8a468",
+   "roughness": 0.3,
+   "metallic": 1
+  },
+  "bronze": {
+   "name": "Bronze",
+   "color": "#7a5c42",
+   "roughness": 0.36,
+   "metallic": 1
+  },
+  "noir": {
+   "name": "Noir mat",
+   "color": "#1d1d1e",
+   "roughness": 0.48,
+   "metallic": 0
+  }
+ },
+ "moods": [
+  {
+   "id": "lin",
+   "name": "Lin et céladon",
+   "finishes": {
+    "walls": {
+     "color": "#e4dfd5",
+     "surface": "wall-paint"
+    },
+    "ceiling": {
+     "color": "#efece6",
+     "surface": "wall-paint"
+    },
+    "trim": {
+     "color": "#eae5dd",
+     "roughness": 0.36
+    },
+    "floor": {
+     "surface": "oak-boards"
+    },
+    "tiles": {
+     "color": "#e6e6ea",
+     "surface": "limestone-floor"
+    },
+    "wall-tiles": {
+     "color": "#cbbfa9",
+     "surface": "zellige"
+    },
+    "splashback": {
+     "color": "#cfc2aa",
+     "surface": "zellige"
+    },
+    "bathroom": {
+     "color": "#d3ccbe",
+     "surface": "wall-paint"
+    }
+   },
+   "accents": {
+    "bedroom": "#a5af9b",
+    "living": "#bcb19c",
+    "office": "#929e8f"
+   },
+   "dyes": {
+    "fronts": "#a9b19a",
+    "storage": "#d3cbbc",
+    "sofa": "#cdbfa5",
+    "joinery": "#eae5dd",
+    "towel": "#d9d0bf"
+   },
+   "pieces": {
+    "cushion": [
+     "cushion-woven",
+     "cushion-mustard"
+    ],
+    "pendant": [
+     "pendant-globe-opal",
+     "pendant-hanks"
+    ],
+    "ceiling-lamp": [
+     "kuddlava-pendant-59",
+     "stockholm-pendant-50"
+    ],
+    "rug": [
+     "rug-round-jute-200",
+     "rug-beige-145"
+    ]
+   },
+   "metal": "alu",
+   "models": {
+    "chair-walnut": [
+     "chair-porto-arms",
+     "lisabo-chair"
+    ],
+    "lettan-mirror": [
+     "stockholm-mirror-80"
+    ],
+    "vimle-sofa-3": [
+     "sofa-grammercy-linen",
+     "vimle-sofa-3"
+    ],
+    "poang-armchair": [
+     "armchair-medan-rattan",
+     "armchair-boucle-tub"
+    ],
+    "stockholm-coffee-table": [
+     "coffee-glass-travertine",
+     "coffee-round-oak"
+    ],
+    "besta-bench-180": [
+     "media-raphael",
+     "besta-bench-180"
+    ],
+    "lisabo-table": [
+     "table-fluted-180"
+    ],
+    "bed-parallel-walnut": [
+     "bed-flow-gaudi",
+     "bed-ultima"
+    ],
+    "double-bed-grey": [
+     "double-bed-grey",
+     "bed-flow-gaudi"
+    ]
+   }
+  },
+  {
+   "id": "terre",
+   "name": "Sable et terre cuite",
+   "finishes": {
+    "walls": {
+     "color": "#e5ddd1",
+     "surface": "wall-paint"
+    },
+    "ceiling": {
+     "color": "#f0ebe4",
+     "surface": "wall-paint"
+    },
+    "trim": {
+     "color": "#ebe4db",
+     "roughness": 0.36
+    },
+    "floor": {
+     "surface": "oak-boards-honey"
+    },
+    "tiles": {
+     "color": "#e6e6ea",
+     "surface": "limestone-floor"
+    },
+    "wall-tiles": {
+     "color": "#9d7159",
+     "surface": "zellige"
+    },
+    "splashback": {
+     "color": "#c98f70",
+     "surface": "zellige"
+    },
+    "bathroom": {
+     "color": "#d5c4b7",
+     "surface": "wall-paint"
+    }
+   },
+   "accents": {
+    "bedroom": "#bfa18f",
+    "living": "#b18771",
+    "office": "#c7ad89"
+   },
+   "dyes": {
+    "fronts": "#f1ebdf",
+    "storage": "#cdbca6",
+    "sofa": "#d2bfa2",
+    "joinery": "#ebe4db",
+    "towel": "#c9a48c"
+   },
+   "pieces": {
+    "cushion": [
+     "cushion-terracotta",
+     "cushion-woven"
+    ],
+    "pendant": [
+     "pendant-round-brass",
+     "pendant-dome-black"
+    ],
+    "ceiling-lamp": [
+     "kuddlava-pendant-59",
+     "pendant-globe-opal"
+    ],
+    "rug": [
+     "rug-kilim-300",
+     "rug-ribbed-240"
+    ]
+   },
+   "metal": "bronze",
+   "models": {
+    "chair-walnut": [
+     "chair-bistro",
+     "skansnas-chair-brown"
+    ],
+    "lettan-mirror": [
+     "stockholm-mirror-80"
+    ],
+    "vimle-sofa-3": [
+     "sofa-wanek-leather",
+     "sofa-grammercy-linen"
+    ],
+    "poang-armchair": [
+     "armchair-medan-rattan",
+     "armchair-otio"
+    ],
+    "stockholm-coffee-table": [
+     "coffee-round-walnut",
+     "coffee-glass-travertine"
+    ],
+    "besta-bench-180": [
+     "media-woven-walnut"
+    ],
+    "lisabo-table": [
+     "lisabo-table",
+     "table-fluted-180"
+    ],
+    "bed-parallel-walnut": [
+     "bed-ultima",
+     "bed-parallel-walnut"
+    ],
+    "double-bed-grey": [
+     "bed-ultima",
+     "bed-parallel-walnut"
+    ]
+   }
+  },
+  {
+   "id": "olive",
+   "name": "Olive et chêne",
+   "finishes": {
+    "walls": {
+     "color": "#ece8df",
+     "surface": "wall-paint"
+    },
+    "ceiling": {
+     "color": "#f2efe9",
+     "surface": "wall-paint"
+    },
+    "trim": {
+     "color": "#eeeae3",
+     "roughness": 0.36
+    },
+    "floor": {
+     "surface": "oak-boards"
+    },
+    "tiles": {
+     "color": "#e6e6ea",
+     "surface": "limestone-floor"
+    },
+    "wall-tiles": {
+     "color": "#dacfb4",
+     "surface": "glazed-long"
+    },
+    "splashback": {
+     "color": "#dcd2ba",
+     "surface": "zellige"
+    },
+    "bathroom": {
+     "color": "#dad7cc",
+     "surface": "wall-paint"
+    }
+   },
+   "accents": {
+    "bedroom": "#8b8e79",
+    "living": "#7b7f69",
+    "office": "#a59a7c"
+   },
+   "dyes": {
+    "fronts": "#7f8468",
+    "storage": "#c2c0aa",
+    "sofa": "#d3c5aa",
+    "joinery": "#eeeae3",
+    "towel": "#a7a184"
+   },
+   "pieces": {
+    "cushion": [
+     "cushion-mustard",
+     "cushion-woven"
+    ],
+    "pendant": [
+     "pendant-hanks",
+     "pendant-dome-black"
+    ],
+    "ceiling-lamp": [
+     "stockholm-pendant-50",
+     "kuddlava-pendant-59"
+    ],
+    "rug": [
+     "bronden-rug-200",
+     "rug-round-jute-200"
+    ]
+   },
+   "metal": "noir",
+   "models": {
+    "chair-walnut": [
+     "chair-black-oak",
+     "skansnas-chair-black"
+    ],
+    "poang-armchair": [
+     "armchair-otio",
+     "armchair-medan-rattan"
+    ],
+    "lettan-mirror": [
+     "stockholm-mirror-80"
+    ],
+    "vimle-sofa-3": [
+     "sofa-velvet-green",
+     "sofa-burrard-green"
+    ],
+    "stockholm-coffee-table": [
+     "coffee-round-walnut",
+     "coffee-round-oak"
+    ],
+    "besta-bench-180": [
+     "media-woven-walnut",
+     "media-raphael"
+    ],
+    "lisabo-table": [
+     "table-fluted-180"
+    ],
+    "bed-parallel-walnut": [
+     "bed-parallel-walnut"
+    ],
+    "double-bed-grey": [
+     "bed-parallel-walnut",
+     "double-bed-grey"
+    ]
+   }
+  },
+  {
+   "id": "petrole",
+   "name": "Grège et bleu pétrole",
+   "finishes": {
+    "walls": {
+     "color": "#e9e5de",
+     "surface": "wall-paint"
+    },
+    "ceiling": {
+     "color": "#f2efea",
+     "surface": "wall-paint"
+    },
+    "trim": {
+     "color": "#efebe4",
+     "roughness": 0.36
+    },
+    "floor": {
+     "surface": "herringbone"
+    },
+    "tiles": {
+     "color": "#e6e6ea",
+     "surface": "limestone-floor"
+    },
+    "wall-tiles": {
+     "color": "#40555b",
+     "surface": "glazed-long"
+    },
+    "splashback": {
+     "color": "#e0d7c7",
+     "surface": "zellige"
+    },
+    "bathroom": {
+     "color": "#dddad4",
+     "surface": "wall-paint"
+    }
+   },
+   "accents": {
+    "bedroom": "#5d6f76",
+    "living": "#4a5f66",
+    "office": "#7e8f93"
+   },
+   "dyes": {
+    "fronts": "#4f6870",
+    "storage": "#b5bfbd",
+    "sofa": "#c6b9a4",
+    "joinery": "#efebe4",
+    "towel": "#d8cdb8"
+   },
+   "pieces": {
+    "cushion": [
+     "cushion-velvet-blue",
+     "cushion-mustard"
+    ],
+    "pendant": [
+     "pendant-round-brass",
+     "pendant-globe-opal"
+    ],
+    "ceiling-lamp": [
+     "stockholm-pendant-50",
+     "pendant-globe-opal"
+    ],
+    "rug": [
+     "strog-rug-155",
+     "lohals-rug-200"
+    ]
+   },
+   "metal": "laiton",
+   "models": {
+    "chair-walnut": [
+     "chair-walnut",
+     "chair-dark-seat"
+    ],
+    "lettan-mirror": [
+     "stockholm-mirror-80"
+    ],
+    "vimle-sofa-3": [
+     "sofa-wanek-leather",
+     "sofa-grammercy-linen"
+    ],
+    "poang-armchair": [
+     "armchair-otio",
+     "armchair-boucle-tub"
+    ],
+    "stockholm-coffee-table": [
+     "coffee-glass-travertine",
+     "coffee-round-walnut"
+    ],
+    "besta-bench-180": [
+     "media-tashia",
+     "media-woven-walnut"
+    ],
+    "lisabo-table": [
+     "lisabo-table"
+    ],
+    "bed-parallel-walnut": [
+     "bed-flow-gaudi",
+     "bed-parallel-walnut"
+    ],
+    "double-bed-grey": [
+     "bed-flow-gaudi",
+     "bed-parallel-walnut"
+    ]
+   }
+  },
+  {
+   "id": "cacao",
+   "name": "Grège et cacao",
+   "finishes": {
+    "walls": {
+     "color": "#e0d9ce",
+     "surface": "wall-paint"
+    },
+    "ceiling": {
+     "color": "#efeae3",
+     "surface": "wall-paint"
+    },
+    "trim": {
+     "color": "#e8e2d9",
+     "roughness": 0.36
+    },
+    "floor": {
+     "surface": "oak-boards-honey"
+    },
+    "tiles": {
+     "color": "#d2cdca",
+     "surface": "limestone-floor"
+    },
+    "wall-tiles": {
+     "color": "#ecebee",
+     "surface": "limestone-wall"
+    },
+    "splashback": {
+     "color": "#d9c7aa",
+     "surface": "glazed-long"
+    },
+    "bathroom": {
+     "color": "#cac1b5",
+     "surface": "wall-paint"
+    }
+   },
+   "accents": {
+    "bedroom": "#9f8b7b",
+    "living": "#846d5d",
+    "office": "#ae9b84"
+   },
+   "dyes": {
+    "fronts": "#b7a083",
+    "storage": "#c2b097",
+    "sofa": "#bfa584",
+    "joinery": "#e8e2d9",
+    "towel": "#b9a48c"
+   },
+   "pieces": {
+    "cushion": [
+     "cushion-woven",
+     "cushion-terracotta"
+    ],
+    "pendant": [
+     "pendant-decorative",
+     "pendant-hanks"
+    ],
+    "ceiling-lamp": [
+     "pendant-globe-opal",
+     "kuddlava-pendant-59"
+    ],
+    "rug": [
+     "rug-ribbed-240",
+     "lohals-rug-200"
+    ]
+   },
+   "metal": "bronze",
+   "models": {
+    "chair-walnut": [
+     "chair-dark-seat",
+     "skansnas-chair-brown"
+    ],
+    "lettan-mirror": [
+     "stockholm-mirror-80"
+    ],
+    "vimle-sofa-3": [
+     "sofa-wanek-leather",
+     "sofa-burrard-green"
+    ],
+    "poang-armchair": [
+     "armchair-boucle-tub",
+     "poang-armchair"
+    ],
+    "stockholm-coffee-table": [
+     "coffee-round-walnut",
+     "stockholm-coffee-table"
+    ],
+    "besta-bench-180": [
+     "media-woven-walnut"
+    ],
+    "lisabo-table": [
+     "lisabo-table"
+    ],
+    "bed-parallel-walnut": [
+     "bed-parallel-walnut",
+     "bed-ultima"
+    ],
+    "double-bed-grey": [
+     "bed-parallel-walnut",
+     "bed-ultima"
+    ]
+   }
+  },
+  {
+   "id": "blanc",
+   "name": "Blanc et bois",
+   "finishes": {
+    "walls": {
+     "color": "#f2eee5",
+     "surface": "wall-paint"
+    },
+    "ceiling": {
+     "color": "#f6f3ec",
+     "surface": "wall-paint"
+    },
+    "trim": {
+     "color": "#f3efe6",
+     "roughness": 0.36
+    },
+    "floor": {
+     "surface": "oak-boards"
+    },
+    "tiles": {
+     "color": "#e6ddcd",
+     "surface": "terrazzo-tiles"
+    },
+    "wall-tiles": {
+     "color": "#eee8db",
+     "surface": "zellige"
+    },
+    "splashback": {
+     "color": "#efeadf",
+     "surface": "zellige"
+    },
+    "bathroom": {
+     "color": "#e9e3d8",
+     "surface": "wall-paint"
+    }
+   },
+   "accents": {
+    "bedroom": "#d2c8b9",
+    "living": "#d6cdbe",
+    "office": "#d2c8b9"
+   },
+   "dyes": {
+    "fronts": "#f3f0e8",
+    "storage": "#f3f0e8",
+    "sofa": "#c9bda6",
+    "joinery": "#f3efe6",
+    "towel": "#e9e4d8"
+   },
+   "pieces": {
+    "pendant": [
+     "pendant-dome-black",
+     "pendant-globe-opal"
+    ],
+    "ceiling-lamp": [
+     "pendant-globe-opal",
+     "stockholm-pendant-50"
+    ],
+    "rug": [
+     "rug-beige-145",
+     "bronden-rug-200"
+    ]
+   },
+   "metal": "noir",
+   "models": {
+    "chair-walnut": [
+     "lisabo-chair-black",
+     "lisabo-chair"
+    ],
+    "poang-armchair": [
+     "armchair-boucle-tub",
+     "marenas-armchair"
+    ],
+    "vimle-sofa-3": [
+     "sofa-grammercy-linen",
+     "vimle-sofa-3"
+    ],
+    "stockholm-coffee-table": [
+     "coffee-round-oak",
+     "coffee-glass-travertine"
+    ],
+    "besta-bench-180": [
+     "media-raphael",
+     "besta-bench-180"
+    ],
+    "lisabo-table": [
+     "table-fluted-180"
+    ],
+    "bed-parallel-walnut": [
+     "bed-flow-gaudi"
+    ],
+    "double-bed-grey": [
+     "bed-flow-gaudi",
+     "double-bed-grey"
+    ]
+   }
+  },
+  {
+   "id": "neutre",
+   "name": "Neutre chaud, sans mur de couleur",
+   "finishes": {
+    "walls": {
+     "color": "#e6e1d9",
+     "surface": "wall-paint"
+    },
+    "ceiling": {
+     "color": "#f1ede7",
+     "surface": "wall-paint"
+    },
+    "trim": {
+     "color": "#ebe6de",
+     "roughness": 0.36
+    },
+    "floor": {
+     "surface": "oak-boards"
+    },
+    "tiles": {
+     "color": "#e6e6ea",
+     "surface": "limestone-floor"
+    },
+    "wall-tiles": {
+     "color": "#e6e6ea",
+     "surface": "limestone-wall"
+    },
+    "splashback": {
+     "color": "#e0d5c2",
+     "surface": "zellige"
+    },
+    "bathroom": {
+     "color": "#e6e1d9",
+     "surface": "wall-paint"
+    }
+   },
+   "accents": {},
+   "dyes": {
+    "fronts": "#f0eadf",
+    "storage": "#dcd4c7",
+    "sofa": "#d0c4ac",
+    "joinery": "#ebe6de",
+    "towel": "#d6cdbd"
+   },
+   "pieces": {
+    "pendant": [
+     "pendant-globe-opal"
+    ],
+    "ceiling-lamp": [
+     "stockholm-pendant-50"
+    ],
+    "rug": [
+     "bronden-rug-200"
+    ]
+   },
+   "metal": "alu",
+   "models": {
+    "vimle-sofa-3": [
+     "vimle-sofa-3",
+     "sofa-grammercy-linen"
+    ],
+    "poang-armchair": [
+     "poang-armchair"
+    ],
+    "stockholm-coffee-table": [
+     "stockholm-coffee-table",
+     "coffee-round-oak"
+    ],
+    "besta-bench-180": [
+     "besta-bench-180",
+     "media-raphael"
+    ],
+    "lisabo-table": [
+     "table-fluted-180",
+     "lisabo-table"
+    ],
+    "bed-parallel-walnut": [
+     "bed-flow-gaudi",
+     "bed-parallel-walnut"
+    ],
+    "double-bed-grey": [
+     "double-bed-grey",
+     "bed-flow-gaudi"
+    ]
+   }
+  }
+ ]
+}

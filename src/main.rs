@@ -1,7 +1,7 @@
 use anyhow::{Result, bail, ensure};
 use clap::{Parser, ValueEnum};
 use lumen_rs::{
-    render::{self, RenderSettings},
+    render::{self, RenderOutput, RenderSettings},
     scene,
 };
 use std::path::PathBuf;
@@ -22,6 +22,22 @@ struct Args {
     scene: String,
     #[arg(long)]
     scene_file: Option<PathBuf>,
+    /// Furnished interior described by a plan file; see docs/plan-format.md.
+    #[arg(long, conflicts_with = "scene_file")]
+    plan: Option<PathBuf>,
+    /// Render rooms of the plan from viewpoints chosen for them: a name, or "all".
+    /// Each image is named after the output and the room.
+    #[arg(long, requires = "plan", conflicts_with = "viewpoint")]
+    room: Option<String>,
+    /// Surroundings seen through the windows, for instance park, garden or sea.
+    #[arg(long, requires = "room")]
+    outside: Option<String>,
+    /// Railings of the stairs instead of those of the plan: bars, glass or none.
+    #[arg(long, requires = "room", value_parser = railing)]
+    railing: Option<scene::Railing>,
+    /// Colours instead of those of the plan, by their identifier in assets/textures/moods.json.
+    #[arg(long, requires = "room")]
+    mood: Option<String>,
     /// Coastal scene local solar time; defaults to 18.5 (18:30).
     #[arg(long)]
     time: Option<f32>,
@@ -72,12 +88,27 @@ struct Args {
     export_comparison: Option<PathBuf>,
 }
 impl Args {
+    /// File that replaces the named preset, if any.
+    fn scene_path(&self) -> Option<&PathBuf> {
+        self.plan.as_ref().or(self.scene_file.as_ref())
+    }
+
+    fn load_scene(&self, aspect: f32) -> Result<scene::Scene> {
+        if let Some(path) = &self.plan {
+            scene::load_plan(path, aspect)
+        } else if let Some(path) = &self.scene_file {
+            scene::load(path, aspect)
+        } else {
+            scene::preset_with_sun(&self.scene, aspect, self.sun_settings()?)
+        }
+    }
+
     fn sun_settings(&self) -> Result<Option<scene::SunSettings>> {
         if self.time.is_none() && self.sun_azimuth.is_none() {
             return Ok(None);
         }
         ensure!(
-            self.scene_file.is_none(),
+            self.scene_path().is_none(),
             "Sun controls require the coastal-villa preset"
         );
         let defaults = scene::SunSettings::default();
@@ -89,6 +120,10 @@ impl Args {
         Ok(Some(settings))
     }
 }
+fn railing(name: &str) -> Result<scene::Railing, String> {
+    serde_json::from_value(name.into()).map_err(|_| "bars, glass or none".into())
+}
+
 fn main() -> Result<()> {
     let mut args = Args::parse();
     args.sun_settings()?;
@@ -134,7 +169,7 @@ fn main() -> Result<()> {
     settings.validate()?;
     let aspect = args.width as f32 / args.height as f32;
     let viewpoint = if let Some(path) = &args.viewpoint {
-        let scene_key = args.scene_file.as_ref().map_or_else(
+        let scene_key = args.scene_path().map_or_else(
             || args.scene.clone(),
             |path| path.to_string_lossy().into_owned(),
         );
@@ -147,17 +182,31 @@ fn main() -> Result<()> {
     } else {
         None
     };
-    let mut scene = if let Some(path) = &args.scene_file {
-        scene::load(path, aspect)?
-    } else {
-        scene::preset_with_sun(&args.scene, aspect, args.sun_settings()?)?
+    let (mut scene, views) = match (&args.plan, &args.room) {
+        (Some(path), Some(wanted)) => {
+            let choices = scene::Choices {
+                outside: args.outside.clone(),
+                railing: args.railing,
+                mood: args.mood.clone(),
+                ..Default::default()
+            };
+            let (scene, mut views) = scene::load_plan_rooms(path, aspect, &choices)?;
+            let names: Vec<String> = views.iter().map(|v| v.room.clone()).collect();
+            views.retain(|v| wanted == "all" || v.room.eq_ignore_ascii_case(wanted));
+            ensure!(
+                !views.is_empty(),
+                "No room {wanted:?}; the plan has {names:?}"
+            );
+            (scene, views)
+        }
+        _ => (args.load_scene(aspect)?, Vec::new()),
     };
     if let Some(view) = viewpoint {
         scene.camera = view.camera;
         args.exposure = view.exposure;
     }
-    if let Some(path) = args.obj {
-        scene.import_obj(&path, glam::Vec3::ZERO, args.obj_scale, 0.0, None)?;
+    if let Some(path) = &args.obj {
+        scene.import_obj(path, glam::Vec3::ZERO, args.obj_scale, 0.0, None)?;
         scene.finish()?;
     }
     if let Some(path) = args.export_comparison {
@@ -188,48 +237,108 @@ fn main() -> Result<()> {
             }
         }
     };
-    let mut result = if use_metal {
+    if !use_metal && matches!(args.backend, Backend::Auto) {
+        eprintln!("Automatic backend: CPU (Metal is unavailable to this process)");
+    }
+    let mut views: Vec<_> = views
+        .into_iter()
+        .map(|view| {
+            let name: Vec<String> = view
+                .room
+                .to_lowercase()
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|part| !part.is_empty())
+                .map(Into::into)
+                .collect();
+            let stem = args.output.file_stem().unwrap().to_string_lossy();
+            let name = format!("{stem}-{}.png", name.join("-"));
+            (view.camera, args.output.with_file_name(name))
+        })
+        .collect();
+    if views.is_empty() {
+        views.push((scene.camera, args.output.clone()));
+    }
+    // One renderer serves every view, so the scene reaches the GPU only once.
+    #[cfg(target_os = "macos")]
+    let mut renderer = use_metal
+        .then(|| lumen_rs::metal_backend::MetalRenderer::new(&scene))
+        .transpose()?;
+    let denoiser = args
+        .denoise
+        .then(lumen_rs::denoise::Denoiser::new)
+        .transpose()?;
+    for (camera, output) in views {
         #[cfg(target_os = "macos")]
-        {
-            lumen_rs::metal_backend::render(&scene, settings)?
-        }
+        let control = lumen_rs::progressive::RenderControl::default();
+        #[cfg(target_os = "macos")]
+        let result = match &mut renderer {
+            Some(renderer) => renderer.render(camera, settings, &control, false, |_| {})?,
+            None => render::cpu_with_camera(&scene, camera, settings)?,
+        };
         #[cfg(not(target_os = "macos"))]
-        {
-            bail!("The Metal backend requires macOS")
-        }
-    } else {
-        if matches!(args.backend, Backend::Auto) {
-            eprintln!("Automatic backend: CPU (Metal is unavailable to this process)");
-        }
-        render::cpu(&scene, settings)?
-    };
+        let result = {
+            ensure!(!use_metal, "The Metal backend requires macOS");
+            render::cpu_with_camera(&scene, camera, settings)?
+        };
+        finish_image(
+            &args,
+            &scene,
+            camera,
+            settings,
+            result,
+            denoiser.as_ref(),
+            &output,
+        )?;
+    }
+    Ok(())
+}
+
+/// Check, optionally denoise, and save one finished image with its viewpoint.
+fn finish_image(
+    args: &Args,
+    scene: &scene::Scene,
+    camera: lumen_rs::camera::Camera,
+    settings: RenderSettings,
+    mut result: RenderOutput,
+    denoiser: Option<&lumen_rs::denoise::Denoiser>,
+    output: &std::path::Path,
+) -> Result<()> {
     if result.stats.invalid_samples > 0 {
         bail!(
             "{} non-finite samples: render rejected",
             result.stats.invalid_samples
         )
     }
-    if args.denoise {
-        let stem = args.output.file_stem().unwrap().to_string_lossy();
-        let raw_path = args.output.with_file_name(format!("{stem}-raw.png"));
-        lumen_rs::output::save(&result, &raw_path, args.exposure, args.exr)?;
+    if let Some(denoiser) = denoiser {
+        let stem = output.file_stem().unwrap().to_string_lossy();
+        let raw_path = output.with_file_name(format!("{stem}-raw.png"));
+        lumen_rs::output::save_as(&result, &raw_path, args.exposure, args.exr, scene.display)?;
         let denoise_started = std::time::Instant::now();
-        let denoiser = lumen_rs::denoise::Denoiser::new()?;
-        let guides = lumen_rs::denoise::Guides::new(&scene, settings.width, settings.height);
-        result.pixels =
+        let guides = lumen_rs::denoise::Guides::for_camera(
+            scene,
+            camera,
+            settings.width,
+            settings.height,
+            &lumen_rs::progressive::RenderControl::default(),
+        )
+        .expect("this control is never cancelled");
+        let mut clean =
             denoiser.filter(&result.pixels, &guides, settings.width, settings.height)?;
-        result.stats.denoiser = Some("Open Image Denoise 2.x / CPU / high".into());
+        if scene.display == lumen_rs::output::Display::Photograph {
+            lumen_rs::photo::keep_texture(&mut clean, &result.pixels, settings.samples);
+        }
+        result.pixels = clean;
+        result.stats.denoiser = Some(denoiser.name().into());
         result.stats.denoise_seconds = denoise_started.elapsed().as_secs_f64();
     }
-    lumen_rs::output::save(&result, &args.output, args.exposure, args.exr)?;
+    lumen_rs::output::save_as(&result, output, args.exposure, args.exr, scene.display)?;
     lumen_rs::navigation::Viewpoint {
         scene: args
-            .scene_file
-            .as_ref()
+            .scene_path()
             .map_or_else(|| args.scene.clone(), |p| p.to_string_lossy().into_owned()),
-        camera: scene.camera,
+        camera,
         exposure: args.exposure,
-        sun: (args.scene_file.is_none() && args.scene == "coastal-villa").then(|| {
+        sun: (args.scene_path().is_none() && args.scene == "coastal-villa").then(|| {
             scene::SunSettings {
                 hour: args.time.unwrap_or(scene::SunSettings::default().hour),
                 azimuth: args
@@ -238,9 +347,9 @@ fn main() -> Result<()> {
             }
         }),
     }
-    .save(&args.output.with_file_name(format!(
+    .save(&output.with_file_name(format!(
         "{}-view.json",
-        args.output.file_stem().unwrap().to_string_lossy()
+        output.file_stem().unwrap().to_string_lossy()
     )))?;
     println!(
         "{} | {:.2} s | {:.2} M camera samples/s | {:.1} average spp -> {}",
@@ -248,7 +357,7 @@ fn main() -> Result<()> {
         result.stats.render_seconds,
         result.stats.camera_samples_per_second / 1e6,
         result.stats.average_spp,
-        args.output.display()
+        output.display()
     );
     Ok(())
 }

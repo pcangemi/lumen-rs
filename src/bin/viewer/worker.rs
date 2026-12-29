@@ -8,7 +8,7 @@ use lumen_rs::{
     navigation,
     progressive::{self, RenderControl, TileUpdate},
     render::RenderOutput,
-    scene::{self, Scene},
+    scene::Scene,
 };
 use std::{
     sync::{
@@ -252,11 +252,7 @@ pub fn start_after(args: &Args, previous: Option<thread::JoinHandle<()>>) -> Job
                 return Ok(());
             }
             let aspect = args.width as f32 / args.height as f32;
-            let scene = Arc::new(if let Some(path) = &args.scene_file {
-                scene::load(path, aspect)?
-            } else {
-                scene::preset_with_sun(&args.scene, aspect, args.sun_settings()?)?
-            });
+            let scene = Arc::new(args.load_scene(aspect)?);
             if shutdown.cancelled.load(Ordering::Relaxed) {
                 return Ok(());
             }

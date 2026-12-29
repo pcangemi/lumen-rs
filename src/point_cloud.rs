@@ -103,17 +103,18 @@ impl PointCloud {
         let mut pixels = vec![0x101921; width as usize * height as usize];
         let mut depths = vec![f32::INFINITY; pixels.len()];
         let origin = unpack_vec3(camera.origin);
+        let (axis, shift) = camera.axis_and_shift();
         for point in self.points.iter().take(budget) {
             if point.color[3] == 0.0 {
                 continue;
             }
             let relative = unpack_vec3(point.position) - origin;
-            let depth = relative.dot(unpack_vec3(camera.forward));
+            let depth = relative.dot(axis);
             if !(0.03..100.0).contains(&depth) {
                 continue;
             }
             let x = relative.dot(unpack_vec3(camera.right)) / (depth * camera.right[3]);
-            let y = relative.dot(unpack_vec3(camera.up)) / (depth * camera.up[3]);
+            let y = (relative.dot(unpack_vec3(camera.up)) / depth - shift) / camera.up[3];
             if x.abs() > 1.0 || y.abs() > 1.0 {
                 continue;
             }

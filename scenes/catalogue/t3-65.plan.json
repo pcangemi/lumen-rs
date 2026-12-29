@@ -1,0 +1,348 @@
+{
+ "name": "T3 65 m²",
+ "units": "meters",
+ "ceiling_height": 2.5,
+ "source": {
+  "author": "Lumen",
+  "project": "Catalogue",
+  "url": "",
+  "pages": [],
+  "status": "Typical layout drawn for the Lumen catalogue. It describes no real property.",
+  "assumptions": [
+   "Every dimension is a design choice."
+  ]
+ },
+ "rooms": [
+  {
+   "name": "Chambre 1",
+   "source_area": 10.83,
+   "label": [
+    1.5,
+    1.85
+   ]
+  },
+  {
+   "name": "Chambre 2",
+   "source_area": 10.32,
+   "label": [
+    5.05,
+    1.85
+   ]
+  },
+  {
+   "name": "Séjour / cuisine",
+   "source_area": 26.25,
+   "label": [
+    7.85,
+    1.85
+   ]
+  },
+  {
+   "name": "Dégagement",
+   "source_area": 5.98,
+   "label": [
+    1.5,
+    4.25
+   ]
+  },
+  {
+   "name": "Salle de bain",
+   "source_area": 5.8,
+   "label": [
+    1.5,
+    5.8
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  },
+  {
+   "name": "WC",
+   "source_area": 2.2,
+   "label": [
+    3.6,
+    5.8
+   ],
+   "floor": "tiles"
+  },
+  {
+   "name": "Buanderie",
+   "source_area": 3.18,
+   "label": [
+    5.05,
+    5.8
+   ],
+   "floor": "tiles"
+  }
+ ],
+ "arrange": true,
+ "environment": {
+  "map": {
+   "file": "meadow_2_8k.hdr",
+   "intensity": 1.0
+  }
+ },
+ "camera": {
+  "from": [
+   6.85,
+   1.4,
+   0.8500000000000001
+  ],
+  "target": [
+   7.85,
+   1.1,
+   1.85
+  ],
+  "fov": 60
+ },
+ "mood": "olive",
+ "finishes": {
+  "tiles": {},
+  "wall-tiles": {}
+ },
+ "walls": [
+  {
+   "name": "Mur 1",
+   "start": [
+    -0.15,
+    -0.3
+   ],
+   "end": [
+    -0.15,
+    7.1
+   ],
+   "thickness": 0.3
+  },
+  {
+   "name": "Mur 2",
+   "start": [
+    3.0,
+    -0.04
+   ],
+   "end": [
+    3.0,
+    3.74
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 3",
+   "start": [
+    3.0,
+    4.76
+   ],
+   "end": [
+    3.0,
+    6.84
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 4",
+   "start": [
+    4.2,
+    4.76
+   ],
+   "end": [
+    4.2,
+    6.84
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 5",
+   "start": [
+    5.9,
+    -0.04
+   ],
+   "end": [
+    5.9,
+    6.84
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Séjour / cuisine",
+     "kind": "door",
+     "offset": 3.87,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 6",
+   "start": [
+    9.95,
+    -0.3
+   ],
+   "end": [
+    9.95,
+    7.1
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 4.1",
+     "kind": "glazing",
+     "offset": 3.1,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 7",
+   "start": [
+    -0.3,
+    -0.15
+   ],
+   "end": [
+    10.1,
+    -0.15
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 1.1",
+     "kind": "glazing",
+     "offset": 1.2,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 2.1",
+     "kind": "glazing",
+     "offset": 4.15,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 3.1",
+     "kind": "glazing",
+     "offset": 7.05,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 8",
+   "start": [
+    -0.04,
+    3.7
+   ],
+   "end": [
+    5.94,
+    3.7
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Chambre 1",
+     "kind": "door",
+     "offset": 2.08,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "left",
+     "open": 85.0
+    },
+    {
+     "name": "Porte Chambre 2",
+     "kind": "door",
+     "offset": 4.98,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "left",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 9",
+   "start": [
+    -0.04,
+    4.8
+   ],
+   "end": [
+    5.94,
+    4.8
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Salle de bain",
+     "kind": "door",
+     "offset": 2.08,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "right",
+     "open": 40.0
+    },
+    {
+     "name": "Porte WC",
+     "kind": "door",
+     "offset": 3.16,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "right",
+     "open": 40.0
+    },
+    {
+     "name": "Porte Buanderie",
+     "kind": "door",
+     "offset": 4.98,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "right",
+     "open": 40.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 10",
+   "start": [
+    -0.3,
+    6.95
+   ],
+   "end": [
+    10.1,
+    6.95
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Entrée",
+     "kind": "entrance",
+     "offset": 6.35,
+     "width": 0.94,
+     "bottom": 0.0,
+     "top": 2.12,
+     "hinge": "start",
+     "swing": "left"
+    }
+   ]
+  }
+ ]
+}

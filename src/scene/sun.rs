@@ -52,15 +52,14 @@ impl SunSettings {
         (glam::Quat::from_rotation_arc(yaw * target, source) * yaw).normalize()
     }
     fn photographed_sun(self, scene: &Scene, texture: usize) -> Vec3 {
-        let [offset, width, height, _] = scene.textures.descriptors[texture];
-        let pixels = &scene.textures.pixels[offset as usize..][..(width * height / 2) as usize];
-        let brightest = pixels
-            .iter()
+        let [_, width, height, _] = scene.textures.descriptors[texture];
+        let luminance = |p: &Vec3| p.x * 0.2126 + p.y * 0.7152 + p.z * 0.0722;
+        let brightest = scene
+            .textures
+            .texels(texture)
+            .take((width * height / 2) as usize)
             .enumerate()
-            .max_by(|(_, a), (_, b)| {
-                let luminance = |p: &&[f32; 4]| p[0] * 0.2126 + p[1] * 0.7152 + p[2] * 0.0722;
-                luminance(a).total_cmp(&luminance(b))
-            })
+            .max_by(|(_, a), (_, b)| luminance(a).total_cmp(&luminance(b)))
             .map_or(0, |(i, _)| i as u32);
         let longitude = ((brightest % width) as f32 + 0.5) / width as f32 * TAU - PI;
         let elevation = PI * (0.5 - ((brightest / width) as f32 + 0.5) / height as f32);

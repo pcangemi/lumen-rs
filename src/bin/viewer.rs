@@ -35,6 +35,9 @@ struct Args {
     scene: String,
     #[arg(long)]
     scene_file: Option<PathBuf>,
+    /// Furnished interior described by a plan file; see docs/plan-format.md.
+    #[arg(long, conflicts_with = "scene_file")]
+    plan: Option<PathBuf>,
     /// Coastal scene local solar time; defaults to 18.5 (18:30).
     #[arg(long)]
     time: Option<f32>,
@@ -79,12 +82,27 @@ struct Args {
     raw: bool,
 }
 impl Args {
+    /// File that replaces the named preset, if any.
+    fn scene_path(&self) -> Option<&PathBuf> {
+        self.plan.as_ref().or(self.scene_file.as_ref())
+    }
+
+    fn load_scene(&self, aspect: f32) -> Result<scene::Scene> {
+        if let Some(path) = &self.plan {
+            scene::load_plan(path, aspect)
+        } else if let Some(path) = &self.scene_file {
+            scene::load(path, aspect)
+        } else {
+            scene::preset_with_sun(&self.scene, aspect, self.sun_settings()?)
+        }
+    }
+
     fn sun_settings(&self) -> Result<Option<scene::SunSettings>> {
         if self.time.is_none() && self.sun_azimuth.is_none() {
             return Ok(None);
         }
         ensure!(
-            self.scene_file.is_none(),
+            self.scene_path().is_none(),
             "Sun controls require the coastal-villa preset"
         );
         let defaults = scene::SunSettings::default();
@@ -116,7 +134,7 @@ use worker::{Event, start};
 
 fn update(state: &mut ViewerState, event: Event, cancelled: bool) {
     match event {
-        Event::Ready(_) => {}
+        Event::Ready(scene) => state.display = scene.display,
         Event::Preview {
             pixels,
             packed,
@@ -216,18 +234,12 @@ fn save_png(state: &ViewerState) -> Result<PathBuf> {
     );
     let path = PathBuf::from("renders").join(format!("{}-live.png", state.scene));
     std::fs::create_dir_all("renders")?;
-    let bytes: Vec<u8> = state
-        .display_pixels()
-        .iter()
-        .flat_map(|pixel| {
-            let color = output::tonemap(*pixel, state.exposure);
-            [
-                (color.x * 255.0 + 0.5) as u8,
-                (color.y * 255.0 + 0.5) as u8,
-                (color.z * 255.0 + 0.5) as u8,
-            ]
-        })
-        .collect();
+    let bytes = output::encode(
+        state.display_pixels(),
+        state.image_width,
+        state.exposure,
+        state.display,
+    );
     image::save_buffer_with_format(
         &path,
         &bytes,
@@ -267,7 +279,7 @@ fn main() -> Result<()> {
     args.sun_settings()?;
     args.settings().validate()?;
     let initial_view = if let Some(path) = &args.viewpoint {
-        let key = args.scene_file.as_ref().map_or_else(
+        let key = args.scene_path().map_or_else(
             || args.scene.clone(),
             |path| path.to_string_lossy().into_owned(),
         );
@@ -293,11 +305,7 @@ fn main() -> Result<()> {
     }
     if let Some(path) = &args.headless_preview {
         let aspect = args.width as f32 / args.height as f32;
-        let mut scene = if let Some(path) = &args.scene_file {
-            scene::load(path, aspect)?
-        } else {
-            scene::preset_with_sun(&args.scene, aspect, args.sun_settings()?)?
-        };
+        let mut scene = args.load_scene(aspect)?;
         if let Some(camera) = initial_view {
             scene.camera = camera;
         }
@@ -316,6 +324,7 @@ fn main() -> Result<()> {
         state.device = format!("{} CPU threads", rayon::current_num_threads());
         state.primitives = scene.primitives.len();
         state.bvh_nodes = scene.bvh.nodes.len();
+        state.display = scene.display;
         let control = RenderControl::default();
         let result = progressive::cpu(&scene, args.settings(), &control, |tile| {
             update(&mut state, Event::Tile(tile), false)
@@ -446,7 +455,7 @@ fn main() -> Result<()> {
                     })
                     .collect();
                 let view_path = PathBuf::from("renders/viewpoints").join(format!("{name}.json"));
-                let scene_key = args.scene_file.as_ref().map_or_else(
+                let scene_key = args.scene_path().map_or_else(
                     || args.scene.clone(),
                     |path| path.to_string_lossy().into_owned(),
                 );
@@ -616,6 +625,7 @@ fn main() -> Result<()> {
                 if let Some(Action::Scene(index)) = action {
                     args.scene = scene::PRESET_NAMES[index].into();
                     args.scene_file = None;
+                    args.plan = None;
                     args.viewpoint = None;
                     args.time = None;
                     args.sun_azimuth = None;

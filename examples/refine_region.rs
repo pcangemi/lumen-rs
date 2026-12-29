@@ -170,7 +170,7 @@ fn main() -> Result<()> {
     let guides = Guides::new(&scene, film[0], film[1]);
     result.pixels = Denoiser::new()?.filter(&result.pixels, &guides, film[0], film[1])?;
     result.stats.denoise_seconds = started.elapsed().as_secs_f64();
-    result.stats.denoiser = Some("Open Image Denoise 2.x / CPU / high".into());
+    result.stats.denoiser = Some("Open Image Denoise 2.x / high".into());
     output::save(&result, destination, view.exposure, true)?;
     view.save(&sidecar(destination, "-view.json")?)?;
     // Keep the spatial sample budget explicit in both filtered and raw sidecars.

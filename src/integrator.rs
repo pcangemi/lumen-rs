@@ -18,6 +18,8 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
     let mut media = [0usize; 16];
     let mut medium_count = 0usize;
     let mut eta_scale = 1.0f32;
+    // Whether some bounce so far spread light widely.
+    let mut scattered = false;
     for depth in 0..max_depth {
         let surface_hit = scene.intersect(ray, f32::INFINITY, false);
         let surface_distance = surface_hit.as_ref().map_or(f32::INFINITY, |hit| hit.t);
@@ -36,6 +38,7 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
             previous_pdf = medium.phase(ray.direction.dot(direction));
             previous_position = position;
             previous_was_specular = false;
+            scattered = true;
             ray = Ray {
                 origin: position,
                 direction,
@@ -56,7 +59,12 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
         if medium_count > 0 {
             throughput *= (-absorption * hit.t).exp();
         }
-        let (material, n) = scene.surface_shading(&hit, -ray.direction);
+        let (mut material, mut n) = scene.surface_shading(&hit, -ray.direction);
+        if scattered {
+            material.surface[0] = material.surface[0].max(scene.caustic_roughness);
+        } else {
+            n = material.uneven(n, hit.p);
+        }
         if material.is_light() {
             let mut weight = 1.0;
             let lid = scene.primitives[hit.primitive].info[2];
@@ -75,7 +83,13 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
             let cosine = hit.geometric.dot(wo).clamp(0.0, 1.0);
             let transmission =
                 crate::material::thin_glass_transmittance(cosine, material.surface[3]);
-            let direction = if rng.uniform() < 1.0 - transmission {
+            // The photographer's filter takes part of the reflections away.
+            let kept = if depth == 0 {
+                1.0 - material.finish[2]
+            } else {
+                1.0
+            };
+            let direction = if rng.uniform() < (1.0 - transmission) * kept {
                 previous_was_specular = true;
                 ray.direction + 2.0 * cosine * hit.geometric
             } else {
@@ -129,6 +143,20 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
             previous_was_specular = true;
         } else {
             let color = scene.surface_color(&hit);
+            // Opaque facets of a curved surface act from that surface.
+            let (from, side) = scene.primitives[hit.primitive]
+                .curved(&hit)
+                .filter(|_| material.absorption[3] <= 0.0)
+                .unwrap_or((hit.p, hit.geometric));
+            // A rounded edge also gets the light that comes from behind its plane.
+            let (from, side) = match scene.lean(&hit) {
+                Some((tilt, lift)) => (from + hit.geometric * lift, (side + tilt).normalize()),
+                None => (from, side),
+            };
+            let leave = |wi: Vec3| {
+                let along = hit.geometric * side.dot(wi).signum();
+                offset(from, hit.geometric, along)
+            };
             if !scene.lights.is_empty() {
                 let pick = rng.uniform();
                 let li = scene
@@ -137,16 +165,16 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
                     .min(scene.lights.len() - 1);
                 let light = &scene.lights[li];
                 let (lp, ln) = scene.primitives[light.primitive as usize].sample(rng);
-                let to_light = lp - hit.p;
+                let to_light = lp - from;
                 let dist2 = to_light.length_squared();
                 let dist = dist2.sqrt();
                 let wi = to_light / dist;
                 let cos_l = ln.dot(-wi).abs();
                 let cos = n.dot(wi).abs();
-                if cos > 0.0 && cos_l > 1e-7 && material.allows_direction(n, hit.geometric, wi) {
+                if cos > 0.0 && cos_l > 1e-7 && material.allows_direction(n, side, wi) {
                     let pdf = scene.light_probability(li) * dist2 / (cos_l * light.area);
                     let (f, bsdf_pdf) = material.eval(color, n, wo, wi);
-                    let origin = offset(hit.p, hit.geometric, wi);
+                    let origin = leave(wi);
                     let end = offset(lp, ln, -wi);
                     let shadow = end - origin;
                     let ray = Ray {
@@ -174,7 +202,7 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
                 }
             }
             let wi = material.sample(n, wo, rng);
-            if !material.allows_direction(n, hit.geometric, wi) {
+            if !material.allows_direction(n, side, wi) {
                 break;
             }
             let (f, pdf) = material.eval(color, n, wo, wi);
@@ -183,10 +211,11 @@ pub fn trace(scene: &Scene, mut ray: Ray, rng: &mut Rng, max_depth: u32) -> Vec3
             }
             throughput *= f * (n.dot(wi).abs() / pdf);
             previous_pdf = pdf;
-            previous_position = hit.p;
+            previous_position = from;
             previous_was_specular = false;
+            scattered |= pdf < 1.5;
             ray = Ray {
-                origin: offset(hit.p, hit.geometric, wi),
+                origin: leave(wi),
                 direction: wi,
             };
         }

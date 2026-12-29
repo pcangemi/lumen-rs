@@ -1,0 +1,368 @@
+[
+ {
+  "id": "studio-21",
+  "title": "Studio 21 m²",
+  "kind": "Studio",
+  "area": 20.7,
+  "rooms": 1,
+  "bedrooms": 0,
+  "about": "Pièce de vie compacte, salle d'eau près de l'entrée",
+  "main": 0
+ },
+ {
+  "id": "studio-26",
+  "title": "Studio 26 m²",
+  "kind": "Studio",
+  "area": 25.7,
+  "rooms": 1,
+  "bedrooms": 0,
+  "about": "Séjour lumineux et cuisine en fond de pièce",
+  "main": 0
+ },
+ {
+  "id": "studio-30",
+  "title": "Studio 30 m² avec entrée",
+  "kind": "Studio",
+  "area": 29.9,
+  "rooms": 1,
+  "bedrooms": 0,
+  "about": "Plan en longueur, façade vitrée",
+  "main": 0
+ },
+ {
+  "id": "studio-36",
+  "title": "Grand studio 36 m²",
+  "kind": "Studio",
+  "area": 36.1,
+  "rooms": 1,
+  "bedrooms": 0,
+  "about": "Vraie entrée séparée, coin nuit et salon",
+  "main": 0
+ },
+ {
+  "id": "t2-37",
+  "title": "T2 37 m²",
+  "kind": "T2",
+  "area": 36.9,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Deux pièces classique, tout en façade",
+  "main": 0
+ },
+ {
+  "id": "t2-41",
+  "title": "T2 41 m²",
+  "kind": "T2",
+  "area": 41.1,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Séjour d'angle avec double exposition",
+  "main": 0
+ },
+ {
+  "id": "t2-48",
+  "title": "T2 48 m² traversant",
+  "kind": "T2",
+  "area": 48.2,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Séjour au nord, chambre au calme au sud",
+  "main": 0
+ },
+ {
+  "id": "t2-50",
+  "title": "T2 50 m² avec WC séparés",
+  "kind": "T2",
+  "area": 50.4,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Grand séjour, WC indépendants",
+  "main": 0
+ },
+ {
+  "id": "t2-54",
+  "title": "T2 54 m² avec cuisine séparée",
+  "kind": "T2",
+  "area": 53.9,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Cuisine fermée et séjour indépendant",
+  "main": 0
+ },
+ {
+  "id": "t2-60",
+  "title": "T2 60 m² avec dressing",
+  "kind": "T2",
+  "area": 59.9,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Chambre généreuse et dressing",
+  "main": 0
+ },
+ {
+  "id": "t3-65",
+  "title": "T3 65 m²",
+  "kind": "T3",
+  "area": 64.6,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Deux chambres côte à côte",
+  "main": 2
+ },
+ {
+  "id": "t3-68",
+  "title": "T3 68 m²",
+  "kind": "T3",
+  "area": 67.8,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Entrée indépendante, espace nuit séparé",
+  "main": 2
+ },
+ {
+  "id": "t3-76",
+  "title": "T3 76 m² traversant",
+  "kind": "T3",
+  "area": 76.2,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Séjour toute largeur, chambres au calme",
+  "main": 0
+ },
+ {
+  "id": "t3-77",
+  "title": "T3 77 m²",
+  "kind": "T3",
+  "area": 76.5,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Grand séjour d'angle",
+  "main": 2
+ },
+ {
+  "id": "t3-79",
+  "title": "T3 79 m² avec suite",
+  "kind": "T3",
+  "area": 78.9,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Suite parentale avec salle d'eau",
+  "main": 1
+ },
+ {
+  "id": "t3-82",
+  "title": "T3 82 m² avec cuisine séparée",
+  "kind": "T3",
+  "area": 82.0,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Esprit ancien : cuisine et séjour distincts",
+  "main": 0
+ },
+ {
+  "id": "t4-90",
+  "title": "T4 90 m²",
+  "kind": "T4",
+  "area": 89.9,
+  "rooms": 4,
+  "bedrooms": 3,
+  "about": "Trois chambres en façade",
+  "main": 3
+ },
+ {
+  "id": "t4-88",
+  "title": "T4 88 m² traversant",
+  "kind": "T4",
+  "area": 88.4,
+  "rooms": 4,
+  "bedrooms": 3,
+  "about": "Double exposition nord et sud",
+  "main": 0
+ },
+ {
+  "id": "t4-102",
+  "title": "T4 102 m² avec suite",
+  "kind": "T4",
+  "area": 101.6,
+  "rooms": 4,
+  "bedrooms": 3,
+  "about": "Belles chambres, deux salles de bains",
+  "main": 3
+ },
+ {
+  "id": "t5-127",
+  "title": "T5 127 m²",
+  "kind": "T5",
+  "area": 126.7,
+  "rooms": 5,
+  "bedrooms": 3,
+  "about": "Appartement familial avec bureau",
+  "main": 3
+ },
+ {
+  "id": "loft-86",
+  "title": "Loft 86 m²",
+  "kind": "T2",
+  "area": 86.0,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Grand volume ouvert, hauteur 3 m",
+  "main": 1
+ },
+ {
+  "id": "maison-83",
+  "title": "Maison 83 m²",
+  "kind": "Maison",
+  "area": 82.7,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Plain-pied simple, deux chambres",
+  "main": 0
+ },
+ {
+  "id": "maison-91",
+  "title": "Maison 91 m²",
+  "kind": "Maison",
+  "area": 91.0,
+  "rooms": 4,
+  "bedrooms": 3,
+  "about": "Trois chambres et séjour traversant",
+  "main": 0
+ },
+ {
+  "id": "maison-99",
+  "title": "Maison 99 m² en L",
+  "kind": "Maison",
+  "area": 99.0,
+  "rooms": 4,
+  "bedrooms": 3,
+  "about": "Plan en L autour de la terrasse",
+  "main": 3
+ },
+ {
+  "id": "maison-127",
+  "title": "Maison 127 m² avec suite",
+  "kind": "Maison",
+  "area": 126.8,
+  "rooms": 4,
+  "bedrooms": 3,
+  "about": "Suite parentale au calme, grand séjour",
+  "main": 0
+ },
+ {
+  "id": "villa-146",
+  "title": "Villa 146 m²",
+  "kind": "Villa",
+  "area": 146.1,
+  "rooms": 5,
+  "bedrooms": 4,
+  "about": "Quatre chambres ouvertes sur le jardin",
+  "main": 6
+ },
+ {
+  "id": "villa-148",
+  "title": "Villa 148 m² en U",
+  "kind": "Villa",
+  "area": 147.9,
+  "rooms": 5,
+  "bedrooms": 3,
+  "about": "Deux ailes autour du patio, galeries vitrées",
+  "main": 8
+ },
+ {
+  "id": "villa-207",
+  "title": "Villa 207 m²",
+  "kind": "Villa",
+  "area": 206.5,
+  "rooms": 6,
+  "bedrooms": 5,
+  "about": "Très grand séjour, cinq chambres",
+  "main": 10
+ },
+ {
+  "id": "villa-215",
+  "title": "Villa 215 m²",
+  "kind": "Villa",
+  "area": 214.8,
+  "rooms": 5,
+  "bedrooms": 4,
+  "about": "Séjour cathédrale, quatre chambres",
+  "main": 3
+ },
+ {
+  "id": "studio-23",
+  "title": "Studio sous les toits 23 m²",
+  "kind": "Studio",
+  "area": 23.0,
+  "rooms": 1,
+  "bedrooms": 0,
+  "about": "Charme des pentes, lumière du toit",
+  "main": 0
+ },
+ {
+  "id": "loft-73-2n",
+  "title": "Loft 73 m² avec mezzanine",
+  "kind": "T2",
+  "area": 73.4,
+  "rooms": 2,
+  "bedrooms": 1,
+  "about": "Séjour sur deux hauteurs, chambre en mezzanine",
+  "main": 2,
+  "levels": 2
+ },
+ {
+  "id": "maison-126-2n",
+  "title": "Maison 126 m² à étage",
+  "kind": "Maison",
+  "area": 126.0,
+  "rooms": 4,
+  "bedrooms": 3,
+  "about": "Séjour traversant, trois chambres à l'étage",
+  "main": 0,
+  "levels": 2
+ },
+ {
+  "id": "maison-125-2n",
+  "title": "Maison 125 m², combles aménagés",
+  "kind": "Maison",
+  "area": 125.3,
+  "rooms": 5,
+  "bedrooms": 3,
+  "about": "Plain-pied à vivre, trois chambres sous le toit",
+  "main": 0,
+  "levels": 2
+ },
+ {
+  "id": "t3-85-2n",
+  "title": "Duplex 85 m²",
+  "kind": "T3",
+  "area": 85.0,
+  "rooms": 3,
+  "bedrooms": 2,
+  "about": "Le jour en bas, la nuit en haut",
+  "main": 2,
+  "levels": 2
+ },
+ {
+  "id": "maison-135-3n",
+  "title": "Maison de ville 135 m² sur trois niveaux",
+  "kind": "Maison",
+  "area": 135.3,
+  "rooms": 6,
+  "bedrooms": 3,
+  "about": "Mitoyenne, grenier aménagé sous le toit",
+  "main": 0,
+  "levels": 3
+ },
+ {
+  "id": "villa-207-2n",
+  "title": "Villa 207 m² à étage",
+  "kind": "Villa",
+  "area": 206.6,
+  "rooms": 6,
+  "bedrooms": 4,
+  "about": "Suite parentale et trois chambres à l'étage",
+  "main": 0,
+  "levels": 2
+ }
+]

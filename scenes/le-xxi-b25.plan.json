@@ -1,0 +1,151 @@
+{
+  "name": "Le XXI, lot B25",
+  "units": "meters",
+  "ceiling_height": 2.5,
+  "source": {
+    "author": "Saint Georges Promotion",
+    "project": "Residence \"le XXI\", boulevard Edgar Faure, lot B25, type T3, version 5, 23/05/2022",
+    "url": "https://omere.solutionsimmobilieres.bpce.fr/xrm/datas/4264A28C10EE10FF10EF10FB110C10DE10E310E210E710E628C10EE10FF10EF10FB110C10DE10E310E210E710E6/Annexes/B25.pdf",
+    "status": "Study transcribed from the vector sales plan; not a survey or a construction document.",
+    "assumptions": [
+      "X follows the drawing from left to right; Z runs from the balcony facade to the bedroom facade.",
+      "Walls, openings and equipment were read from the vector lines of the published PDF, drawn at 1:80. Every printed dimension and room area is checked when the plan loads.",
+      "The drawing shows no movable furniture: the living room and both bedrooms are furnished by the arrangement search.",
+      "The window sills are 0.60 m high, as written on the plan of the floor. Heads, door heights and the ceiling height are inferred.",
+      "The boiler cupboard of the WC and the electrical cupboard of the kitchen are closed volumes.",
+      "The view through the windows and the sun are a photographed street elsewhere, not the actual surroundings."
+    ]
+  },
+  "drawing": {
+    "image": ".runtime/reference-plans/le-xxi-b25.png",
+    "origin": [629.1333333333333, 321.35833333333335],
+    "pixels_per_metre": 98.4252777777778,
+    "dimensions": [
+      {"text": "436", "length": 4.36, "at": [3.0, 1.18], "axis": "x"},
+      {"text": "513", "length": 5.13, "at": [5.06, 3.0], "axis": "z"},
+      {"text": "228", "length": 2.28, "at": [5.06, 6.3], "axis": "z"},
+      {"text": "218", "length": 2.18, "at": [4.6, 6.965], "axis": "x"},
+      {"text": "366", "length": 3.66, "at": [5.06, 9.0], "axis": "z"},
+      {"text": "313", "length": 3.13, "at": [5.0, 9.887], "axis": "x"},
+      {"text": "295", "length": 2.95, "at": [1.0, 9.887], "axis": "x"},
+      {"text": "366", "length": 3.66, "at": [2.4, 9.0], "axis": "z"}
+    ]
+  },
+  "rooms": [
+    {"name": "Entrée / Séjour / Cuisine", "source_area": 28.92, "label": [3.8, 2.0]},
+    {"name": "Chambre 1", "source_area": 11.46, "label": [4.6, 9.5]},
+    {"name": "Chambre 2", "source_area": 10.76, "label": [1.4, 9.5]},
+    {"name": "Salle de bain", "source_area": 4.97, "label": [4.7, 6.6], "floor": "tiles", "walls": "wall-tiles"},
+    {"name": "WC", "source_area": 2.14, "label": [1.2, 6.6], "floor": "tiles", "skirting": true}
+  ],
+  "finishes": {"tiles": {}, "wall-tiles": {}},
+  "camera": {"from": [2.2, 1.4, 4.1], "target": [5.0, 1.1, 1.2], "fov": 58},
+  "walls": [
+    {
+      "name": "Balcony facade",
+      "start": [1.59, -0.17],
+      "end": [6.28, -0.17],
+      "thickness": 0.34,
+      "openings": [
+        {"name": "PF1", "kind": "glazing", "offset": 1.04, "width": 0.95, "bottom": 0.0, "top": 2.25, "leaves": 1},
+        {"name": "PF1 fixe", "kind": "glazing", "offset": 1.99, "width": 1.85, "bottom": 0.0, "top": 2.25, "leaves": 1, "fixed": true}
+      ]
+    },
+    {"name": "Living west wall", "start": [1.68, -0.34], "end": [1.68, 4.63], "thickness": 0.18},
+    {"name": "Entry top wall", "start": [-0.18, 4.54], "end": [1.77, 4.54], "thickness": 0.18},
+    {
+      "name": "West wall",
+      "start": [-0.09, 4.45],
+      "end": [-0.09, 11.51],
+      "thickness": 0.18,
+      "openings": [{"name": "Entrance", "kind": "entrance", "offset": 0.25, "width": 0.94, "bottom": 0.0, "top": 2.12, "hinge": "start", "swing": "left"}]
+    },
+    {"name": "East wall", "start": [6.205, -0.34], "end": [6.205, 11.51], "thickness": 0.15},
+    {
+      "name": "Bedroom facade",
+      "start": [-0.18, 11.34],
+      "end": [6.28, 11.34],
+      "thickness": 0.34,
+      "openings": [
+        {"name": "F2", "kind": "glazing", "offset": 1.79, "width": 1.0, "bottom": 0.6, "top": 2.15, "leaves": 1},
+        {"name": "F1", "kind": "glazing", "offset": 4.51, "width": 1.0, "bottom": 0.6, "top": 2.15, "leaves": 1}
+      ]
+    },
+    {"name": "Kitchen wall", "start": [2.7, 5.155], "end": [6.28, 5.155], "thickness": 0.05},
+    {"name": "Electrical cupboard top", "start": [2.7, 4.505], "end": [3.05, 4.505], "thickness": 0.05},
+    {"name": "Electrical cupboard side", "start": [3.025, 4.48], "end": [3.025, 5.18], "thickness": 0.05},
+    {"name": "Electrical cupboard front", "start": [2.71, 4.48], "end": [2.71, 5.18], "thickness": 0.02},
+    {"name": "Kitchen shaft top", "start": [5.48, 4.515], "end": [6.28, 4.515], "thickness": 0.07},
+    {"name": "Kitchen shaft side", "start": [5.515, 4.48], "end": [5.515, 5.18], "thickness": 0.07},
+    {"name": "Hall closet bottom", "start": [3.25, 6.485], "end": [3.95, 6.485], "thickness": 0.05},
+    {
+      "name": "Bathroom west wall",
+      "start": [3.925, 5.13],
+      "end": [3.925, 7.51],
+      "thickness": 0.05,
+      "openings": [{"name": "Bathroom door", "kind": "door", "offset": 1.41, "width": 0.84, "bottom": 0.0, "top": 2.07, "hinge": "start", "swing": "right", "open": 30.0}]
+    },
+    {"name": "WC top", "start": [-0.18, 5.955], "end": [1.75, 5.955], "thickness": 0.05},
+    {
+      "name": "WC east wall",
+      "start": [1.725, 5.93],
+      "end": [1.725, 8.16],
+      "thickness": 0.05,
+      "openings": [{"name": "WC door", "kind": "door", "offset": 0.66, "width": 0.84, "bottom": 0.0, "top": 2.07, "hinge": "end", "swing": "left", "open": 30.0}]
+    },
+    {"name": "Boiler cupboard front", "start": [0.385, 5.93], "end": [0.385, 6.58], "thickness": 0.03},
+    {"name": "WC shaft top", "start": [-0.18, 6.545], "end": [0.4, 6.545], "thickness": 0.07},
+    {"name": "WC shaft side", "start": [0.365, 6.51], "end": [0.365, 7.51], "thickness": 0.07},
+    {
+      "name": "Bedrooms top wall",
+      "start": [-0.18, 7.485],
+      "end": [6.28, 7.485],
+      "thickness": 0.05,
+      "openings": [
+        {"name": "Bedroom 2 door", "kind": "door", "offset": 2.26, "width": 0.84, "bottom": 0.0, "top": 2.07, "hinge": "end", "swing": "right", "open": 85.0},
+        {"name": "Bedroom 1 door", "kind": "door", "offset": 3.21, "width": 0.84, "bottom": 0.0, "top": 2.07, "hinge": "start", "swing": "right", "open": 85.0}
+      ]
+    },
+    {"name": "Bedroom partition", "start": [2.975, 7.46], "end": [2.975, 11.51], "thickness": 0.05}
+  ],
+  "furniture": [
+    {"id": "Base unit with hob", "model": "knoxhult-base-120", "position": [3.66, 4.78], "yaw": 180, "drawn": [1.22, 0.6]},
+    {"id": "Base unit with sink", "model": "knoxhult-base-120-sink", "position": [4.875, 4.78], "yaw": 180, "drawn": [1.21, 0.6]},
+    {
+      "id": "Hob",
+      "model": "matmassig-hob",
+      "position": [3.96, 4.78],
+      "yaw": 180,
+      "support": {"within": "Base unit with hob"},
+      "elevation": 0.846,
+      "substitution": "Table de cuisson de 59 cm, dessinée 48 x 46"
+    },
+    {"id": "Sink", "model": "black-sink", "position": [4.92, 4.78], "yaw": 180, "support": {"within": "Base unit with sink"}, "elevation": 0.693},
+    {
+      "id": "Fridge",
+      "model": "lagan-fridge",
+      "position": [5.78, 4.175],
+      "yaw": -90,
+      "drawn": [0.61, 0.6],
+      "substitution": "Réfrigérateur de 55 cm dans un emplacement de 60 cm"
+    },
+    {"id": "Wall unit 1", "model": "knoxhult-wall-60", "position": [3.355, 4.977], "yaw": 180, "support": "wall", "elevation": 1.45},
+    {"id": "Wall unit 2", "model": "knoxhult-wall-120", "position": [4.875, 4.976], "yaw": 180, "support": "wall", "elevation": 1.45, "drawn": [1.21, 0.308]},
+    {"id": "Hood", "model": "rytmisk-hood", "position": [3.96, 4.894], "yaw": 180, "support": "wall", "elevation": 1.55},
+    {"id": "Hall closet", "model": "pax-forsand-100", "position": [3.575, 5.82], "yaw": -90, "drawn": [1.26, 0.63]},
+    {"id": "Bedroom 2 closet left", "model": "pax-forsand-100", "position": [0.43, 7.835], "yaw": 0, "drawn": [0.85, 0.64]},
+    {"id": "Bedroom 2 closet right", "model": "pax-forsand-100", "position": [1.28, 7.835], "yaw": 0, "drawn": [0.83, 0.64]},
+    {"id": "Bath", "model": "bathtub-170", "position": [4.805, 5.53], "yaw": 0, "drawn": [1.71, 0.7]},
+    {
+      "id": "Laundry basket",
+      "model": "branas-laundry-basket",
+      "position": [5.893, 5.44],
+      "yaw": 0,
+      "substitution": "Mise en scène sur la tablette au bout de la baignoire"
+    },
+    {"id": "Vanity", "model": "washbasin-cabinet-80", "position": [5.855, 6.295], "yaw": -90, "drawn": [0.83, 0.55], "support": "wall", "elevation": 0.27},
+    {"id": "Mirror", "model": "lettan-mirror", "position": [6.118, 6.295], "yaw": -90, "support": "wall", "elevation": 1.12},
+    {"id": "Washer", "model": "uddarp-washer", "position": [5.8, 7.105], "yaw": -90, "drawn": [0.61, 0.6]},
+    {"id": "Toilet", "model": "wall-hung-toilet", "position": [0.68, 7.06], "yaw": 90, "substitution": "Cuvette suspendue de 36 x 55 cm, dessinée avec réservoir 40 x 57"}
+  ]
+}

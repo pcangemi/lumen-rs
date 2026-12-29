@@ -1,0 +1,448 @@
+[
+ {
+  "id": "plaster",
+  "normal": "assets/textures/coastal/white_plaster_02/nor_gl.jpg",
+  "size_m": 2.0,
+  "roughness_scale": 0.8,
+  "note": "In the repository; see assets/CREDITS.md",
+  "grain": "paint"
+ },
+ {
+  "id": "oak",
+  "color": "assets/textures/oak.jpg",
+  "size_m": 1.0,
+  "roughness_scale": 0.46,
+  "note": "In the repository; see assets/CREDITS.md"
+ },
+ {
+  "id": "oak-boards",
+  "color": ".runtime/assets/surfaces/laminate_floor_02/diff.jpg",
+  "normal": ".runtime/assets/surfaces/laminate_floor_02/nor_gl.jpg",
+  "roughness": ".runtime/assets/surfaces/laminate_floor_02/rough.jpg",
+  "size_m": 1.7,
+  "boards": {
+   "rows": [
+    0.0652,
+    0.1902,
+    0.3149,
+    0.4402,
+    0.5647,
+    0.6902,
+    0.8154,
+    0.9404
+   ],
+   "joints": [
+    0.0591,
+    0.908,
+    0.7532,
+    0.5828,
+    0.9006,
+    0.7507,
+    0.6018,
+    0.2051
+   ]
+  },
+  "source": "https://polyhaven.com/a/laminate_floor_02",
+  "license": "CC0-1.0",
+  "files": {
+   ".runtime/assets/surfaces/laminate_floor_02/diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_diff_4k.jpg",
+    "sha256": "9138b055cea1d8ac0e5c19ee588cf2d402cf42e61cbdacf9c77d5cc69667aff0"
+   },
+   ".runtime/assets/surfaces/laminate_floor_02/nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_nor_gl_4k.jpg",
+    "sha256": "541f10b5f2256918230eb980c4d9c275a3fd3ea00d541a2ac3e07283d0d1637a"
+   },
+   ".runtime/assets/surfaces/laminate_floor_02/rough.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_02/laminate_floor_02_rough_4k.jpg",
+    "sha256": "0a01b6f5481eb3eb537b8e7371a847177b95e44724f5fe2f1091e7ef87e8fb9e"
+   }
+  }
+ },
+ {
+  "id": "oak-boards-honey",
+  "color": ".runtime/assets/surfaces/laminate_floor_03/diff.jpg",
+  "normal": ".runtime/assets/surfaces/laminate_floor_03/nor_gl.jpg",
+  "roughness": ".runtime/assets/surfaces/laminate_floor_03/rough.jpg",
+  "size_m": 2.08,
+  "source": "https://polyhaven.com/a/laminate_floor_03",
+  "license": "CC0-1.0",
+  "files": {
+   ".runtime/assets/surfaces/laminate_floor_03/diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_03/laminate_floor_03_diff_4k.jpg",
+    "sha256": "0da539bb2662502ae95148605530ae921ec155d4c7206ff32b6dd5e224fb3df3"
+   },
+   ".runtime/assets/surfaces/laminate_floor_03/nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_03/laminate_floor_03_nor_gl_4k.jpg",
+    "sha256": "5645ca097df175c490a286f25bf32d93c3f065f70132fb92abfe7fe9749328d5"
+   },
+   ".runtime/assets/surfaces/laminate_floor_03/rough.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/laminate_floor_03/laminate_floor_03_rough_4k.jpg",
+    "sha256": "d340e03cd0f367dd32e630dcc6925aeb59514505d73105ea79cbbccc3cffa21e"
+   }
+  }
+ },
+ {
+  "id": "herringbone",
+  "color": ".runtime/assets/surfaces/herringbone_parquet/diff.jpg",
+  "normal": ".runtime/assets/surfaces/herringbone_parquet/nor_gl.jpg",
+  "roughness": ".runtime/assets/surfaces/herringbone_parquet/rough.jpg",
+  "size_m": 1.6,
+  "source": "https://polyhaven.com/a/herringbone_parquet",
+  "license": "CC0-1.0",
+  "files": {
+   ".runtime/assets/surfaces/herringbone_parquet/diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/herringbone_parquet/herringbone_parquet_diff_4k.jpg",
+    "sha256": "8e585f4aecf0f5b09cb7496161ed994800a385c52861c002cce9a2eb475ebf80"
+   },
+   ".runtime/assets/surfaces/herringbone_parquet/nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/herringbone_parquet/herringbone_parquet_nor_gl_4k.jpg",
+    "sha256": "4cc80aa6b655bc65ef3e1b8cf543d84b39adfefa67d885cabe2c57f31509bd18"
+   },
+   ".runtime/assets/surfaces/herringbone_parquet/rough.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/herringbone_parquet/herringbone_parquet_rough_4k.jpg",
+    "sha256": "1635bf00e87894f458100d6202a08cfd5d8aed41f7e077a5fa61ab68a01e87b5"
+   }
+  }
+ },
+ {
+  "id": "white-wall-tiles",
+  "color": ".runtime/assets/surfaces/long_white_tiles/diff.jpg",
+  "normal": ".runtime/assets/surfaces/long_white_tiles/nor_gl.jpg",
+  "roughness": ".runtime/assets/surfaces/long_white_tiles/rough.jpg",
+  "size_m": 1.27,
+  "source": "https://polyhaven.com/a/long_white_tiles",
+  "license": "CC0-1.0",
+  "files": {
+   ".runtime/assets/surfaces/long_white_tiles/diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/long_white_tiles/long_white_tiles_diff_4k.jpg",
+    "sha256": "542a17f912a21db90b55254865c2185c3c4f4e60a71512e878f447b4ba2eb095"
+   },
+   ".runtime/assets/surfaces/long_white_tiles/nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/long_white_tiles/long_white_tiles_nor_gl_4k.jpg",
+    "sha256": "06ad1f26c52d6d1071028c2b0f3312c48e65980ad34e94666b1899a32b26a498"
+   },
+   ".runtime/assets/surfaces/long_white_tiles/rough.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/long_white_tiles/long_white_tiles_rough_4k.jpg",
+    "sha256": "6c588d68c7e14384f784555f5575477e81eb4ca2c6b803231b82b5ff74d2f977"
+   }
+  },
+  "tiles": true
+ },
+ {
+  "id": "floor-tiles",
+  "color": ".runtime/assets/surfaces/interior_tiles/diff.jpg",
+  "normal": ".runtime/assets/surfaces/interior_tiles/nor_gl.jpg",
+  "roughness": ".runtime/assets/surfaces/interior_tiles/rough.jpg",
+  "size_m": 1.9,
+  "source": "https://polyhaven.com/a/interior_tiles",
+  "license": "CC0-1.0",
+  "files": {
+   ".runtime/assets/surfaces/interior_tiles/diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/interior_tiles/interior_tiles_diff_4k.jpg",
+    "sha256": "fbddc82b449e12ec7b570e46064d9ef24b9678d10cb843e3e977527fe395362f"
+   },
+   ".runtime/assets/surfaces/interior_tiles/nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/interior_tiles/interior_tiles_nor_gl_4k.jpg",
+    "sha256": "563f2abf6c22b5e8bc70736993308cc0702b7e1f7a328a6bd360eb33e4af3742"
+   },
+   ".runtime/assets/surfaces/interior_tiles/rough.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/interior_tiles/interior_tiles_rough_4k.jpg",
+    "sha256": "3171a354e99fe01de11a5b027231c2a311cf00c63a0cbe5617877db967a38f1c"
+   }
+  }
+ },
+ {
+  "id": "wall-paint",
+  "normal": ".runtime/assets/surfaces/painted_plaster_wall/nor_gl.jpg",
+  "size_m": 2.0,
+  "roughness_scale": 0.75,
+  "source": "https://polyhaven.com/a/painted_plaster_wall",
+  "license": "CC0-1.0",
+  "files": {
+   ".runtime/assets/surfaces/painted_plaster_wall/diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/painted_plaster_wall/painted_plaster_wall_diff_4k.jpg",
+    "sha256": "0d175fb5bdcb8e8a1eedc87cd5ab41fbfd01de84ee7c4f8907017011181e3990"
+   },
+   ".runtime/assets/surfaces/painted_plaster_wall/nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/painted_plaster_wall/painted_plaster_wall_nor_gl_4k.jpg",
+    "sha256": "b79b9a12aead04861eb6b54e22b8cb5bbb19fd5c2a0dfeb65e32b852af5fead5"
+   },
+   ".runtime/assets/surfaces/painted_plaster_wall/rough.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/painted_plaster_wall/painted_plaster_wall_rough_4k.jpg",
+    "sha256": "69a4972ca8c26a752ceb7ef5e9289b83fbfab48ccb583d0f0d699ecd06120423"
+   }
+  }
+ },
+ {
+  "id": "white-square-tiles",
+  "color": ".runtime/assets/surfaces/tiles107/diff.jpg",
+  "normal": ".runtime/assets/surfaces/tiles107/nor_gl.jpg",
+  "roughness": ".runtime/assets/surfaces/tiles107/rough.jpg",
+  "size_m": 1.6,
+  "tiles": true,
+  "source": "https://ambientcg.com/a/Tiles107",
+  "license": "CC0-1.0",
+  "archive": {
+   "url": "https://ambientcg.com/get?file=Tiles107_4K-JPG.zip",
+   "sha256": "d33eb396c7529b30bc50a16d8f69800297681a053582f1aa4681ecdd700ea0e0",
+   "members": {
+    ".runtime/assets/surfaces/tiles107/diff.jpg": "Tiles107_4K-JPG_Color.jpg",
+    ".runtime/assets/surfaces/tiles107/nor_gl.jpg": "Tiles107_4K-JPG_NormalGL.jpg",
+    ".runtime/assets/surfaces/tiles107/rough.jpg": "Tiles107_4K-JPG_Roughness.jpg"
+   }
+  }
+ },
+ {
+  "id": "terrazzo-tiles",
+  "color": ".runtime/assets/surfaces/tiles040/diff.jpg",
+  "normal": ".runtime/assets/surfaces/tiles040/nor_gl.jpg",
+  "roughness": ".runtime/assets/surfaces/tiles040/rough.jpg",
+  "size_m": 2.4,
+  "source": "https://ambientcg.com/a/Tiles040",
+  "license": "CC0-1.0",
+  "archive": {
+   "url": "https://ambientcg.com/get?file=Tiles040_4K-JPG.zip",
+   "sha256": "f918a673602b63723fce1f32bf79feb15a74d19b4113dae98828be4fb9eb72cc",
+   "members": {
+    ".runtime/assets/surfaces/tiles040/diff.jpg": "Tiles040_4K-JPG_Color.jpg",
+    ".runtime/assets/surfaces/tiles040/nor_gl.jpg": "Tiles040_4K-JPG_NormalGL.jpg",
+    ".runtime/assets/surfaces/tiles040/rough.jpg": "Tiles040_4K-JPG_Roughness.jpg"
+   }
+  }
+ },
+ {
+  "id": "limestone-floor",
+  "color": "assets/textures/coastal/marble_01/diff.jpg",
+  "normal": "assets/textures/coastal/marble_01/nor_gl.jpg",
+  "roughness": "assets/textures/coastal/marble_01/rough.jpg",
+  "size_m": 2.6,
+  "strength": 0.75,
+  "roughness_scale": 0.8,
+  "laid": {
+   "size": [
+    0.6,
+    0.6
+   ],
+   "joint": 0.002,
+   "grout": [
+    0.5,
+    0.44,
+    0.36
+   ],
+   "shades": 0.05,
+   "faces": [
+    [
+     0.0249,
+     0.0049,
+     0.3364,
+     0.2021
+    ],
+    [
+     0.3462,
+     0.0049,
+     0.6431,
+     0.2021
+    ],
+    [
+     0.6528,
+     0.0049,
+     0.9976,
+     0.2021
+    ],
+    [
+     0.0654,
+     0.2119,
+     0.4595,
+     0.4395
+    ],
+    [
+     0.4692,
+     0.2119,
+     0.6895,
+     0.4395
+    ],
+    [
+     0.6992,
+     0.2119,
+     0.9976,
+     0.4395
+    ],
+    [
+     0.0024,
+     0.4492,
+     0.3022,
+     0.6768
+    ],
+    [
+     0.312,
+     0.4492,
+     0.5864,
+     0.6768
+    ],
+    [
+     0.5962,
+     0.4492,
+     0.9102,
+     0.6768
+    ],
+    [
+     0.0713,
+     0.6865,
+     0.3096,
+     0.9912
+    ],
+    [
+     0.3193,
+     0.6865,
+     0.562,
+     0.9912
+    ],
+    [
+     0.5718,
+     0.6865,
+     0.8125,
+     0.9912
+    ]
+   ]
+  },
+  "note": "Slabs of the scan in the repository, laid one by one; see assets/CREDITS.md"
+ },
+ {
+  "id": "limestone-wall",
+  "color": "assets/textures/coastal/marble_01/diff.jpg",
+  "normal": "assets/textures/coastal/marble_01/nor_gl.jpg",
+  "roughness": "assets/textures/coastal/marble_01/rough.jpg",
+  "size_m": 2.6,
+  "strength": 0.75,
+  "roughness_scale": 0.75,
+  "laid": {
+   "size": [
+    0.6,
+    0.3
+   ],
+   "joint": 0.002,
+   "grout": [
+    0.5,
+    0.44,
+    0.36
+   ],
+   "shades": 0.05,
+   "faces": [
+    [
+     0.0249,
+     0.0049,
+     0.3364,
+     0.2021
+    ],
+    [
+     0.3462,
+     0.0049,
+     0.6431,
+     0.2021
+    ],
+    [
+     0.6528,
+     0.0049,
+     0.9976,
+     0.2021
+    ],
+    [
+     0.0654,
+     0.2119,
+     0.4595,
+     0.4395
+    ],
+    [
+     0.4692,
+     0.2119,
+     0.6895,
+     0.4395
+    ],
+    [
+     0.6992,
+     0.2119,
+     0.9976,
+     0.4395
+    ],
+    [
+     0.0024,
+     0.4492,
+     0.3022,
+     0.6768
+    ],
+    [
+     0.312,
+     0.4492,
+     0.5864,
+     0.6768
+    ],
+    [
+     0.5962,
+     0.4492,
+     0.9102,
+     0.6768
+    ],
+    [
+     0.0713,
+     0.6865,
+     0.3096,
+     0.9912
+    ],
+    [
+     0.3193,
+     0.6865,
+     0.562,
+     0.9912
+    ],
+    [
+     0.5718,
+     0.6865,
+     0.8125,
+     0.9912
+    ]
+   ]
+  },
+  "note": "Slabs of the scan in the repository, laid one by one; see assets/CREDITS.md"
+ },
+ {
+  "id": "zellige",
+  "size_m": 1.0,
+  "roughness_scale": 0.09,
+  "laid": {
+   "size": [
+    0.1,
+    0.1
+   ],
+   "joint": 0.0018,
+   "grout": [
+    0.6,
+    0.54,
+    0.45
+   ],
+   "shades": 0.1,
+   "bend": 0.03
+  },
+  "note": "Glaze of one color, without a scan: each tile has its own tone and slope"
+ },
+ {
+  "id": "glazed-long",
+  "size_m": 1.0,
+  "roughness_scale": 0.09,
+  "laid": {
+   "size": [
+    0.06,
+    0.24
+   ],
+   "joint": 0.0018,
+   "grout": [
+    0.6,
+    0.54,
+    0.45
+   ],
+   "shades": 0.08,
+   "bend": 0.02
+  },
+  "note": "Glaze of one color, without a scan: each tile has its own tone and slope"
+ }
+]

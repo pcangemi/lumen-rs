@@ -1,0 +1,179 @@
+{
+ "name": "Studio 26 m²",
+ "units": "meters",
+ "ceiling_height": 2.5,
+ "source": {
+  "author": "Lumen",
+  "project": "Catalogue",
+  "url": "",
+  "pages": [],
+  "status": "Typical layout drawn for the Lumen catalogue. It describes no real property.",
+  "assumptions": [
+   "Every dimension is a design choice."
+  ]
+ },
+ "rooms": [
+  {
+   "name": "Studio / cuisine",
+   "source_area": 21.84,
+   "label": [
+    1.0,
+    2.25
+   ]
+  },
+  {
+   "name": "Salle de bain",
+   "source_area": 3.84,
+   "label": [
+    1.0,
+    5.5
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  }
+ ],
+ "arrange": true,
+ "environment": {
+  "map": {
+   "file": "meadow_2_8k.hdr",
+   "intensity": 1.0
+  }
+ },
+ "camera": {
+  "from": [
+   0.0,
+   1.4,
+   1.25
+  ],
+  "target": [
+   1.0,
+   1.1,
+   2.25
+  ],
+  "fov": 60
+ },
+ "mood": "terre",
+ "finishes": {
+  "tiles": {},
+  "wall-tiles": {}
+ },
+ "walls": [
+  {
+   "name": "Mur 1",
+   "start": [
+    -0.15,
+    -0.3
+   ],
+   "end": [
+    -0.15,
+    6.8
+   ],
+   "thickness": 0.3
+  },
+  {
+   "name": "Mur 2",
+   "start": [
+    2.0,
+    4.46
+   ],
+   "end": [
+    2.0,
+    6.54
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Salle de bain",
+     "kind": "door",
+     "offset": 1.08,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "right",
+     "open": 40.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 3",
+   "start": [
+    4.15,
+    -0.3
+   ],
+   "end": [
+    4.15,
+    6.8
+   ],
+   "thickness": 0.3
+  },
+  {
+   "name": "Mur 4",
+   "start": [
+    -0.3,
+    -0.15
+   ],
+   "end": [
+    4.3,
+    -0.15
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 1.1",
+     "kind": "glazing",
+     "offset": 0.9,
+     "width": 1.4,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 1.2",
+     "kind": "glazing",
+     "offset": 2.9,
+     "width": 0.8,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 1
+    }
+   ]
+  },
+  {
+   "name": "Mur 5",
+   "start": [
+    -0.04,
+    4.5
+   ],
+   "end": [
+    2.04,
+    4.5
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 6",
+   "start": [
+    -0.3,
+    6.65
+   ],
+   "end": [
+    4.3,
+    6.65
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Entrée",
+     "kind": "entrance",
+     "offset": 3.21,
+     "width": 0.94,
+     "bottom": 0.0,
+     "top": 2.12,
+     "hinge": "end",
+     "swing": "left"
+    }
+   ]
+  }
+ ]
+}

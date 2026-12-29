@@ -1,6 +1,7 @@
 use crate::geometry::{Hit, Primitive, Ray, pack_vec3, unpack_vec3};
 use bytemuck::{Pod, Zeroable};
 use glam::Vec3;
+use rayon::prelude::*;
 
 const BINS: usize = 16;
 #[repr(C)]
@@ -10,7 +11,7 @@ pub struct Node {
     pub max: [f32; 4],
     pub data: [u32; 4],
 }
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Bvh {
     pub nodes: Vec<Node>,
     pub depth: usize,
@@ -38,26 +39,80 @@ impl Bounds {
         2.0 * (e.x * e.y + e.y * e.z + e.z * e.x)
     }
 }
+/// Bounds and original position of a primitive, moved in its place while building.
+#[derive(Clone, Copy)]
+struct Reference {
+    bounds: Bounds,
+    index: u32,
+}
+/// Subtrees above this size are built, and their loops run, on several threads.
+const PARALLEL: usize = 1 << 13;
+
+fn reduce<T: Send>(
+    p: &[Reference],
+    each: impl Fn(&[Reference]) -> T + Sync,
+    join: impl Fn(T, T) -> T + Sync,
+) -> T {
+    if p.len() < 2 * PARALLEL {
+        return each(p);
+    }
+    p.par_chunks(PARALLEL)
+        .map(&each)
+        .reduce_with(&join)
+        .expect("at least one chunk")
+}
+
 impl Bvh {
     pub fn build(primitives: &mut [Primitive]) -> Self {
-        let mut b = Self::default();
-        if !primitives.is_empty() {
-            b.build_node(primitives, 0, 0);
+        let mut tree = Self::default();
+        if primitives.is_empty() {
+            return tree;
         }
-        b
+        let mut references: Vec<_> = primitives
+            .par_iter()
+            .enumerate()
+            .map(|(index, p)| {
+                let (lo, hi) = p.bounds();
+                Reference {
+                    bounds: Bounds { lo, hi },
+                    index: index as u32,
+                }
+            })
+            .collect();
+        tree.build_node(&mut references, 0, 0);
+        // Move every primitive once, following the cycles of the permutation.
+        for start in 0..references.len() {
+            let mut at = start;
+            loop {
+                let from = std::mem::replace(&mut references[at].index, u32::MAX) as usize;
+                if from == u32::MAX as usize || from == start {
+                    break;
+                }
+                primitives.swap(at, from);
+                at = from;
+            }
+            references[at].index = u32::MAX;
+        }
+        tree
     }
-    fn build_node(&mut self, p: &mut [Primitive], start: usize, depth: usize) -> usize {
+    /// Nodes are numbered depth first, left before right, whatever the thread count.
+    fn build_node(&mut self, p: &mut [Reference], start: usize, depth: usize) -> usize {
         self.depth = self.depth.max(depth);
         let index = self.nodes.len();
         self.nodes.push(Node::zeroed());
-        let mut bounds = Bounds::empty();
-        let mut centers = Bounds::empty();
-        for x in p.iter() {
-            let (lo, hi) = x.bounds();
-            bounds = bounds.add(Bounds { lo, hi });
-            let c = (lo + hi) * 0.5;
-            centers = centers.add(Bounds { lo: c, hi: c });
-        }
+        let (bounds, centers) = reduce(
+            p,
+            |p| {
+                p.iter().fold(
+                    (Bounds::empty(), Bounds::empty()),
+                    |(bounds, centers), x| {
+                        let c = (x.bounds.lo + x.bounds.hi) * 0.5;
+                        (bounds.add(x.bounds), centers.add(Bounds { lo: c, hi: c }))
+                    },
+                )
+            },
+            |a, b| (a.0.add(b.0), a.1.add(b.1)),
+        );
         self.nodes[index] = Node {
             min: pack_vec3(bounds.lo, 0.0),
             max: pack_vec3(bounds.hi, 0.0),
@@ -66,22 +121,41 @@ impl Bvh {
         if p.len() <= 4 || depth >= 60 {
             return index;
         }
+        type Bins = [([Bounds; BINS], [usize; BINS]); 3];
+        let extent = centers.hi - centers.lo;
+        let bins = reduce(
+            p,
+            |p| {
+                let mut bins: Bins = [([Bounds::empty(); BINS], [0; BINS]); 3];
+                for x in p {
+                    let (lo, hi) = (x.bounds.lo, x.bounds.hi);
+                    for (axis, (bounds, counts)) in bins.iter_mut().enumerate() {
+                        if extent[axis] < 1e-7 {
+                            continue;
+                        }
+                        let bin = ((((lo[axis] + hi[axis]) * 0.5 - centers.lo[axis]) / extent[axis]
+                            * BINS as f32) as usize)
+                            .min(BINS - 1);
+                        bounds[bin] = bounds[bin].add(x.bounds);
+                        counts[bin] += 1;
+                    }
+                }
+                bins
+            },
+            |mut a, b| {
+                for (a, b) in a.iter_mut().zip(&b) {
+                    for i in 0..BINS {
+                        a.0[i] = a.0[i].add(b.0[i]);
+                        a.1[i] += b.1[i];
+                    }
+                }
+                a
+            },
+        );
         let mut best = (f32::INFINITY, 0, 0);
-        for axis in 0..3 {
-            let extent = centers.hi[axis] - centers.lo[axis];
-            if extent < 1e-7 {
+        for (axis, (bs, counts)) in bins.iter().enumerate() {
+            if extent[axis] < 1e-7 {
                 continue;
-            }
-            let mut bs = [Bounds::empty(); BINS];
-            let mut counts = [0usize; BINS];
-            for x in p.iter() {
-                let (lo, hi) = x.bounds();
-                let bin =
-                    ((((lo[axis] + hi[axis]) * 0.5 - centers.lo[axis]) / extent * BINS as f32)
-                        as usize)
-                        .min(BINS - 1);
-                bs[bin] = bs[bin].add(Bounds { lo, hi });
-                counts[bin] += 1;
             }
             let mut right = [0.0; BINS];
             let mut b = Bounds::empty();
@@ -107,11 +181,10 @@ impl Bvh {
             return index;
         }
         let axis = best.1;
-        let split = centers.lo[axis]
-            + (centers.hi[axis] - centers.lo[axis]) * (best.2 + 1) as f32 / BINS as f32;
+        let split = centers.lo[axis] + extent[axis] * (best.2 + 1) as f32 / BINS as f32;
         let mut mid = 0;
         for i in 0..p.len() {
-            let (lo, hi) = p[i].bounds();
+            let Bounds { lo, hi } = p[i].bounds;
             if (lo[axis] + hi[axis]) * 0.5 < split {
                 p.swap(i, mid);
                 mid += 1;
@@ -120,11 +193,37 @@ impl Bvh {
         if mid == 0 || mid == p.len() {
             return index;
         }
+        let parallel = p.len() >= PARALLEL;
         let (left, right) = p.split_at_mut(mid);
-        let li = self.build_node(left, start, depth + 1);
-        let ri = self.build_node(right, start + mid, depth + 1);
+        let (li, ri) = if parallel {
+            let build = |p: &mut [Reference], start: usize| {
+                let mut tree = Self::default();
+                tree.build_node(p, start, depth + 1);
+                tree
+            };
+            let (a, b) = rayon::join(|| build(left, start), || build(right, start + mid));
+            (self.append(a), self.append(b))
+        } else {
+            (
+                self.build_node(left, start, depth + 1),
+                self.build_node(right, start + mid, depth + 1),
+            )
+        };
         self.nodes[index].data = [li as u32, 0, ri as u32, axis as u32];
         index
+    }
+    /// Add a separately built subtree and return the position of its root.
+    fn append(&mut self, tree: Self) -> usize {
+        let root = self.nodes.len();
+        self.depth = self.depth.max(tree.depth);
+        self.nodes.extend(tree.nodes.into_iter().map(|mut node| {
+            if node.data[1] == 0 {
+                node.data[0] += root as u32;
+                node.data[2] += root as u32;
+            }
+            node
+        }));
+        root
     }
     #[inline]
     pub fn intersect(

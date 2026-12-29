@@ -106,6 +106,14 @@ pub struct RenderOutput {
 }
 
 pub fn cpu(scene: &Scene, settings: RenderSettings) -> Result<RenderOutput> {
+    cpu_with_camera(scene, scene.camera, settings)
+}
+
+pub fn cpu_with_camera(
+    scene: &Scene,
+    camera: crate::camera::Camera,
+    settings: RenderSettings,
+) -> Result<RenderOutput> {
     settings.validate()?;
     let start = Instant::now();
     let count = settings.width as usize * settings.height as usize;
@@ -120,9 +128,7 @@ pub fn cpu(scene: &Scene, settings: RenderSettings) -> Result<RenderOutput> {
             let mut bad = 0;
             for sample in 0..settings.samples {
                 let mut rng = Rng::new(i as u32, sample, settings.seed);
-                let ray = scene
-                    .camera
-                    .ray(x, y, settings.width, settings.height, &mut rng);
+                let ray = camera.ray(x, y, settings.width, settings.height, &mut rng);
                 let mut c = trace(scene, ray, &mut rng, settings.max_depth);
                 if !c.is_finite() {
                     bad += 1;
@@ -193,7 +199,7 @@ pub fn stats(
             + std::mem::size_of_val(scene.bvh.nodes.as_slice())
             + std::mem::size_of_val(scene.materials.as_slice())
             + std::mem::size_of_val(scene.lights.as_slice())
-            + std::mem::size_of_val(scene.textures.pixels.as_slice())
+            + scene.textures.size()
             + std::mem::size_of_val(scene.textures.descriptors.as_slice()),
         invalid_samples,
         denoiser: None,

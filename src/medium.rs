@@ -251,7 +251,7 @@ fn smoothstep(low: f32, high: f32, value: f32) -> f32 {
     let t = ((value - low) / (high - low)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
-fn value_noise(p: Vec3) -> f32 {
+pub(crate) fn value_noise(p: Vec3) -> f32 {
     let cell = p.floor();
     let fraction = p - cell;
     let smooth = fraction * fraction * (Vec3::splat(3.0) - 2.0 * fraction);

@@ -14,13 +14,14 @@ fn environment_fixture() -> scene::Scene {
     scene.medium = None;
     scene.add_sphere(Vec3::X * 100.0, 1.0, 0);
     scene.camera = lumen_rs::camera::Camera::new(Vec3::ZERO, Vec3::Y, 90.0, 1.5, 0.0, 1.0);
-    scene.textures = lumen_rs::texture::TextureAtlas {
-        descriptors: vec![[0, 4, 2, 0]],
-        pixels: vec![[4.0, 0.0, 0.0, 0.0]; 4]
+    scene.textures = lumen_rs::texture::TextureAtlas::from_linear(
+        4,
+        2,
+        vec![[4.0, 0.0, 0.0, 0.0]; 4]
             .into_iter()
             .chain(vec![[0.0, 2.0, 0.0, 0.0]; 4])
             .collect(),
-    };
+    );
     scene.environment_map = Some(scene::EnvironmentMap {
         texture: 0,
         intensity: 0.5,
@@ -84,14 +85,28 @@ fn metal_hdr_environment_matches_cpu() {
         ..Default::default()
     };
     let cpu = render::cpu(&scene, settings).unwrap();
-    let gpu = lumen_rs::metal_backend::render(&scene, settings).unwrap();
-    for (a, b) in cpu.pixels.iter().zip(&gpu.pixels) {
-        assert!(
-            (*a - *b).abs().max_element() < 0.0001,
-            "HDR environment mismatch: {a:?} {b:?}"
-        );
+    // Both kernels draw the CPU's camera samples when stratification is off.
+    use lumen_rs::metal_backend::{MetalRenderer, MetalTuning};
+    let queued = MetalTuning {
+        split_geometry: true,
+        bvh4: true,
+        wavefront: true,
+        light_grid: true,
+        ..Default::default()
+    };
+    for tuning in [MetalTuning::default(), queued] {
+        let gpu = MetalRenderer::with_tuning(&scene, tuning)
+            .unwrap()
+            .render(scene.camera, settings, &Default::default(), false, |_| {})
+            .unwrap();
+        for (a, b) in cpu.pixels.iter().zip(&gpu.pixels) {
+            assert!(
+                (*a - *b).abs().max_element() < 0.0001,
+                "HDR environment mismatch: {a:?} {b:?} with {tuning:?}"
+            );
+        }
+        assert_eq!(gpu.stats.invalid_samples, 0);
     }
-    assert_eq!(gpu.stats.invalid_samples, 0);
 }
 
 #[test]
@@ -271,6 +286,40 @@ fn shadow_connections_do_not_hit_a_small_emitter_before_their_endpoint() {
 }
 
 #[test]
+fn cloth_is_reciprocal_brighter_at_the_rim_and_does_not_create_energy() {
+    let mut rng = Rng::new(3, 5, 7);
+    let n = Vec3::Y;
+    let mut reflected = |color: f32, fuzz: f32, wo: Vec3| {
+        let mut m = Material::matte(Vec3::splat(color));
+        m.surface[0] = 0.9;
+        m.finish[0] = fuzz;
+        let mut energy = 0.0;
+        for _ in 0..40000 {
+            let wi = m.sample(n, wo, &mut rng);
+            let (f, pdf) = m.eval(Vec3::splat(color), n, wo, wi);
+            let (g, _) = m.eval(Vec3::splat(color), n, wi, wo);
+            assert!((f - g).length() < 1e-3 * (1.0 + f.length()));
+            if pdf > 0.0 {
+                energy += f.x * n.dot(wi).max(0.0) / pdf;
+            }
+        }
+        energy / 40000.0
+    };
+    for degrees in [0.0_f32, 45.0, 70.0, 85.0] {
+        let (x, y) = degrees.to_radians().sin_cos();
+        let wo = Vec3::new(x, y, 0.0);
+        let white = [reflected(1.0, 0.0, wo), reflected(1.0, 0.35, wo)];
+        let dark = [reflected(0.1, 0.0, wo), reflected(0.1, 0.35, wo)];
+        println!("{degrees}: white {white:?}, dark {dark:?}");
+        assert!(white[1] <= 1.02, "{degrees}: {white:?}");
+        assert!(
+            degrees < 60.0 || dark[1] > dark[0] * 1.15,
+            "{degrees}: {dark:?}"
+        );
+    }
+}
+
+#[test]
 fn ggx_is_finite_reciprocal_and_does_not_create_energy() {
     let mut rng = Rng::new(8, 9, 10);
     let n = Vec3::Y;
@@ -382,22 +431,115 @@ fn invalid_settings_and_scenes_are_rejected() {
 #[test]
 fn gpu_records_have_exact_msl_layout() {
     assert_eq!(std::mem::size_of::<Primitive>(), 144);
-    assert_eq!(std::mem::size_of::<Material>(), 96);
+    assert_eq!(std::mem::size_of::<Material>(), 128);
     assert_eq!(std::mem::size_of::<lumen_rs::bvh::Node>(), 48);
     assert_eq!(std::mem::size_of::<lumen_rs::camera::Camera>(), 64);
     assert_eq!(std::mem::size_of::<lumen_rs::scene::Light>(), 16);
 }
+/// The CPU cannot aim at the sun through a window pane: its paths find that tiny disc by
+/// luck, so two means at 64 samples would compare luck. This sky is bright but has no sun.
+#[cfg(target_os = "macos")]
+fn replace_sun(scene: &mut scene::Scene) {
+    let sky = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("assets/environments/belfast_sunset_puresky.hdr");
+    let texture = scene.textures.load_data(&sky).unwrap();
+    scene.textures.decode_pending().unwrap();
+    scene.environment_map.as_mut().unwrap().texture = texture;
+}
+/// Things as they are in a home: a cloth, a varnished board with worked edges, a lamp and a
+/// pane seen through a filter.
+fn worn_surfaces() -> scene::Scene {
+    let camera = lumen_rs::camera::Camera::new(
+        Vec3::new(0.9, 0.75, 1.3),
+        Vec3::new(0.0, 0.1, 0.0),
+        40.0,
+        1.5,
+        0.0,
+        1.5,
+    );
+    let mut s = scene::Scene::empty(camera);
+    let mut cloth = Material::matte(Vec3::new(0.5, 0.35, 0.3));
+    cloth.surface[0] = 0.9;
+    cloth.finish = [0.35, 0.0, 0.0, 0.009];
+    let mut board = Material::matte(Vec3::new(0.45, 0.3, 0.2));
+    board.surface[0] = 0.25;
+    board.finish = [0.0, 0.35, 0.0, 0.006];
+    let mut pane = Material::thin_glass(1.7);
+    pane.finish[2] = 0.7;
+    let [cloth, board, pane] = [cloth, board, pane].map(|m| s.add_material(m));
+    let lamp = s.add_material(Material::light(Vec3::splat(9.0)));
+    let at = |x: f32, y: f32, z: f32| Vec3::new(x, y, z);
+    s.add_box(at(-1.0, -0.1, -1.0), at(1.0, 0.0, 1.0), board);
+    s.add_box(at(-0.5, 0.0, -0.3), at(-0.05, 0.25, 0.2), cloth);
+    s.add_box(at(0.05, 0.0, -0.2), at(0.4, 0.04, 0.3), board);
+    s.add_quad(at(-0.2, 0.0, 0.4), Vec3::X * 0.6, Vec3::Y * 0.4, pane);
+    s.add_quad(at(-0.3, 1.2, -0.3), Vec3::X * 0.6, Vec3::Z * 0.6, lamp);
+    lumen_rs::edges::mark(&mut s.primitives);
+    s.finish().unwrap();
+    s
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+#[ignore = "requires a Metal GPU accessible to the test process"]
+fn metal_wears_surfaces_as_the_cpu_does() {
+    use lumen_rs::metal_backend::{MetalRenderer, MetalTuning};
+    let worn = worn_surfaces();
+    let mut plain = worn_surfaces();
+    for material in &mut plain.materials {
+        material.finish = [0.0; 4];
+    }
+    let cfg = RenderSettings {
+        width: 96,
+        height: 64,
+        samples: 256,
+        max_depth: 8,
+        batch: 32,
+        ..Default::default()
+    };
+    let metal = |s: &scene::Scene| {
+        MetalRenderer::with_tuning(s, MetalTuning::default())
+            .unwrap()
+            .render(s.camera, cfg, &Default::default(), false, |_| {})
+            .unwrap()
+            .pixels
+    };
+    let error = |a: &[Vec3], b: &[Vec3]| {
+        let total: f32 = a.iter().map(|p| p.element_sum()).sum();
+        let pairs = a.iter().zip(b);
+        pairs
+            .map(|(a, b)| (*a - *b).abs().element_sum())
+            .sum::<f32>()
+            / total
+    };
+    let cpu = render::cpu(&worn, cfg).unwrap().pixels;
+    let (gpu, before) = (metal(&worn), metal(&plain));
+    let (same, changed) = (error(&cpu, &gpu), error(&before, &gpu));
+    println!("CPU against Metal {same:.4}; worn against plain {changed:.4}");
+    assert!(same < 0.02 && changed > 3.0 * same, "{same} {changed}");
+    let production = lumen_rs::metal_backend::render(&worn, cfg).unwrap().pixels;
+    let mean = |a: &[Vec3]| a.iter().map(|p| p.element_sum()).sum::<f32>();
+    let ratio = mean(&production) / mean(&cpu);
+    assert!((ratio - 1.0).abs() < 0.02, "{ratio}");
+}
+
 #[cfg(target_os = "macos")]
 #[test]
 #[ignore = "requires a Metal GPU accessible to the test process"]
 fn metal_matches_cpu_statistics_and_batching() {
     for name in scene::PRESET_NAMES {
-        let s = scene::preset(name, 1.5).unwrap();
+        let mut s = scene::preset(name, 1.5).unwrap();
+        let behind_glass = name.starts_with("nantes");
+        if behind_glass {
+            replace_sun(&mut s);
+        }
         let cfg = RenderSettings {
             width: 73,
             height: 47,
             samples: 64,
-            max_depth: 8,
+            // Production sees lights through panes without spending a bounce on each pane.
+            // Only a generous limit lets the CPU follow the same light.
+            max_depth: if behind_glass { 32 } else { 8 },
             batch: 8,
             ..Default::default()
         };
@@ -410,9 +552,31 @@ fn metal_matches_cpu_statistics_and_batching() {
         .unwrap()
         .render(s.camera, cfg, &Default::default(), false, |_| {})
         .unwrap();
-        assert_eq!(
-            gpu.pixels, reference.pixels,
-            "Production traversal changed {name} pixels"
+        // Queued kernels accumulate the same samples, except for rounding, and for the
+        // separate random stream of shadow rays inside media.
+        let queued = lumen_rs::metal_backend::MetalRenderer::with_tuning(
+            &s,
+            lumen_rs::metal_backend::MetalTuning {
+                split_geometry: true,
+                bvh4: true,
+                wavefront: true,
+                ..Default::default()
+            },
+        )
+        .unwrap()
+        .render(s.camera, cfg, &Default::default(), false, |_| {})
+        .unwrap();
+        let total: f32 = reference.pixels.iter().map(|p| p.element_sum()).sum();
+        let difference: f32 = queued
+            .pixels
+            .iter()
+            .zip(&reference.pixels)
+            .map(|(a, b)| (*a - *b).abs().element_sum())
+            .sum();
+        assert!(
+            s.medium.is_some() || difference < 1e-3 * total,
+            "Queued kernels changed {name} pixels by {}",
+            difference / total
         );
         for tuning in [
             lumen_rs::metal_backend::MetalTuning {
@@ -423,7 +587,11 @@ fn metal_matches_cpu_statistics_and_batching() {
             },
             lumen_rs::metal_backend::MetalTuning {
                 visibility_flags: true,
-                ..lumen_rs::metal_backend::MetalTuning::production()
+                split_geometry: true,
+                compact_nodes: true,
+                cached_bounds: true,
+                command_window: 2,
+                ..Default::default()
             },
         ] {
             let candidate = lumen_rs::metal_backend::MetalRenderer::with_tuning(&s, tuning)
@@ -448,12 +616,22 @@ fn metal_matches_cpu_statistics_and_batching() {
             .iter()
             .map(|c| lumen_rs::rng::luminance(*c))
             .sum();
-        let b: f32 = gpu
+        // The reference kernel draws the CPU's random numbers; at 64 samples, production
+        // noise alone can exceed the tolerance in rooms lit by small windows.
+        let b: f32 = reference
             .pixels
             .iter()
             .map(|c| lumen_rs::rng::luminance(*c))
             .sum();
         assert!((a - b).abs() / a < 0.10, "{name}: CPU {a}, Metal {b}");
+        if behind_glass {
+            let c: f32 = gpu
+                .pixels
+                .iter()
+                .map(|c| lumen_rs::rng::luminance(*c))
+                .sum();
+            assert!((a - c).abs() / a < 0.03, "{name}: CPU {a}, production {c}");
+        }
         println!("{name}: CPU luminance {a:.3}, Metal {b:.3}; batching exact");
     }
 }
@@ -535,15 +713,16 @@ fn progressive_cancellation_returns_a_valid_partial_film() {
 
 #[test]
 fn texture_wrapping_and_bilinear_filtering_are_consistent() {
-    let atlas = lumen_rs::texture::TextureAtlas {
-        pixels: vec![
+    let atlas = lumen_rs::texture::TextureAtlas::from_linear(
+        2,
+        2,
+        vec![
             [1.0, 0.0, 0.0, 0.0],
             [0.0, 1.0, 0.0, 0.0],
             [0.0, 0.0, 1.0, 0.0],
             [1.0, 1.0, 1.0, 0.0],
         ],
-        descriptors: vec![[0, 2, 2, 0]],
-    };
+    );
     assert_eq!(atlas.sample(0, Vec2::new(0.25, 0.75)), Vec3::X);
     assert_eq!(atlas.sample(0, Vec2::new(0.25, 0.25)), Vec3::Z);
     assert!((atlas.sample(0, Vec2::splat(0.5)) - Vec3::splat(0.5)).length() < 1e-6);
@@ -1007,6 +1186,7 @@ fn pbr_maps_preserve_linear_values_and_mirrored_tangent_frames() {
     scene
         .import_obj(&directory.join("mesh.obj"), Vec3::ZERO, 1.0, 0.0, None)
         .unwrap();
+    scene.textures.decode_pending().unwrap();
     let primitive = scene.primitives.len() - 1;
     let material = scene.primitives[primitive].info[1] as usize;
     let hit = lumen_rs::geometry::Hit {
@@ -1040,10 +1220,7 @@ fn alpha_cutouts_reject_camera_and_shadow_hits_without_hiding_the_back_surface()
     let mut scene = scene::preset("studio", 1.0).unwrap();
     scene.primitives.clear();
     scene.materials.clear();
-    scene.textures = lumen_rs::texture::TextureAtlas {
-        pixels: vec![[0.0; 4], [1.0; 4]],
-        descriptors: vec![[0, 2, 1, 0]],
-    };
+    scene.textures = lumen_rs::texture::TextureAtlas::from_linear(2, 1, vec![[0.0; 4], [1.0; 4]]);
     let background = scene.add_material(Material::matte(Vec3::ONE));
     let mut mask = Material::matte(Vec3::ONE);
     mask.maps[3] = 1;
@@ -1366,7 +1543,11 @@ fn metal_resident_camera_reset_preserves_final_pixels() {
         max_depth: 16,
         ..Default::default()
     };
-    let baseline = lumen_rs::metal_backend::render(&scene, settings).unwrap();
+    let production = lumen_rs::metal_backend::render(&scene, settings).unwrap();
+    let reference = MetalRenderer::with_tuning(&scene, MetalTuning::default())
+        .unwrap()
+        .render(scene.camera, settings, &control, false, |_| {})
+        .unwrap();
     for tuning in [
         MetalTuning::production(),
         MetalTuning::default(),
@@ -1432,6 +1613,12 @@ fn metal_resident_camera_reset_preserves_final_pixels() {
         let restored = renderer
             .render(scene.camera, settings, &control, false, |_| {})
             .unwrap();
+        // Production samples differently from the reference kernel: compare it with itself.
+        let baseline = if tuning.wavefront {
+            &production
+        } else {
+            &reference
+        };
         assert_eq!(
             restored.pixels, baseline.pixels,
             "Camera reset or compiler variant changed final pixels: {tuning:?}"
@@ -1491,10 +1678,7 @@ fn metal_point_preview_preserves_depth_and_camera_orientation() {
 #[test]
 #[ignore = "requires a native Metal device"]
 fn metal_queued_cancellation_drains_before_camera_reset() {
-    use lumen_rs::{
-        metal_backend::{MetalRenderer, MetalTuning},
-        progressive::RenderControl,
-    };
+    use lumen_rs::{metal_backend::MetalRenderer, progressive::RenderControl};
     use std::sync::atomic::Ordering;
     let scene = scene::preset("studio", 1.5).unwrap();
     let settings = RenderSettings {
@@ -1517,7 +1701,7 @@ fn metal_queued_cancellation_drains_before_camera_reset() {
     let recovered = renderer
         .render(scene.camera, settings, &control, true, |_| {})
         .unwrap();
-    let reference = MetalRenderer::with_tuning(&scene, MetalTuning::default())
+    let reference = MetalRenderer::new(&scene)
         .unwrap()
         .render(scene.camera, settings, &control, false, |_| {})
         .unwrap();
@@ -1756,5 +1940,270 @@ fn suspended_particle_tracking_matches_integrated_density() {
     }
     for contrast in [-0.1, 1.1, f32::NAN] {
         assert!(base.with_suspension(0.008, contrast).is_err());
+    }
+}
+
+/// The CPU never aims at the environment, so it checks the sun, sky, window and lamp
+/// sampling of Metal independently.
+#[cfg(target_os = "macos")]
+/// A ball made of flat facets whose vertex normals describe the sphere they stand for.
+fn faceted_ball(center: Vec3, radius: f32, material: usize) -> Vec<Primitive> {
+    let (rings, sectors) = (10, 20);
+    let at = |ring: usize, sector: usize| {
+        let polar = std::f32::consts::PI * ring as f32 / rings as f32;
+        let turn = std::f32::consts::TAU * sector as f32 / sectors as f32;
+        Vec3::new(
+            polar.sin() * turn.cos(),
+            polar.cos(),
+            polar.sin() * turn.sin(),
+        )
+    };
+    let mut faces = Vec::new();
+    for ring in 0..rings {
+        for sector in 0..sectors {
+            let [a, b, c, d] = [(0, 0), (1, 0), (1, 1), (0, 1)]
+                .map(|(down, along)| at(ring + down, sector + along));
+            for normals in [[a, c, b], [a, d, c]] {
+                let points = normals.map(|n| center + n * radius);
+                let area = (points[1] - points[0]).cross(points[2] - points[0]);
+                if area.length() > 1e-6 {
+                    let uv = [Vec2::ZERO; 3];
+                    faces.push(Primitive::triangle(points, Some(normals), uv, material));
+                }
+            }
+        }
+    }
+    faces
+}
+
+#[test]
+fn facets_of_a_curved_surface_do_not_shadow_each_other() {
+    let mut scene = scene::preset("studio", 1.0).unwrap();
+    scene.primitives = faceted_ball(Vec3::ZERO, 0.3, 0);
+    scene.finish().unwrap();
+    let sun = Vec3::new(1.0, 0.7, 0.4).normalize();
+    let (mut lit, mut blocked) = (0, 0);
+    for i in 0..2000 {
+        // Directions spread evenly over the sphere, seen from outside.
+        let y = 1.0 - (2 * i + 1) as f32 / 2000.0;
+        let turn = i as f32 * 2.399_963;
+        let around = (1.0 - y * y).sqrt();
+        let out = Vec3::new(around * turn.cos(), y, around * turn.sin());
+        let look = Ray {
+            origin: out,
+            direction: -out,
+        };
+        let hit = scene.intersect(look, 10.0, false).unwrap();
+        if hit.normal.dot(sun) < 0.02 {
+            continue;
+        }
+        lit += 1;
+        let sees_sun = |from: Vec3| {
+            let origin = lumen_rs::geometry::offset(from, hit.geometric, hit.geometric);
+            let ray = Ray {
+                origin,
+                direction: sun,
+            };
+            scene.intersect(ray, 10.0, true).is_none()
+        };
+        blocked += usize::from(!sees_sun(hit.p));
+        let from = scene.primitives[hit.primitive]
+            .curved(&hit)
+            .map_or(hit.p, |(from, _)| from);
+        assert!(from.length() >= hit.p.length() && from.length() < 0.31);
+        assert!(sees_sun(from), "a facet shadows the lit side at {out}");
+    }
+    // The flat facets alone do shadow each other, or this test would prove nothing.
+    assert!(lit > 900 && blocked > 5, "{lit} lit, {blocked} blocked");
+    let flat = Primitive::triangle([Vec3::ZERO, Vec3::X, Vec3::Z], None, [Vec2::ZERO; 3], 0);
+    let above = Ray {
+        origin: Vec3::new(0.2, 1.0, 0.2),
+        direction: -Vec3::Y,
+    };
+    let hit = flat.intersect(above, 10.0, 0).unwrap();
+    assert!(flat.curved(&hit).is_none());
+}
+
+#[test]
+#[ignore = "requires a native Metal device"]
+fn metal_guided_light_sampling_matches_unguided_cpu() {
+    use lumen_rs::metal_backend::{MetalRenderer, MetalTuning};
+    let mut scene = scene::preset("studio", 1.5).unwrap();
+    scene.primitives.clear();
+    scene.materials.clear();
+    scene.medium = None;
+    // A small sun in a dim sky, turned, tilted and faded at the horizon.
+    let (width, height) = (64u32, 32u32);
+    let sky = (0..width * height)
+        .map(|i| {
+            let (x, y) = (i % width, i / width);
+            if (20..24).contains(&x) && (8..11).contains(&y) {
+                [90.0, 80.0, 60.0, 0.0]
+            } else {
+                [0.2, 0.3, 0.1 + x as f32 / 128.0, 0.0]
+            }
+        })
+        .collect();
+    scene.textures = lumen_rs::texture::TextureAtlas::from_linear(width, height, sky);
+    scene.environment_map = Some(scene::EnvironmentMap {
+        texture: 0,
+        intensity: 0.8,
+        rotation: 0.6,
+        horizon_fade: 0.2,
+        orientation: glam::Quat::from_rotation_x(0.3),
+    });
+    let white = scene.add_material(Material::matte(Vec3::splat(0.7)));
+    let mut polished = Material::matte(Vec3::new(0.6, 0.4, 0.3));
+    polished.surface[0] = 0.3;
+    let polished = scene.add_material(polished);
+    let pane = scene.add_material(Material::thin_glass(1.5));
+    let panel = scene.add_material(Material::light(Vec3::new(3.0, 2.5, 2.0)));
+    let bulb = scene.add_material(Material::light(Vec3::splat(20.0)));
+    // An open box: floor, back and side walls, a glazed front, and a large panel behind
+    // the wall that power-based selection would keep choosing in vain.
+    let (x, y, z) = (Vec3::X, Vec3::Y, Vec3::Z);
+    scene.add_quad(-2.0 * x - 2.0 * z, 4.0 * z, 4.0 * x, white);
+    scene.add_quad(-2.0 * x - 2.0 * z, 4.0 * x, 2.5 * y, white);
+    scene.add_quad(-2.0 * x + 2.0 * z, -4.0 * z, 2.5 * y, polished);
+    scene.add_quad(-2.0 * x + 2.0 * z, 4.0 * x, 2.5 * y, pane);
+    scene.add_quad(-4.0 * x - 3.0 * z, 8.0 * x, 4.0 * y, panel);
+    scene.add_quad(-0.5 * x + 2.2 * y - 0.5 * z, x, z, panel);
+    scene.add_sphere(Vec3::new(1.2, 0.8, -0.6), 0.1, bulb);
+    scene.add_sphere(Vec3::new(-0.8, 0.5, 0.0), 0.5, polished);
+    let ball = faceted_ball(Vec3::new(0.5, 0.35, 0.8), 0.35, white);
+    scene.primitives.extend(ball);
+    scene.camera = lumen_rs::camera::Camera::new(
+        Vec3::new(1.0, 1.6, 5.0),
+        Vec3::new(0.0, 0.8, 0.0),
+        50.0,
+        1.5,
+        0.0,
+        5.0,
+    );
+    scene.finish().unwrap();
+    let settings = RenderSettings {
+        width: 48,
+        height: 32,
+        samples: 4096,
+        max_depth: 12,
+        ..Default::default()
+    };
+    // Mean and standard error over independent seeds, for the image and its quadrants.
+    let areas = |pixels: &[Vec3]| -> [f64; 5] {
+        let mut sums = [0.0; 5];
+        for (i, pixel) in pixels.iter().enumerate() {
+            let quadrant = (i % 48) / 24 + (i / 48) / 16 * 2;
+            let value = f64::from(pixel.element_sum());
+            sums[quadrant] += value;
+            sums[4] += value;
+        }
+        sums
+    };
+    let summary = |runs: &[[f64; 5]]| -> [(f64, f64); 5] {
+        std::array::from_fn(|k| {
+            let n = runs.len() as f64;
+            let mean = runs.iter().map(|r| r[k]).sum::<f64>() / n;
+            let variance = runs.iter().map(|r| (r[k] - mean).powi(2)).sum::<f64>() / (n - 1.0);
+            (mean, (variance / n).sqrt())
+        })
+    };
+    let seeds = 0..6;
+    let cpu: Vec<_> = seeds
+        .clone()
+        .map(|seed| {
+            areas(
+                &render::cpu(&scene, RenderSettings { seed, ..settings })
+                    .unwrap()
+                    .pixels,
+            )
+        })
+        .collect();
+    let cpu = summary(&cpu);
+    let mut renderer = MetalRenderer::with_tuning(&scene, MetalTuning::production()).unwrap();
+    let gpu: Vec<_> = seeds
+        .map(|seed| {
+            let settings = RenderSettings {
+                seed: 100 + seed,
+                ..settings
+            };
+            let output = renderer
+                .render(scene.camera, settings, &Default::default(), false, |_| {})
+                .unwrap();
+            assert_eq!(output.stats.invalid_samples, 0);
+            areas(&output.pixels)
+        })
+        .collect();
+    let gpu = summary(&gpu);
+    for (k, (a, b)) in cpu.iter().zip(&gpu).enumerate() {
+        println!(
+            "area {k}: CPU {:.2} +- {:.2}, Metal {:.2} +- {:.2}",
+            a.0, a.1, b.0, b.1
+        );
+        let error = (a.1 * a.1 + b.1 * b.1).sqrt();
+        assert!(
+            (a.0 - b.0).abs() < 5.0 * error && (a.0 - b.0).abs() < 0.02 * a.0,
+            "Area {k}: CPU {a:?}, Metal {b:?}"
+        );
+    }
+}
+/// Images of someone who walks take their light from probes; it must be that of the path tracer.
+#[cfg(target_os = "macos")]
+#[test]
+#[ignore = "requires a Metal GPU accessible to the test process"]
+fn metal_light_volume_matches_traced_light() {
+    use lumen_rs::{camera::Camera, light_volume::Places, progressive::RenderControl};
+    let from = Vec3::new(0.6, 1.5, 3.4);
+    let camera = Camera::new(from, Vec3::new(2.8, 0.9, 0.4), 60.0, 1.5, 0.0, 3.0);
+    let mut s = scene::Scene::empty(camera);
+    let white = s.add_material(Material::matte(Vec3::splat(0.7)));
+    let red = s.add_material(Material::matte(Vec3::new(0.7, 0.2, 0.15)));
+    let lamp = s.add_material(Material::light(Vec3::splat(12.0)));
+    let (x, y, z) = (Vec3::X * 4.0, Vec3::Y * 2.5, Vec3::Z * 4.0);
+    s.add_quad(Vec3::ZERO, z, x, white);
+    s.add_quad(y, x, z, white);
+    s.add_quad(Vec3::ZERO, x, y, white);
+    s.add_quad(z, y, x, white);
+    s.add_quad(Vec3::ZERO, y, z, red);
+    s.add_quad(x, z, y, white);
+    s.add_box(Vec3::new(2.4, 0.0, 0.8), Vec3::new(3.0, 0.8, 1.6), white);
+    let corner = Vec3::new(1.8, 2.45, 1.8);
+    s.add_quad(corner, Vec3::X * 0.4, Vec3::Z * 0.4, lamp);
+    s.finish().unwrap();
+    let floor = lumen_rs::light_volume::Floor {
+        base: 0.0,
+        ceiling: 2.5,
+        parts: vec![[glam::Vec2::ZERO, glam::Vec2::splat(4.0)]],
+    };
+    let places = Places::new(&s, &[floor]).unwrap();
+    assert!(places.count() > 200);
+    let mut metal = lumen_rs::metal_backend::MetalRenderer::new(&s).unwrap();
+    let control = RenderControl::default();
+    assert!(metal.light_volume(&places, &control).unwrap());
+    let quick = metal.walk_preview(camera, 240, 160).unwrap();
+    let settings = RenderSettings {
+        width: 240,
+        height: 160,
+        samples: 128,
+        ..Default::default()
+    };
+    let traced = metal.render(camera, settings, &control, false, |_| {});
+    let traced = traced.unwrap().pixels;
+    // Left, right, top and bottom of the image each keep their own light and color.
+    for part in 0..4 {
+        let mean = |pixels: &[Vec3]| {
+            let inside = |i: usize| match part {
+                0 => i % 240 < 120,
+                1 => i % 240 >= 120,
+                2 => i / 240 < 80,
+                _ => i / 240 >= 80,
+            };
+            let chosen = pixels.iter().enumerate().filter(|(i, _)| inside(*i));
+            chosen.map(|(_, p)| p.min(Vec3::ONE)).sum::<Vec3>() / 19200.0
+        };
+        let ratio = mean(&quick) / mean(&traced);
+        assert!(
+            ratio.min_element() > 0.75 && ratio.max_element() < 1.3,
+            "part {part}: {ratio}"
+        );
     }
 }

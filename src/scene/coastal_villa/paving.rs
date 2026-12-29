@@ -42,6 +42,8 @@ impl Paving {
             &Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("assets/textures/coastal/marble_01/height.png"),
         )?;
+
+        scene.textures.decode_pending()?;
         let mut rng = Rng::new(78, 0, 52);
         let materials = (0..24)
             .map(|_| {

@@ -1,0 +1,203 @@
+{
+  "furniture": {
+    "sofa": [
+      "vimle-sofa-3",
+      "sofa-wanek-leather",
+      "sofa-burrard-green",
+      "sofa-velvet-green",
+      "sofa-grammercy-linen"
+    ],
+    "armchair": [
+      "poang-armchair",
+      "armchair-medan-rattan",
+      "armchair-otio",
+      "armchair-boucle-tub"
+    ],
+    "bed": [
+      "malm-bed-single",
+      "double-bed-grey",
+      "bed-single-90",
+      "bed-double-140",
+      "bed-flow-gaudi",
+      "bed-ultima",
+      "bed-parallel-walnut"
+    ],
+    "coffee-table": [
+      "stockholm-coffee-table",
+      "side-table",
+      "coffee-round-oak",
+      "coffee-round-walnut",
+      "coffee-glass-travertine"
+    ],
+    "dining-table": [
+      "lisabo-table",
+      "table-oak-200",
+      "table-fluted-180",
+      "table-tulip-100"
+    ],
+    "desk": [
+      "lagkapten-desk-200"
+    ],
+    "worktop": [
+      "tornviken-island",
+      "tornviken-island-sink",
+      "knoxhult-base-120",
+      "island-with-sink",
+      "knoxhult-base-180"
+    ],
+    "sideboard": [
+      "besta-drawers-180",
+      "besta-bench-180",
+      "godishus-chest-60",
+      "tonstad-bedside",
+      "vikhammer-bedside",
+      "media-woven-walnut",
+      "media-raphael",
+      "media-tashia"
+    ],
+    "bookcase": [
+      "billy-80",
+      "lack-shelf-190",
+      "billy-oxberg-80"
+    ],
+    "shoe-cabinet": [
+      "bissa-shoe-cabinet",
+      "trones-shoe-cabinet"
+    ],
+    "washbasin": [
+      "nysjon-vanity",
+      "washbasin-cabinet-80"
+    ],
+    "bath": [
+      "shower-corner",
+      "bathtub-170"
+    ],
+    "toilet": [
+      "wall-hung-toilet"
+    ],
+    "wardrobe": [
+      "pax-forsand-100"
+    ]
+  },
+  "pieces": {
+    "switch": [
+      "light-switch"
+    ],
+    "socket": [
+      "wall-socket-double",
+      "wall-socket"
+    ],
+    "curtain": [
+      "curtain-linen-pair"
+    ],
+    "picture": [
+      "picture-cyanotype-50x70",
+      "picture-harvest-84x59",
+      "picture-flowers-50x70",
+      "picture-landscape",
+      "picture-fuji-70x50",
+      "picture-nocturne-40x30"
+    ],
+    "rug": [
+      "bronden-rug-200",
+      "strog-rug-155"
+    ],
+    "plant": [
+      "plant-ficus",
+      "plant-dracaena",
+      "plant-tall-clay",
+      "monstera-plant",
+      "spathiphyllum-plant",
+      "zamioculcas-plant"
+    ],
+    "floor-lamp": [
+      "lauters-floor-lamp",
+      "floor-lamp-brass"
+    ],
+    "table-lamp": [
+      "blidvader-table-lamp",
+      "dejsa-table-lamp"
+    ],
+    "pendant": [
+      "pendant-dome-black",
+      "pendant-globe-opal"
+    ],
+    "cushion": [
+      "cushion-velvet-blue",
+      "cushion-mustard",
+      "cushion-woven",
+      "cushion-terracotta"
+    ],
+    "books": [
+      "books-stack-design",
+      "books-stack-essays",
+      "magazines-stack"
+    ],
+    "row-of-books": [
+      "books-row-a",
+      "books-row-b",
+      "shelf-books-a",
+      "books-paperbacks"
+    ],
+    "vase": [
+      "vase-ceramic-d",
+      "vase-ceramic-b",
+      "kapkastanj-vase"
+    ],
+    "bowl": [
+      "gladelig-bowl",
+      "vitblecka-bowl"
+    ],
+    "salad-bowl": [
+      "blanda-bowl-bamboo"
+    ],
+    "board": [
+      "cutting-board",
+      "norrsjon-board"
+    ],
+    "small-plant": [
+      "plant-small"
+    ],
+    "soap": [
+      "ekoln-soap"
+    ],
+    "bath-mat": [
+      "toftbo-bath-mat-120",
+      "toftbo-bath-mat"
+    ],
+    "paper-holder": [
+      "brogrund-paper-holder"
+    ],
+    "hooks": [
+      "hovolm-hooks-oak"
+    ],
+    "desk-lamp": [
+      "tvarhand-desk-lamp"
+    ],
+    "laptop": [
+      "laptop-15"
+    ],
+    "fruit": [
+      "oranges",
+      "apples"
+    ],
+    "kettle": [
+      "kettle-cream"
+    ],
+    "towel-rack": [
+      "towel-rack-oak"
+    ],
+    "towels": [
+      "towels-stack"
+    ],
+    "clock": [
+      "wall-clock"
+    ],
+    "spot": [
+      "recessed-spot"
+    ],
+    "ceiling-lamp": [
+      "stockholm-pendant-50"
+    ]
+  }
+}

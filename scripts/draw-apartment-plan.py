@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the renderer's transcribed apartment geometry as a reviewable SVG."""
+"""Draw the walls, openings and furniture outlines of a plan file as a reviewable SVG.
+
+It shows the file, not the built scene: `plan_view` checks and draws that."""
 import argparse
 import html
 import json
@@ -13,8 +15,8 @@ def draw(plan: dict) -> str:
         '<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1150" viewBox="0 0 1320 1150">',
         '<rect width="1320" height="1150" fill="#f5f2eb"/>',
         '<g font-family="Arial, sans-serif" fill="#202b2b">',
-        '<text x="106" y="72" font-size="34" font-weight="bold">NANTES / APARTMENT STUDY</text>',
-        '<text x="106" y="112" font-size="17">Transcribed geometry · metres · ceiling 2.50 m</text>',
+        '<text x="106" y="72" font-size="34" font-weight="bold">' + html.escape(plan['name']) + '</text>',
+        '<text x="106" y="112" font-size="17">Transcribed geometry · metres · ceiling ' + f'{plan["ceiling_height"]:.2f} m</text>',
     ]
 
     def line(a, b, color, width=1):
@@ -22,10 +24,13 @@ def draw(plan: dict) -> str:
                         f'x2="{ox+b[0]*scale:.2f}" y2="{oy+b[1]*scale:.2f}" '
                         f'stroke="{color}" stroke-width="{width:.2f}"/>')
 
-    for region in plan['floor_regions']:
-        a, b = region['min'], region['max']
-        elements.append(f'<rect x="{ox+a[0]*scale}" y="{oy+a[1]*scale}" '
-                        f'width="{(b[0]-a[0])*scale}" height="{(b[1]-a[1])*scale}" fill="#e9e2d5"/>')
+    for item in plan.get('furniture', []):
+        if 'drawn' in item:
+            (x, z), (w, d) = item['position'], item['drawn']
+            elements.append(f'<rect x="{-w*scale/2:.2f}" y="{-d*scale/2:.2f}" width="{w*scale:.2f}" '
+                            f'height="{d*scale:.2f}" fill="#e9e2d5" stroke="#b3a58c" '
+                            f'transform="translate({ox+x*scale:.2f} {oy+z*scale:.2f}) '
+                            f'rotate({-item.get("yaw", 0)})"/>')
     for wall in plan['walls']:
         a, b = wall['start'], wall['end']
         length = math.dist(a, b)
@@ -48,6 +53,13 @@ def draw(plan: dict) -> str:
                                 f'{html.escape(opening["name"])} / {opening["width"]:.2f}</text>')
             elif opening['kind'] == 'entrance':
                 line(point(start), point(end), '#a88756', 4)
+            elif opening['kind'] == 'door':
+                # The leaf stands across the wall, on the side it swings to.
+                hinge = point(end if opening.get('hinge') == 'end' else start)
+                sign = -1 if opening['swing'] == 'left' else 1
+                leaf = [hinge[0] - direction[1]*sign*opening['width'],
+                        hinge[1] + direction[0]*sign*opening['width']]
+                line(hinge, leaf, '#a88756', 2)
             previous = end
         line(point(previous), b, '#303c3c', wall['thickness']*scale)
     for room in plan['rooms']:
@@ -68,8 +80,9 @@ def draw(plan: dict) -> str:
     elements.extend([
         '<text x="130" y="1070" font-size="14">0</text>',
         '<text x="380" y="1070" font-size="14" text-anchor="end">2.5 m</text>',
-        '<text x="460" y="1045" font-size="14">Atelier Fil · Rue des Pres · portfolio pp. 66–67</text>',
-        '<text x="460" y="1072" font-size="14">Manual study: inferred junctions and opening heights. Not a surveyed plan.</text>',
+        '<text x="460" y="1045" font-size="14">' + html.escape(
+            f'{plan["source"]["author"]} · {plan["source"]["project"]}') + '</text>',
+        '<text x="460" y="1072" font-size="14">Transcription, not a survey. Beige: furniture outlines read on the drawing.</text>',
         '<text x="460" y="1099" font-size="14">Orange: initial camera. Blue: glazing. Room areas are source annotations.</text>',
         '</g></svg>',
     ])

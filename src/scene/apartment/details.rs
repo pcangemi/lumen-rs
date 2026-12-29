@@ -269,19 +269,16 @@ pub(super) fn wool_rug(scene: &mut Scene, asset_root: &Path, layout: Layout) -> 
     let normal = scene
         .textures
         .load_data(&asset_root.join("textures/rug-normal.jpg"))?;
-    let [offset, width, height, _] = scene.textures.descriptors[normal];
-    for pixel in &mut scene.textures.pixels
-        [offset as usize..offset as usize + width as usize * height as usize]
-    {
+    scene.textures.decode_pending()?;
+    scene.textures.edit(normal, |pixel| {
         let tangent = Vec3::new(
-            (2.0 * pixel[0] - 1.0) * 0.3,
-            (2.0 * pixel[1] - 1.0) * 0.3,
-            2.0 * pixel[2] - 1.0,
+            (2.0 * pixel.x - 1.0) * 0.3,
+            (2.0 * pixel.y - 1.0) * 0.3,
+            2.0 * pixel.z - 1.0,
         )
         .normalize_or_zero();
-        let encoded = tangent * 0.5 + Vec3::splat(0.5);
-        *pixel = [encoded.x, encoded.y, encoded.z, 0.0];
-    }
+        tangent * 0.5 + Vec3::splat(0.5)
+    });
     let roughness = scene
         .textures
         .load_data(&asset_root.join("textures/rug-roughness.jpg"))?;
@@ -294,6 +291,7 @@ pub(super) fn wool_rug(scene: &mut Scene, asset_root: &Path, layout: Layout) -> 
     let edge = scene.add_material(Material::matte(Vec3::new(0.47, 0.41, 0.32)));
     let mut displacement = crate::texture::TextureAtlas::default();
     let height_map = displacement.load_data(&asset_root.join("textures/rug-height.png"))?;
+    displacement.decode_pending()?;
     let height =
         |x: f32, z: f32| 0.022 + 0.009 * displacement.sample(height_map, Vec2::new(x, z) * 0.9).x;
     let normal = |x: f32, z: f32| {

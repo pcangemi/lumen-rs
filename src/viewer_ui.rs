@@ -1,5 +1,9 @@
 //! Software-drawn native viewer UI. Kept independent of the window for headless checks.
-use crate::{output::tonemap, progressive::Tile};
+use crate::{
+    output::{Display, tonemap},
+    photo::Development,
+    progressive::Tile,
+};
 use font8x8::{BASIC_FONTS, UnicodeFonts};
 use glam::Vec3;
 
@@ -64,6 +68,7 @@ pub struct ViewerState {
     pub device: String,
     pub status: String,
     pub exposure: f32,
+    pub display: Display,
     pub progress: f32,
     pub completed_samples: u64,
     pub target_samples: u32,
@@ -111,6 +116,7 @@ impl ViewerState {
             device: String::new(),
             status: "BUILDING SCENE".into(),
             exposure,
+            display: Display::Standard,
             progress: 0.0,
             completed_samples: 0,
             target_samples: samples,
@@ -181,8 +187,8 @@ impl Canvas {
         }
     }
 }
-fn color(rgb: Vec3, exposure: f32) -> u32 {
-    let rgb = tonemap(rgb, exposure);
+fn color(rgb: Vec3, exposure: f32, development: Option<Development>) -> u32 {
+    let rgb = development.map_or_else(|| tonemap(rgb, exposure), |photo| photo.color(rgb));
     ((rgb.x * 255.0 + 0.5) as u32) << 16
         | ((rgb.y * 255.0 + 0.5) as u32) << 8
         | (rgb.z * 255.0 + 0.5) as u32
@@ -305,16 +311,21 @@ pub fn draw_cached(
     };
     if cache.key.as_ref() != Some(&key) {
         cache.pixels.resize(display_width * display_height, 0);
+        let meter = |pixels: &[Vec3]| {
+            (state.display == Display::Photograph)
+                .then(|| Development::meter(pixels, state.exposure))
+        };
         if let Some(preview) = &state.preview {
             // Tone-map each low-resolution preview pixel once, then scale packed colors.
             let mapped;
             let colors = if let Some(pixels) = &preview.packed {
                 pixels.as_slice()
             } else {
+                let photo = meter(&preview.pixels);
                 mapped = preview
                     .pixels
                     .iter()
-                    .map(|p| color(*p, state.exposure))
+                    .map(|p| color(*p, state.exposure, photo))
                     .collect::<Vec<_>>();
                 &mapped
             };
@@ -326,13 +337,14 @@ pub fn draw_cached(
                 }
             }
         } else {
+            let photo = meter(state.display_pixels());
             for y in 0..display_height {
                 for x in 0..display_width {
                     let source_x = ((x as f32 / scale) as u32).min(state.image_width - 1);
                     let source_y = ((y as f32 / scale) as u32).min(state.image_height - 1);
                     let index = (source_y * state.image_width + source_x) as usize;
                     cache.pixels[y * display_width + x] =
-                        color(state.display_pixels()[index], state.exposure);
+                        color(state.display_pixels()[index], state.exposure, photo);
                 }
             }
         }

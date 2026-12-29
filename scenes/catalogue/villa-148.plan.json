@@ -1,0 +1,556 @@
+{
+ "name": "Villa 148 m² en U",
+ "units": "meters",
+ "ceiling_height": 2.7,
+ "source": {
+  "author": "Lumen",
+  "project": "Catalogue",
+  "url": "",
+  "pages": [],
+  "status": "Typical layout drawn for the Lumen catalogue. It describes no real property.",
+  "assumptions": [
+   "Every dimension is a design choice."
+  ]
+ },
+ "rooms": [
+  {
+   "name": "Suite parentale",
+   "source_area": 16.47,
+   "label": [
+    2.0,
+    2.1
+   ]
+  },
+  {
+   "name": "Dégagement",
+   "source_area": 8.27,
+   "label": [
+    4.65,
+    2.1
+   ]
+  },
+  {
+   "name": "Dégagement 2",
+   "source_area": 8.27,
+   "label": [
+    12.35,
+    2.1
+   ]
+  },
+  {
+   "name": "Chambre 1",
+   "source_area": 16.47,
+   "label": [
+    15.0,
+    2.1
+   ]
+  },
+  {
+   "name": "Salle d'eau suite",
+   "source_area": 9.19,
+   "label": [
+    2.0,
+    5.4
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  },
+  {
+   "name": "Salle de bain",
+   "source_area": 9.19,
+   "label": [
+    15.0,
+    5.4
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  },
+  {
+   "name": "Chambre 2",
+   "source_area": 18.85,
+   "label": [
+    2.0,
+    9.0
+   ]
+  },
+  {
+   "name": "Entrée",
+   "source_area": 5.81,
+   "label": [
+    4.65,
+    9.0
+   ]
+  },
+  {
+   "name": "Séjour / cuisine",
+   "source_area": 36.53,
+   "label": [
+    8.5,
+    9.0
+   ]
+  },
+  {
+   "name": "Bureau",
+   "source_area": 18.85,
+   "label": [
+    15.0,
+    9.0
+   ]
+  }
+ ],
+ "arrange": true,
+ "environment": {
+  "map": {
+   "file": "symmetrical_garden_02_8k.hdr",
+   "intensity": 1.0
+  }
+ },
+ "camera": {
+  "from": [
+   7.5,
+   1.4,
+   8.0
+  ],
+  "target": [
+   8.5,
+   1.1,
+   9.0
+  ],
+  "fov": 60
+ },
+ "mood": "petrole",
+ "finishes": {
+  "tiles": {},
+  "wall-tiles": {}
+ },
+ "walls": [
+  {
+   "name": "Mur 1",
+   "start": [
+    -0.15,
+    -0.3
+   ],
+   "end": [
+    -0.15,
+    11.7
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 2.1",
+     "kind": "glazing",
+     "offset": 1.8,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 11.1",
+     "kind": "glazing",
+     "offset": 5.4,
+     "width": 0.6,
+     "bottom": 1.35,
+     "top": 2.15,
+     "leaves": 1
+    },
+    {
+     "name": "Fenêtre 8.1",
+     "kind": "glazing",
+     "offset": 8.7,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 2",
+   "start": [
+    4.0,
+    -0.04
+   ],
+   "end": [
+    4.0,
+    11.44
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Suite parentale",
+     "kind": "door",
+     "offset": 3.28,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "right",
+     "open": 85.0
+    },
+    {
+     "name": "Porte Chambre 2",
+     "kind": "door",
+     "offset": 6.76,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "right",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 3",
+   "start": [
+    5.45,
+    -0.3
+   ],
+   "end": [
+    5.45,
+    6.6
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 6.1",
+     "kind": "glazing",
+     "offset": 2.9,
+     "width": 1.4,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 4",
+   "start": [
+    5.3,
+    6.56
+   ],
+   "end": [
+    5.3,
+    11.44
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Séjour / cuisine",
+     "kind": "door",
+     "offset": 2.02,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 5",
+   "start": [
+    11.55,
+    -0.3
+   ],
+   "end": [
+    11.55,
+    6.6
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 7.1",
+     "kind": "glazing",
+     "offset": 2.9,
+     "width": 1.4,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 6",
+   "start": [
+    13.0,
+    -0.04
+   ],
+   "end": [
+    13.0,
+    11.44
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Chambre 1",
+     "kind": "door",
+     "offset": 3.28,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "end",
+     "swing": "left",
+     "open": 85.0
+    },
+    {
+     "name": "Porte Salle de bain",
+     "kind": "door",
+     "offset": 5.02,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 40.0
+    },
+    {
+     "name": "Porte Bureau",
+     "kind": "door",
+     "offset": 6.76,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "left",
+     "open": 85.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 7",
+   "start": [
+    17.15,
+    -0.3
+   ],
+   "end": [
+    17.15,
+    11.7
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 10.1",
+     "kind": "glazing",
+     "offset": 5.4,
+     "width": 0.6,
+     "bottom": 1.35,
+     "top": 2.15,
+     "leaves": 1
+    },
+    {
+     "name": "Fenêtre 9.1",
+     "kind": "glazing",
+     "offset": 8.7,
+     "width": 1.2,
+     "bottom": 0.9,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 8",
+   "start": [
+    -0.3,
+    -0.15
+   ],
+   "end": [
+    5.6,
+    -0.15
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 1.1",
+     "kind": "glazing",
+     "offset": 1.2,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 9",
+   "start": [
+    11.4,
+    -0.15
+   ],
+   "end": [
+    17.3,
+    -0.15
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 3.1",
+     "kind": "glazing",
+     "offset": 2.5,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 10",
+   "start": [
+    -0.04,
+    4.2
+   ],
+   "end": [
+    4.04,
+    4.2
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Porte Salle d'eau suite",
+     "kind": "door",
+     "offset": 0.16,
+     "width": 0.84,
+     "bottom": 0.0,
+     "top": 2.07,
+     "hinge": "start",
+     "swing": "right",
+     "open": 40.0
+    }
+   ]
+  },
+  {
+   "name": "Mur 11",
+   "start": [
+    12.96,
+    4.2
+   ],
+   "end": [
+    17.04,
+    4.2
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Mur 12",
+   "start": [
+    -0.04,
+    6.6
+   ],
+   "end": [
+    5.34,
+    6.6
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Passage 3",
+     "kind": "passage",
+     "offset": 4.19,
+     "width": 1.0,
+     "bottom": 0.0,
+     "top": 2.2
+    }
+   ]
+  },
+  {
+   "name": "Mur 13",
+   "start": [
+    5.3,
+    6.45
+   ],
+   "end": [
+    11.7,
+    6.45
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Fenêtre 4.1",
+     "kind": "glazing",
+     "offset": 0.667,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 4.2",
+     "kind": "glazing",
+     "offset": 3.533,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Mur 14",
+   "start": [
+    11.66,
+    6.6
+   ],
+   "end": [
+    17.04,
+    6.6
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Passage 6",
+     "kind": "passage",
+     "offset": 0.19,
+     "width": 1.0,
+     "bottom": 0.0,
+     "top": 2.2
+    }
+   ]
+  },
+  {
+   "name": "Mur 15",
+   "start": [
+    -0.3,
+    11.55
+   ],
+   "end": [
+    17.3,
+    11.55
+   ],
+   "thickness": 0.3,
+   "openings": [
+    {
+     "name": "Entrée",
+     "kind": "entrance",
+     "offset": 4.48,
+     "width": 0.94,
+     "bottom": 0.0,
+     "top": 2.12,
+     "hinge": "start",
+     "swing": "left"
+    },
+    {
+     "name": "Fenêtre 5.1",
+     "kind": "glazing",
+     "offset": 6.7,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    },
+    {
+     "name": "Fenêtre 5.2",
+     "kind": "glazing",
+     "offset": 10.0,
+     "width": 2.2,
+     "bottom": 0.0,
+     "top": 2.15,
+     "leaves": 2
+    }
+   ]
+  }
+ ]
+}

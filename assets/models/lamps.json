@@ -1,0 +1,19 @@
+{
+ "about": "Where the light of each lamp comes from. `bulb`: centre of a bulb hidden in the shade, in metres, in the coordinates of the model. `part`: material of the model that shines by itself, as its author made it. `opal`: material of a milky glass that the bulb shines through. `lumens`: what such a lamp is sold with.",
+ "lamps": {
+  "kuddlava-pendant-59": {"lumens": 1100, "bulb": [0, 0.09, 0]},
+  "stockholm-pendant-50": {"lumens": 1100, "bulb": [0, 0.17, 0]},
+  "regnskur-pendant-50": {"lumens": 1100, "bulb": [0, 0.24, 0]},
+  "blidvader-table-lamp": {"lumens": 470, "bulb": [0, 0.38, 0]},
+  "dejsa-table-lamp": {"lumens": 400, "bulb": [0, 0.21, 0.06]},
+  "lauters-floor-lamp": {"lumens": 800, "bulb": [0.065, 1.27, 0]},
+  "barlast-floor-lamp": {"lumens": 800, "bulb": [0, 1.38, 0]},
+  "okensand-floor-lamp": {"lumens": 800, "bulb": [-0.09, 1.37, -0.03]},
+  "pendant-globe-opal": {"lumens": 1100, "bulb": [0, 0.13, 0], "opal": "modern_ceiling_lamp_01_glass"},
+  "pendant-dome-black": {"lumens": 800, "part": "Frosted bulb"},
+  "floor-lamp-brass": {"lumens": 600, "part": "Glass Texture"},
+  "pendant-hanks": {"lumens": 600, "bulb": [0, 0.065, 0], "opal": "White"},
+  "pendant-decorative": {"lumens": 600, "part": "lightbulb_01_glass"},
+  "pendant-round-brass": {"lumens": 1800, "part": "lumière"}
+ }
+}

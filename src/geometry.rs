@@ -52,6 +52,9 @@ pub struct Hit {
     pub primitive: usize,
     pub material: usize,
 }
+/// Longest edge, in metres, times the bend of the normals in radians, of a facet that is
+/// treated as curved. Its surface rises by less than a quarter of this.
+const MAX_CURVE: f32 = 0.03;
 #[inline]
 /// Read the xyz part of a packed float4.
 pub fn unpack_vec3(a: [f32; 4]) -> Vec3 {
@@ -125,6 +128,49 @@ impl Primitive {
         }
     }
     #[inline]
+    /// The point and normal of the curved surface that this triangle stands for.
+    ///
+    /// Vertex normals hide facets from the shading, but not from shadow rays: near the edge
+    /// of the light, facets shadow each other in a sawtooth. Leaving from the surface that
+    /// touches the tangent planes of the vertices removes it (J. Hanika, "Hacking the Shadow
+    /// Terminator", Ray Tracing Gems II). Flat and hollow triangles have nothing to correct.
+    pub fn curved(&self, hit: &Hit) -> Option<(Vec3, Vec3)> {
+        if self.info[0] != 1 {
+            return None;
+        }
+        let (e1, e2) = (unpack_vec3(self.p1), unpack_vec3(self.p2));
+        let from = hit.p - unpack_vec3(self.p0);
+        let (a, b, c) = (e1.dot(e1), e1.dot(e2), e2.dot(e2));
+        let determinant = a * c - b * b;
+        if determinant <= 0.0 {
+            return None;
+        }
+        let (d, e) = (from.dot(e1), from.dot(e2));
+        let u = ((c * d - b * e) / determinant).clamp(0.0, 1.0);
+        let w = ((a * e - b * d) / determinant).clamp(0.0, 1.0 - u);
+        let shares = [1.0 - u - w, u, w];
+        let normals = [self.n0, self.n1, self.n2].map(unpack_vec3);
+        let normal = normals[0] * shares[0] + normals[1] * shares[1] + normals[2] * shares[2];
+        let side = if normal.dot(hit.geometric) < 0.0 {
+            -1.0
+        } else {
+            1.0
+        };
+        let spread = normals
+            .iter()
+            .map(|n| (*n * side - hit.geometric).length_squared())
+            .fold(0.0, f32::max);
+        // Normals averaged over the corners of a large flat face describe no curve.
+        if !(1e-8..0.5).contains(&spread) || spread * a.max(c) > MAX_CURVE * MAX_CURVE {
+            return None;
+        }
+        let mut lift = Vec3::ZERO;
+        for ((normal, corner), share) in normals.iter().zip([Vec3::ZERO, e1, e2]).zip(shares) {
+            let normal = *normal * side;
+            lift -= normal * ((from - corner).dot(normal).min(0.0) * share);
+        }
+        (lift != Vec3::ZERO).then(|| (hit.p + lift, (normal * side).normalize()))
+    }
     pub fn intersect(&self, ray: Ray, max_t: f32, index: usize) -> Option<Hit> {
         let (t, outward, mut shading, uv) = if self.info[0] == 0 {
             let oc = ray.origin - unpack_vec3(self.p0);

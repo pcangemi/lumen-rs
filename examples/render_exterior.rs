@@ -58,7 +58,7 @@ fn main() -> Result<()> {
         settings.width,
         settings.height,
     )?;
-    result.stats.denoiser = Some("Open Image Denoise 2.x / CPU / high".into());
+    result.stats.denoiser = Some("Open Image Denoise 2.x / high".into());
     result.stats.denoise_seconds = started.elapsed().as_secs_f64();
     output::save(&result, Path::new(&format!("{base}.png")), 0.0, true)?;
     Ok(())

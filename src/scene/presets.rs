@@ -33,8 +33,8 @@ pub fn preset_with_sun(name: &str, aspect: f32, sun: Option<SunSettings>) -> Res
         "outdoor" => outdoor(aspect)?,
         "clouds" => clouds(aspect)?,
         "coastal-villa" => super::coastal_villa::build(aspect, sun.unwrap_or_default())?,
-        "nantes-apartment" => super::nantes::build(aspect, true)?,
-        "nantes-apartment-empty" => super::nantes::build(aspect, false)?,
+        "nantes-apartment" => super::plan::nantes(aspect, true)?,
+        "nantes-apartment-empty" => super::plan::nantes(aspect, false)?,
         _ => bail!("Unknown scene: {name}. Choose {}", PRESET_NAMES.join(", ")),
     };
     s.finish()?;

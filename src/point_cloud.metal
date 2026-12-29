@@ -5,10 +5,12 @@ struct Point { float4 position, color; };
 struct Vertex { float4 position [[position]]; float size [[point_size]]; float4 color; };
 vertex Vertex cloud_vertex(uint id [[vertex_id]], device const Point *points [[buffer(0)]], constant Camera &camera [[buffer(1)]], constant float2 &style [[buffer(2)]]) {
     float3 relative = points[id].position.xyz - camera.origin.xyz;
-    float depth = dot(relative, camera.forward.xyz);
+    // A shifted lens keeps the image plane perpendicular to the axis.
+    float shift = dot(camera.forward.xyz, camera.up.xyz);
+    float depth = dot(relative, camera.forward.xyz - camera.up.xyz * shift);
     Vertex out;
     out.position = float4(dot(relative, camera.right.xyz) / camera.right.w,
-                          dot(relative, camera.up.xyz) / camera.up.w,
+                          (dot(relative, camera.up.xyz) - depth * shift) / camera.up.w,
                           (100.0f / (100.0f - .03f) - (100.0f * .03f / (100.0f - .03f)) / max(depth - style.y, .031f)) * depth, depth);
     out.size = clamp(2.0f - depth * .025f, 1.2f, 2.0f) * style.x;
     out.color = float4(sqrt(points[id].color.xyz) / (1.0f + max(depth, 0.0f) * .045f), 1);

@@ -1,5 +1,5 @@
 //! Display transform and lossless PNG / linear OpenEXR output.
-use crate::render::RenderOutput;
+use crate::{photo::Development, render::RenderOutput};
 use anyhow::Result;
 use glam::Vec3;
 use std::path::Path;
@@ -18,22 +18,46 @@ pub fn tonemap(c: Vec3, exposure: f32) -> Vec3 {
     .clamp(Vec3::ZERO, Vec3::ONE);
     Vec3::new(srgb(mapped.x), srgb(mapped.y), srgb(mapped.z))
 }
+/// How linear light becomes a displayed image.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Display {
+    /// A fixed tone curve on every pixel.
+    #[default]
+    Standard,
+    /// Metered and developed like a photograph; `exposure` then corrects the metering.
+    Photograph,
+}
+
+/// Display-encoded bytes of an image, row by row.
+pub fn encode(pixels: &[Vec3], width: u32, exposure: f32, display: Display) -> Vec<u8> {
+    let shown: Vec<Vec3> = match display {
+        Display::Standard => pixels.iter().map(|c| tonemap(*c, exposure)).collect(),
+        Display::Photograph => {
+            let height = pixels.len() / width as usize;
+            Development::meter(pixels, exposure).develop(pixels, width as usize, height)
+        }
+    };
+    shown
+        .iter()
+        .flat_map(|c| c.to_array().map(|x| (x * 255.0 + 0.5) as u8))
+        .collect()
+}
+
 pub fn save(render: &RenderOutput, path: &Path, exposure: f32, exr: bool) -> Result<()> {
+    save_as(render, path, exposure, exr, Display::Standard)
+}
+
+pub fn save_as(
+    render: &RenderOutput,
+    path: &Path,
+    exposure: f32,
+    exr: bool,
+    display: Display,
+) -> Result<()> {
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?
     }
-    let data: Vec<u8> = render
-        .pixels
-        .iter()
-        .flat_map(|c| {
-            let c = tonemap(*c, exposure);
-            [
-                (c.x * 255.0 + 0.5) as u8,
-                (c.y * 255.0 + 0.5) as u8,
-                (c.z * 255.0 + 0.5) as u8,
-            ]
-        })
-        .collect();
+    let data = encode(&render.pixels, render.stats.width, exposure, display);
     image::save_buffer_with_format(
         path,
         &data,

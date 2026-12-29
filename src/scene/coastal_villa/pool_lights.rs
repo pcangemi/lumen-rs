@@ -332,7 +332,13 @@ mod tests {
             ..Default::default()
         };
         let cpu = render::cpu(&scene, settings).unwrap();
-        let gpu = crate::metal_backend::render(&scene, settings).unwrap();
+        // The reference kernel draws the CPU's random numbers, so pixels can be compared.
+        let reference = crate::metal_backend::MetalTuning::default();
+        let gpu = crate::metal_backend::MetalRenderer::with_tuning(&scene, reference)
+            .unwrap()
+            .render(scene.camera, settings, &Default::default(), false, |_| {})
+            .unwrap();
+        let production = crate::metal_backend::render(&scene, settings).unwrap();
         let energy = |pixels: &[Vec3]| pixels.iter().map(|p| p.element_sum()).sum::<f32>();
         let a = energy(&cpu.pixels);
         let b = energy(&gpu.pixels);
@@ -347,6 +353,7 @@ mod tests {
             "Internal LED transport: CPU {a:.5}, Metal {b:.5}; relative pixel error {error:.6}"
         );
         assert!((a - b).abs() / a < 0.025);
+        assert!((a - energy(&production.pixels)).abs() / a < 0.025);
         assert!(
             error < 0.025,
             "The spatial diffusion pattern must match as well as total energy"

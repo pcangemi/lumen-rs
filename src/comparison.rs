@@ -14,11 +14,11 @@ pub fn export(scene: &Scene, settings: RenderSettings, path: &Path) -> Result<()
     );
     std::fs::create_dir_all(path)?;
     let mut textures = Vec::new();
-    for (index, &[offset, width, height, _]) in scene.textures.descriptors.iter().enumerate() {
-        let pixels: Vec<f32> = scene.textures.pixels
-            [offset as usize..offset as usize + width as usize * height as usize]
-            .iter()
-            .flat_map(|pixel| [pixel[0], pixel[1], pixel[2]])
+    for (index, &[_, width, height, _]) in scene.textures.descriptors.iter().enumerate() {
+        let pixels: Vec<f32> = scene
+            .textures
+            .texels(index)
+            .flat_map(|texel| texel.to_array())
             .collect();
         let filename = format!("texture-{index}.exr");
         image::Rgb32FImage::from_raw(width, height, pixels)
@@ -97,7 +97,7 @@ pub fn export(scene: &Scene, settings: RenderSettings, path: &Path) -> Result<()
             detail[3] = detail[3].abs();
             json!({
                 "base": m.base, "surface": m.surface, "emission": m.emission,
-                "absorption": m.absorption, "detail": detail, "maps": m.maps,
+                "absorption": m.absorption, "detail": detail, "maps": m.maps, "grain": m.grain,
                 "world_projection": m.detail[3] < 0.0,
             })
         })

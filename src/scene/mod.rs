@@ -2,11 +2,18 @@
 mod apartment;
 mod coastal_villa;
 mod file;
-mod nantes;
+mod plan;
 mod presets;
 mod sun;
 mod water;
 pub use file::load;
+pub use plan::{
+    Arrangement, Change, Choices, DrawingComparison, DrawnLevel, DrawnOpening, DrawnRoom,
+    DrawnStair, DrawnWall, Fault, Issue, LevelMeasure, Measure, MoodSample, Obstacle, Outside,
+    PlanDrawing, PlanReport, Railing, Refusal, RoomMeasure, RoomView, Space, Stand, Standing,
+    Trouble, Unfit, Workshop, check_plan, draw_plan, inspect_plan, load_plan, load_plan_rooms,
+    model_portrait, moods, outsides, plan_measures, plan_spaces, stair_outlines,
+};
 pub use presets::{PRESET_NAMES, preset, preset_with_sun};
 pub use sun::SunSettings;
 pub use water::{SurfaceRipple, WaterContact, Waves};
@@ -43,6 +50,26 @@ pub struct Scene {
     pub camera: Camera,
     pub sky: Vec3,
     pub horizon: Vec3,
+    pub display: crate::output::Display,
+    /// Least roughness of a surface seen after a diffuse bounce; zero keeps every caustic.
+    /// The sun mirrored by a polished handle onto a wall is a few speckles in a render and
+    /// invisible in a photograph.
+    pub caustic_roughness: f32,
+    /// To look into a home from above.
+    pub section: Section,
+}
+/// Height above which the camera sees nothing. Light still meets what stands there. Zero shows
+/// everything. It changes between two images of a scene that a renderer holds.
+#[derive(Default)]
+pub struct Section(std::sync::atomic::AtomicU32);
+impl Section {
+    pub fn height(&self) -> f32 {
+        f32::from_bits(self.0.load(std::sync::atomic::Ordering::Relaxed))
+    }
+    pub fn set(&self, height: f32) {
+        let bits = height.max(0.0).to_bits();
+        self.0.store(bits, std::sync::atomic::Ordering::Relaxed);
+    }
 }
 /// Linear equirectangular radiance, shared by camera, reflection and GI rays.
 #[derive(Clone, Copy)]
@@ -55,8 +82,76 @@ pub struct EnvironmentMap {
     /// World-to-environment rotation, before the legacy longitude offset.
     pub orientation: glam::Quat,
 }
+/// A parsed OBJ file. Reading is the slow part, and files can be read at the same time.
+pub(crate) struct ObjFile {
+    folder: std::path::PathBuf,
+    models: Vec<tobj::Model>,
+    materials: Vec<tobj::Material>,
+}
+
+impl ObjFile {
+    pub fn read(path: &Path) -> Result<Self> {
+        let mut reader = std::io::BufReader::new(
+            std::fs::File::open(path).with_context(|| format!("Opening OBJ {}", path.display()))?,
+        );
+        let base = path.parent().unwrap_or(Path::new("."));
+        let (models, materials) = tobj::load_obj_buf(
+            &mut reader,
+            &tobj::LoadOptions {
+                triangulate: true,
+                single_index: true,
+                ..Default::default()
+            },
+            |relative| {
+                let mtl_path = base.join(relative);
+                let mtl_path = std::fs::canonicalize(&mtl_path)
+                    .map_err(|_| tobj::LoadError::OpenFileFailed)?;
+                let (mut materials, names) = tobj::load_mtl(&mtl_path)?;
+                for material in &mut materials {
+                    for key in ["norm", "map_Pr", "map_Pm"] {
+                        if let Some(texture) = material.unknown_param.get_mut(key) {
+                            *texture = mtl_path
+                                .parent()
+                                .unwrap_or(base)
+                                .join(&*texture)
+                                .to_string_lossy()
+                                .into_owned();
+                        }
+                    }
+                    if let Some(texture) = &mut material.dissolve_texture {
+                        *texture = mtl_path
+                            .parent()
+                            .unwrap_or(base)
+                            .join(&*texture)
+                            .to_string_lossy()
+                            .into_owned();
+                    }
+                    if let Some(texture) = &material.diffuse_texture {
+                        material.diffuse_texture = Some(
+                            mtl_path
+                                .parent()
+                                .unwrap_or(base)
+                                .join(texture)
+                                .to_string_lossy()
+                                .into_owned(),
+                        );
+                    }
+                }
+                Ok((materials, names))
+            },
+        )
+        .with_context(|| format!("Importing OBJ {}", path.display()))?;
+        Ok(Self {
+            folder: base.to_owned(),
+            models,
+            materials: materials.context("Reading MTL materials")?,
+        })
+    }
+}
+
 impl Scene {
-    fn empty(camera: Camera) -> Self {
+    /// A scene to fill, then to `finish`.
+    pub fn empty(camera: Camera) -> Self {
         Self {
             environment_map: None,
             medium: None,
@@ -68,9 +163,21 @@ impl Scene {
             camera,
             sky: Vec3::splat(0.02),
             horizon: Vec3::splat(0.02),
+            display: Default::default(),
+            caustic_roughness: 0.0,
+            section: Section::default(),
         }
     }
+    /// A ray of the camera from where the section of the scene lets it see.
+    pub fn under_section(&self, mut ray: crate::geometry::Ray) -> crate::geometry::Ray {
+        let section = self.section.height();
+        if section > 0.0 && ray.origin.y > section && ray.direction.y < 0.0 {
+            ray.origin += ray.direction * ((section - ray.origin.y) / ray.direction.y);
+        }
+        ray
+    }
     pub fn finish(&mut self) -> Result<()> {
+        self.textures.decode_pending()?;
         if let Some(medium) = self.medium {
             let binding = medium.parameters[3];
             ensure!(
@@ -125,6 +232,8 @@ impl Scene {
                     .chain(&material.emission)
                     .chain(&material.absorption)
                     .chain(&material.detail)
+                    .chain(&material.grain)
+                    .chain(&material.finish)
                     .all(|x| x.is_finite()),
                 "Material parameters must be finite"
             );
@@ -138,13 +247,18 @@ impl Scene {
                     && unpack_vec3(material.absorption).min_element() >= 0.0
                     && (0.0..=1.0).contains(&material.absorption[3])
                     && (!material.is_glass() || material.absorption[3] == 0.0)
+                    && material.finish.iter().all(|x| (0.0..=1.0).contains(x))
+                    && material.finish[3] <= 0.05
                     && unpack_vec3(material.emission).min_element() >= 0.0,
-                "Invalid material reflectance, transmission or absorption"
+                "Invalid material reflectance, transmission or absorption: {material:?}"
             );
             ensure!(
                 material.detail[2] >= 0.0
                     && material.detail[2].fract() == 0.0
-                    && material.detail[2] as usize <= self.textures.descriptors.len(),
+                    && material.detail[2] as usize <= self.textures.descriptors.len()
+                    && material.grain[0] >= 0.0
+                    && material.grain[0].fract() == 0.0
+                    && material.grain[0] as usize <= self.textures.descriptors.len(),
                 "Invalid texture index"
             );
         }
@@ -255,16 +369,34 @@ impl Scene {
     /// Texture colors are decoded to linear RGB before shading.
     pub fn surface_color(&self, hit: &crate::geometry::Hit) -> Vec3 {
         let material = &self.materials[hit.material];
-        let color = material.color(hit.p);
-        if material.detail[2] < 1.0 {
-            return color;
-        }
-        let uv = self.surface_uv(hit);
-        color
-            * Vec3::ONE.lerp(
+        let mut color = material.color(hit.p);
+        if material.detail[2] >= 1.0 {
+            let uv = self.surface_uv(hit);
+            color *= Vec3::ONE.lerp(
                 self.textures.sample(material.detail[2] as usize - 1, uv),
                 material.base[3],
-            )
+            );
+        }
+        if let Some((grain, ..)) = self.grain(hit) {
+            let tone = 1.0 + (grain.z * 2.0 - 1.0) * material.grain[3];
+            color = (color * tone.max(0.0)).min(Vec3::ONE);
+        }
+        color
+    }
+    /// Texel of the material's grain, and the two directions it is laid along. It is
+    /// projected along the nearest axis, at its real size, whatever the model's own maps.
+    fn grain(&self, hit: &crate::geometry::Hit) -> Option<(Vec3, Vec3, Vec3)> {
+        let [texture, scale, ..] = self.materials[hit.material].grain;
+        if texture < 1.0 {
+            return None;
+        }
+        let (tangent, bitangent) = projection(hit.normal);
+        let uv = Vec2::new(hit.p.dot(tangent), hit.p.dot(bitangent)) * scale;
+        Some((
+            self.textures.sample(texture as usize - 1, uv),
+            tangent,
+            bitangent,
+        ))
     }
     fn surface_uv(&self, hit: &crate::geometry::Hit) -> Vec2 {
         let material = &self.materials[hit.material];
@@ -284,6 +416,25 @@ impl Scene {
     }
     /// Evaluate data maps without changing geometric normals or ray offsets.
     pub fn surface_shading(&self, hit: &crate::geometry::Hit, outgoing: Vec3) -> (Material, Vec3) {
+        let (material, mut normal) = self.mapped_shading(hit, outgoing);
+        if let Some((grain, tangent, bitangent)) = self.grain(hit) {
+            let slope = (grain * 2.0 - Vec3::ONE) * material.grain[2];
+            let candidate = (normal + tangent * slope.x + bitangent * slope.y).normalize_or_zero();
+            if candidate.dot(hit.geometric) > 0.05 && candidate.dot(outgoing) > 0.05 {
+                normal = candidate;
+            }
+        }
+        if let Some((tilt, _)) = self.lean(hit) {
+            normal = crate::edges::turned(normal, tilt, outgoing);
+        }
+        (material, normal)
+    }
+    /// How the surface leans near a rounded edge; see `edges::lean`.
+    pub fn lean(&self, hit: &crate::geometry::Hit) -> Option<(Vec3, f32)> {
+        let radius = self.materials[hit.material].finish[3];
+        crate::edges::lean(&self.primitives[hit.primitive], hit, radius)
+    }
+    fn mapped_shading(&self, hit: &crate::geometry::Hit, outgoing: Vec3) -> (Material, Vec3) {
         let mut material = self.materials[hit.material];
         let mut normal = hit.normal;
         if material.is_glass() || material.maps == [0; 4] {
@@ -303,14 +454,7 @@ impl Scene {
             let mapped = self.textures.sample(material.maps[0] as usize - 1, uv) * 2.0 - Vec3::ONE;
             let primitive = &self.primitives[hit.primitive];
             let frame = if material.detail[3] < 0.0 {
-                let n = hit.normal.abs();
-                Some(if n.y >= n.x && n.y >= n.z {
-                    (Vec3::X, Vec3::Z)
-                } else if n.x > n.z {
-                    (Vec3::Z, Vec3::Y)
-                } else {
-                    (Vec3::X, Vec3::Y)
-                })
+                Some(projection(hit.normal))
             } else if primitive.info[0] == 1 {
                 let du = Vec2::new(
                     primitive.uv01[2] - primitive.uv01[0],
@@ -517,59 +661,21 @@ impl Scene {
                 "Invalid OBJ material override"
             );
         }
-        let mut reader = std::io::BufReader::new(
-            std::fs::File::open(path).with_context(|| format!("Opening OBJ {}", path.display()))?,
-        );
-        let base = path.parent().unwrap_or(Path::new("."));
-        let (models, mtls) = tobj::load_obj_buf(
-            &mut reader,
-            &tobj::LoadOptions {
-                triangulate: true,
-                single_index: true,
-                ..Default::default()
-            },
-            |relative| {
-                let mtl_path = base.join(relative);
-                let mtl_path = std::fs::canonicalize(&mtl_path)
-                    .map_err(|_| tobj::LoadError::OpenFileFailed)?;
-                let (mut materials, names) = tobj::load_mtl(&mtl_path)?;
-                for material in &mut materials {
-                    for key in ["norm", "map_Pr", "map_Pm"] {
-                        if let Some(texture) = material.unknown_param.get_mut(key) {
-                            *texture = mtl_path
-                                .parent()
-                                .unwrap_or(base)
-                                .join(&*texture)
-                                .to_string_lossy()
-                                .into_owned();
-                        }
-                    }
-                    if let Some(texture) = &mut material.dissolve_texture {
-                        *texture = mtl_path
-                            .parent()
-                            .unwrap_or(base)
-                            .join(&*texture)
-                            .to_string_lossy()
-                            .into_owned();
-                    }
-                    if let Some(texture) = &material.diffuse_texture {
-                        material.diffuse_texture = Some(
-                            mtl_path
-                                .parent()
-                                .unwrap_or(base)
-                                .join(texture)
-                                .to_string_lossy()
-                                .into_owned(),
-                        );
-                    }
-                }
-                Ok((materials, names))
-            },
-        )
-        .with_context(|| format!("Importing OBJ {}", path.display()))?;
+        let file = ObjFile::read(path)?;
+        self.add_obj(&file, position, scale, rotation, override_material)
+    }
+
+    fn add_obj(
+        &mut self,
+        file: &ObjFile,
+        position: Vec3,
+        scale: f32,
+        rotation: f32,
+        override_material: Option<usize>,
+    ) -> Result<usize> {
+        let mtls = &file.materials;
         let offset = self.materials.len();
-        let mtls = mtls.context("Reading MTL materials")?;
-        for m in &mtls {
+        for m in mtls {
             let color = Vec3::from(m.diffuse.unwrap_or([0.7; 3]));
             let mut mat = Material::matte(color);
             mat.surface[0] = (2.0 / (m.shininess.unwrap_or(30.0) + 2.0))
@@ -581,11 +687,17 @@ impl Scene {
                     (Vec3::ONE - color) * 0.2,
                 )
             }
+            if m.unknown_param.contains_key("thin") {
+                // Panes and picture glass: a sheet, not a volume that bends light.
+                mat = Material::thin_glass(m.optical_density.unwrap_or(1.5).max(1.0));
+            }
+            if let Some(value) = m.unknown_param.get("translucency") {
+                mat = mat.translucent(value.parse().context("Invalid MTL translucency")?);
+            }
             if override_material.is_none()
                 && let Some(texture) = &m.diffuse_texture
             {
-                let texture_path = path.parent().unwrap_or(Path::new(".")).join(texture);
-                let index = self.textures.load(&texture_path)?;
+                let index = self.textures.load(&file.folder.join(texture))?;
                 mat = mat.textured(index, 1.0);
             }
             if override_material.is_none() {
@@ -612,8 +724,8 @@ impl Scene {
         let fallback = self.add_material(Material::matte(Vec3::splat(0.7)));
         let rot = Mat3::from_rotation_y(rotation.to_radians());
         let before = self.primitives.len();
-        for model in models {
-            let m = model.mesh;
+        for model in &file.models {
+            let m = &model.mesh;
             let material = override_material.unwrap_or_else(|| {
                 m.material_id
                     .filter(|i| *i < mtls.len())
@@ -653,5 +765,17 @@ impl Scene {
             "OBJ contains no valid triangles"
         );
         Ok(self.primitives.len() - before)
+    }
+}
+
+/// Axes of the plane that a surface is closest to.
+fn projection(normal: Vec3) -> (Vec3, Vec3) {
+    let n = normal.abs();
+    if n.y >= n.x && n.y >= n.z {
+        (Vec3::X, Vec3::Z)
+    } else if n.x > n.z {
+        (Vec3::Z, Vec3::Y)
+    } else {
+        (Vec3::X, Vec3::Y)
     }
 }

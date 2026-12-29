@@ -59,7 +59,7 @@ fn main() -> Result<()> {
     let started = Instant::now();
     let guides = Guides::new(&scene, width, height);
     rendered.pixels = Denoiser::new()?.filter(&rendered.pixels, &guides, width, height)?;
-    rendered.stats.denoiser = Some("Open Image Denoise 2.x / CPU / high".into());
+    rendered.stats.denoiser = Some("Open Image Denoise 2.x / high".into());
     rendered.stats.denoise_seconds = started.elapsed().as_secs_f64();
     output::save(&rendered, destination, 0.0, true)?;
     Ok(())

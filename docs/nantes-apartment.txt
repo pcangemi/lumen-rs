@@ -17,100 +17,109 @@ Geometry and scope
 
 scenes/nantes-apartment.plan.json is a manual transcription, not automatic
 PDF recognition. It separates source annotations, assumptions, room labels,
-floor regions, wall centerlines and openings. All geometry uses metres with
+wall centerlines, openings and furniture outlines. All geometry uses metres with
 Y up. X runs rightward on the source plan and Z runs downward. This coordinate
 system makes no geographic north or orientation claim.
-The plan is compiled into these presets; rebuild after editing its coordinates.
-It is a distinct schema from the existing --scene-file primitive format.
+The plan is compiled into these presets; rebuild after editing it, or load the
+file directly with --plan. It is a distinct schema from the --scene-file primitive
+format. docs/plan-format.md describes every field and how to transcribe a plan.
 
 The 2.50 m ceiling height is explicit in the source. Room labels retain the
 source's 34 m2 living space, 9 m2 office, 4.4 m2 bathroom, 5 m2 hall and
 9.3/9.4 m2 bedrooms. Their 71.1 m2 sum differs from the 78 m2 project description;
 this study does not derive or certify an official usable area.
 
-Wall junctions are reconciled from the published drawing. Dimensions missing
-from it, including most sill and head heights, are assumptions. This is a
-reviewable architectural study rather than a construction model.
+Walls, openings and furniture outlines were read from the vector lines of the
+published PDF. Its 33 printed dimensions and 6 room areas are measured again on
+the built walls each time the plan loads, and a difference stops the render.
+Dimensions missing from it, including most sill and head heights, are assumptions.
+This is a reviewable architectural study rather than a construction model.
 
-The living-space joinery, dark blue finish and built-in seating interpret the
-photographs. Moveable furniture, pillows and private-room staging are proposals,
-not exact replicas of the original household's possessions. Bathroom fittings
-remain schematic. Interior door leaves are omitted to allow inspection of the
-room connections. The external view is a neutral sky study, not the actual site.
+The dark blue finish interprets the photographs. The street seen through the
+windows is a photographed panorama of another place, not the actual site.
 
-Both presets share the same camera, walls, built-ins and lighting:
+Both presets share the same camera, walls, openings and lighting:
 
   ./target/release/viewer --backend metal --scene nantes-apartment
   ./target/release/viewer --backend metal --scene nantes-apartment-empty
 
-Prepare the furnished preset's local IKEA models once, using Blender:
+The empty preset contains architecture and lights only and needs no download.
+Prepare the models of the furnished preset once, using Blender:
 
   /Applications/Blender.app/Contents/MacOS/Blender --background \
     --disable-autoexec --python-exit-code 1 \
-    --python scripts/prepare-ikea-assets.py
+    --python scripts/prepare-plan-models.py
 
-The empty preset does not require these downloads. The furnished preset reports
-missing assets explicitly rather than substituting generic furniture.
+A missing model stops loading with its name; nothing generic replaces it.
 
-IKEA staging
-------------
+Furniture
+---------
 
-The freestanding furniture uses product-viewer GLBs downloaded directly from
-IKEA's public server, with article numbers, source URLs and SHA-256 checksums in
-assets/models/ikea-sources.json:
+No furniture, fixture or decoration is generated. Every item is an existing 3D
+model, listed with its product, source, license, size and SHA-256 checksum in
+assets/models/plan-models.json and placed by scenes/nantes-apartment.plan.json:
 
-  LISABO ash chair, 004.572.35: two at the dining table, two at the office desk.
-  POANG birch / Gunnared beige armchair, 595.143.85: facing the built-in sofa.
-  STOCKHOLM 2025 dark oak coffee table, 505.865.55: 90 cm diameter, 38 cm high.
+  IKEA          dining and coffee tables, armchair, sofa, island, washing
+                machine, storage, fridge, closets, window seat, desk, mirror
+  BlenderKit    cooker, sink with faucet, toilet, bathtub, washbasin, radiators,
+                beds with bedding, chairs, cushions, doors and windows
+  Poly Haven    tea set and plants (CC0, in the repository)
 
-These are IKEA's web-viewer models, not manufacturing CAD or higher-resolution
-production assets. Their complete source meshes (5,804 / 6,342 / 1,760 triangles)
-are retained without decimation or artificial subdivision. Original UVs and
-normals are preserved, and embedded color/normal/roughness/metallic maps are
-converted to PNG at their source resolution. Source ambient occlusion is not
-multiplied into the materials: the path tracer computes geometric visibility.
-Source dimensions are checked against the catalogue; no furniture is resized
-to fit the room. Repeated chairs share their imported materials and textures.
+Storage units, closets, beds, the sofa, tables, radiators, the bathtub and the
+washbasin are built at the size drawn on the plan: profiles, legs and handles keep
+theirs. Every other model keeps its real size.
+Loading fails if an item differs from its drawn outline without a written reason,
+enters a wall by more than 1 cm, overlaps another, blocks a doorway or the hall,
+or floats. The opening for the sink is cut into the island's worktop during
+preparation, as an installer would do. Very dense source meshes are simplified;
+the manifest records this for each model.
 
-The two dining chairs are tucked in and face the tabletop; the former end chair
-in the hall-to-living circulation route has been removed. Office chairs face
-their desk. The small plant formerly placed on the floor now rests on the
-kitchen cabinet. Books and the tea set rest at the actual coffee-table height.
-The architectural built-in sofa remains a source-photograph interpretation,
-not an IKEA product.
+Switches, sockets, curtains, rugs, pictures, plants, lamps, small objects and
+the ceiling spots of the hall are automatic staging, not information from the
+plan. plan_view lists them; docs/plan-format.md explains the rules.
 
-Original and converted IKEA files stay under .runtime and are not redistributed
-in Git. Public download availability is not a redistribution or commercial-use
-license. No such license has been identified for these product-viewer files;
-agency deployment needs an appropriately licensed asset catalogue. IKEA is not
-affiliated with this project. The engine's MIT license does not cover IKEA assets.
+Differences from the source plan:
 
-The empty preset removes moveable staging while retaining the kitchen, fixed
-seating joinery, radiators, wardrobes and sanitary fixtures. Neither preset
-changes the integrator, sampling quality or scene detail of existing presets.
-The viewer retains its point-cloud navigation and refinement controls.
+  The joinery designed for this flat (tapered island, built-in sofa, window seat,
+  wall units) is replaced by catalogue models of the drawn sizes, with straight
+  fronts.
+  The water heater is inside a closed service closet and is not modelled.
+  The coffee table and the armchair are staging: they are not on the plan.
+  One desk chair is pulled out, another is 54 x 49 cm instead of 45 x 50, and the
+  fridge is 55 cm wide in a 60 cm space.
 
-Generate a plan check from the same data used by the renderer:
+IKEA files are product-viewer models, not manufacturing CAD. Public download is
+not a redistribution or commercial-use license, and none has been identified for
+them. BlenderKit royalty-free files may not be redistributed as such. Both stay
+under .runtime, outside Git; agency deployment needs an appropriately licensed
+catalogue. IKEA is not affiliated with this project, and the engine's MIT license
+covers none of these models.
+
+Check the plan against its drawing, and draw a horizontal section of the
+assembled scene with its real furniture:
+
+  cargo run --release --example plan_view -- \
+    --plan scenes/nantes-apartment.plan.json --output renders/nantes-plan.png
+
+Draw the outlines written in the file, without building anything:
 
   python3 scripts/draw-apartment-plan.py
 
-Render the first Full HD study:
+Photograph the six rooms:
 
-  ./target/release/lumen-rs --backend metal --scene nantes-apartment \
-    --width 1920 --height 1080 --samples 128 --bounces 16 \
-    --denoise --exr --output renders/nantes-apartment.png
+  ./target/release/lumen-rs --plan scenes/nantes-apartment.plan.json --room all \
+    --width 1800 --height 1200 --samples 256 --denoise --output renders/nantes.png
 
 Materials and lighting
 ----------------------
 
-The study reuses the already credited CC0 Poly Haven oak, plaster and linen
-maps, tea set and plants alongside the local IKEA models. See assets/CREDITS.md for
-source provenance. Furniture UVs, shading normals and material maps are retained.
-Plaster also uses the existing normal map; oak boards have real joints and
-individual UV offsets; cushions use wrinkled geometry and seam piping.
+Oak boards, painted plaster, wall tiles and terrazzo are CC0 materials from Poly
+Haven and ambientCG, listed in assets/textures/surfaces.json. The floor boards and
+the plaster are scans of real ones; ambientCG made the two tile materials
+procedurally.
 
-Windows use the engine's existing thin-glass dielectric approximation.
-Daylight combines the existing photographic HDR sky and exterior area sources
-representing diffuse sky illumination. Ceiling downlights are emissive geometry.
-This is not a measured solar or photometric reconstruction. Raw renders remain
-available alongside denoised previews for judging sampling and fine details.
+Daylight, sun and view all come from one photographed HDR panorama, turned so that
+the sun enters by the largest windows. Windows use the engine's thin-glass
+approximation. This is not a solar study of the real address, nor a photometric one.
+Images are developed like photographs: automatic exposure and white balance, a film
+curve, slight glare and grain. Raw renders stay beside the denoised ones.

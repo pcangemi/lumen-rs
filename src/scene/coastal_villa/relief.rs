@@ -22,6 +22,8 @@ impl Relief {
                 .join(name)
                 .join("height.png"),
         )?;
+
+        scene.textures.decode_pending()?;
         let mut finish = scene.materials[material];
         // Explicit UVs prevent the projection axis changing on displaced edges.
         // The source macro normal map must not tilt the displaced surface twice.

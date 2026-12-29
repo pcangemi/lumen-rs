@@ -40,7 +40,7 @@ impl Navigator {
         if delta == Vec2::ZERO {
             return;
         }
-        let forward = unpack_vec3(self.camera.forward);
+        let forward = unpack_vec3(self.camera.forward).normalize();
         let yaw = forward.x.atan2(-forward.z) + delta.x;
         let pitch = (forward.y.asin() + delta.y).clamp(-1.52, 1.52);
         let direction = Vec3::new(
@@ -61,7 +61,7 @@ impl Navigator {
         if input == Vec3::ZERO {
             return false;
         }
-        let forward = unpack_vec3(self.camera.forward);
+        let forward = unpack_vec3(self.camera.forward).normalize();
         let right = unpack_vec3(self.camera.right);
         let direction = if self.flying {
             forward
@@ -149,13 +149,14 @@ impl Viewpoint {
                 .all(|v| v.is_finite()),
             "Invalid camera values"
         );
-        let f = unpack_vec3(c.forward);
+        let (f, shift) = c.axis_and_shift();
         let r = unpack_vec3(c.right);
         let u = unpack_vec3(c.up);
         ensure!(
-            [f, r, u]
-                .iter()
-                .all(|v| (v.length_squared() - 1.0).abs() < 0.001)
+            shift.abs() < 2.0
+                && [f, r, u]
+                    .iter()
+                    .all(|v| (v.length_squared() - 1.0).abs() < 0.001)
                 && f.dot(r).abs() < 0.001
                 && f.dot(u).abs() < 0.001
                 && r.dot(u).abs() < 0.001

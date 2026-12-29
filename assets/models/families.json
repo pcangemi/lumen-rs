@@ -1,0 +1,387 @@
+{
+ "pieces": {
+  "Sofa": "le canapé",
+  "Armchair": "le fauteuil",
+  "Coffee table": "la table basse",
+  "Television bench": "le meuble TV",
+  "Television": "la télévision",
+  "Dining table": "la table à manger",
+  "Dining chair": "une chaise",
+  "Bed": "le lit",
+  "Bedside table": "une table de chevet",
+  "Wardrobe": "l’armoire",
+  "Desk": "le bureau",
+  "Desk chair": "la chaise de bureau",
+  "Bookcase": "la bibliothèque",
+  "Sideboard": "le buffet",
+  "Shoe cabinet": "le meuble à chaussures",
+  "Washbasin": "le lavabo",
+  "Mirror": "le miroir",
+  "Toilet": "les WC",
+  "Bath": "la baignoire",
+  "Shower": "la douche",
+  "Washing machine": "le lave-linge",
+  "Sink unit": "le meuble d’évier",
+  "Hob unit": "le meuble de cuisson",
+  "Base unit": "un meuble bas de cuisine",
+  "Wall unit": "un meuble haut de cuisine",
+  "Fridge": "le réfrigérateur",
+  "Hood": "la hotte",
+  "Hob": "la plaque de cuisson",
+  "Sink": "l’évier",
+  "Chest": "la commode",
+  "Plant": "la plante",
+  "Floor lamp": "le lampadaire",
+  "Island": "l’îlot",
+  "Side table": "la petite table",
+  "Tumble dryer": "le sèche-linge",
+  "Laundry basket": "le panier à linge",
+  "Bench": "le banc",
+  "Cupboard": "un placard"
+ },
+ "families": [
+  {
+   "id": "sofa",
+   "piece": "Sofa",
+   "name": "Canapés",
+   "models": [
+    {
+     "id": "vimle-sofa-3",
+     "name": "Tissu écru, 3 places"
+    },
+    {
+     "id": "sofa-wanek-leather",
+     "name": "Cuir cognac"
+    },
+    {
+     "id": "sofa-burrard-green",
+     "name": "Tissu vert sauge"
+    },
+    {
+     "id": "sofa-velvet-green",
+     "name": "Velours olive"
+    },
+    {
+     "id": "sofa-grammercy-linen",
+     "name": "Lin clair, pieds métal"
+    }
+   ]
+  },
+  {
+   "id": "armchair",
+   "piece": "Armchair",
+   "name": "Fauteuils",
+   "models": [
+    {
+     "id": "poang-armchair",
+     "name": "Hêtre et tissu beige"
+    },
+    {
+     "id": "armchair-medan-rattan",
+     "name": "Rotin"
+    },
+    {
+     "id": "armchair-otio",
+     "name": "Cuir et noyer"
+    },
+    {
+     "id": "armchair-boucle-tub",
+     "name": "Bouclette"
+    },
+    {
+     "id": "marenas-armchair",
+     "name": "Tissu à carreaux"
+    }
+   ]
+  },
+  {
+   "id": "coffee-table",
+   "piece": "Coffee table",
+   "name": "Tables basses",
+   "models": [
+    {
+     "id": "stockholm-coffee-table",
+     "name": "Ronde, plateau pierre"
+    },
+    {
+     "id": "coffee-round-oak",
+     "name": "Ronde, chêne clair"
+    },
+    {
+     "id": "coffee-round-walnut",
+     "name": "Ronde, noyer et cannage"
+    },
+    {
+     "id": "coffee-glass-travertine",
+     "name": "Verre et travertin"
+    },
+    {
+     "id": "side-table",
+     "name": "Petite, bois"
+    }
+   ]
+  },
+  {
+   "id": "bench",
+   "piece": "Television bench",
+   "name": "Meubles TV",
+   "models": [
+    {
+     "id": "besta-bench-180",
+     "name": "Chêne, trois niches"
+    },
+    {
+     "id": "media-woven-walnut",
+     "name": "Noyer à motifs"
+    },
+    {
+     "id": "media-raphael",
+     "name": "Arrondi, bois cendré"
+    },
+    {
+     "id": "media-tashia",
+     "name": "Laqué vert, laiton"
+    }
+   ]
+  },
+  {
+   "id": "dining-table",
+   "piece": "Dining table",
+   "name": "Tables à manger",
+   "models": [
+    {
+     "id": "lisabo-table",
+     "name": "Frêne"
+    },
+    {
+     "id": "table-oak-200",
+     "name": "Chêne et métal, 2 m"
+    },
+    {
+     "id": "table-fluted-180",
+     "name": "Pieds arrondis"
+    },
+    {
+     "id": "table-tulip-100",
+     "name": "Ronde, marbre"
+    }
+   ]
+  },
+  {
+   "id": "chair",
+   "piece": "Dining chair",
+   "name": "Chaises",
+   "models": [
+    {
+     "id": "chair-walnut",
+     "name": "Noyer"
+    },
+    {
+     "id": "chair-bistro",
+     "name": "Bistrot"
+    },
+    {
+     "id": "chair-black-oak",
+     "name": "Chêne noir"
+    },
+    {
+     "id": "chair-dark-seat",
+     "name": "Coque noire, pieds bois"
+    },
+    {
+     "id": "chair-porto-arms",
+     "name": "Avec accoudoirs, coussin clair"
+    },
+    {
+     "id": "lisabo-chair",
+     "name": "Frêne"
+    },
+    {
+     "id": "lisabo-chair-black",
+     "name": "Frêne noir"
+    },
+    {
+     "id": "skansnas-chair-black",
+     "name": "Noire, assise cordée"
+    },
+    {
+     "id": "skansnas-chair-brown",
+     "name": "Brune, assise cordée"
+    }
+   ]
+  },
+  {
+   "id": "bed",
+   "piece": "Bed",
+   "name": "Lits doubles",
+   "models": [
+    {
+     "id": "double-bed-grey",
+     "name": "Couette grise, sans tête de lit"
+    },
+    {
+     "id": "bed-flow-gaudi",
+     "name": "Cadre noir, tête en tissu"
+    },
+    {
+     "id": "bed-ultima",
+     "name": "Tête en tissu clair, plaid caramel"
+    },
+    {
+     "id": "bed-parallel-walnut",
+     "name": "Noyer, couette grise"
+    }
+   ]
+  },
+  {
+   "id": "single-bed",
+   "piece": "Bed",
+   "name": "Lits simples",
+   "models": [
+    {
+     "id": "bed-single-90",
+     "name": "Couette claire, plaid bleu"
+    },
+    {
+     "id": "malm-bed-single",
+     "name": "Chêne clair, avec tiroirs"
+    }
+   ]
+  },
+  {
+   "id": "bookcase",
+   "piece": "Bookcase",
+   "name": "Bibliothèques",
+   "models": [
+    {
+     "id": "billy-oxberg-80",
+     "name": "Avec portes"
+    },
+    {
+     "id": "billy-80",
+     "name": "Ouverte"
+    }
+   ]
+  },
+  {
+   "id": "chest",
+   "piece": "Chest",
+   "name": "Rangements",
+   "models": [
+    {
+     "id": "godishus-chest-60",
+     "name": "Commode blanche"
+    },
+    {
+     "id": "besta-drawers-180",
+     "name": "Buffet, trois portes"
+    },
+    {
+     "id": "bissa-shoe-cabinet",
+     "name": "Meuble à chaussures"
+    }
+   ]
+  },
+  {
+   "id": "bedside",
+   "piece": "Bedside table",
+   "name": "Tables de chevet",
+   "models": [
+    {
+     "id": "tonstad-bedside",
+     "name": "Chêne"
+    },
+    {
+     "id": "vikhammer-bedside",
+     "name": "Blanche"
+    }
+   ]
+  },
+  {
+   "id": "desk",
+   "piece": "Desk",
+   "name": "Bureaux",
+   "models": [
+    {
+     "id": "lagkapten-desk-200",
+     "name": "Avec caissons"
+    }
+   ]
+  },
+  {
+   "id": "desk-chair",
+   "piece": "Desk chair",
+   "name": "Chaises de bureau",
+   "models": [
+    {
+     "id": "office-chair-flintan",
+     "name": "Grise, à roulettes"
+    }
+   ]
+  },
+  {
+   "id": "wardrobe",
+   "piece": "Wardrobe",
+   "name": "Armoires",
+   "models": [
+    {
+     "id": "pax-forsand-100",
+     "name": "Deux portes, 1 m"
+    }
+   ]
+  },
+  {
+   "id": "mirror",
+   "piece": "Mirror",
+   "name": "Miroirs",
+   "models": [
+    {
+     "id": "lettan-mirror",
+     "name": "Rectangulaire"
+    },
+    {
+     "id": "stockholm-mirror-80",
+     "name": "Rond, cadre bois"
+    }
+   ]
+  },
+  {
+   "id": "plant",
+   "piece": "Plant",
+   "name": "Plantes",
+   "models": [
+    {
+     "id": "plant-ficus",
+     "name": "Ficus"
+    },
+    {
+     "id": "monstera-plant",
+     "name": "Monstera"
+    },
+    {
+     "id": "plant-dracaena",
+     "name": "Dracaena"
+    },
+    {
+     "id": "strelitzia-plant",
+     "name": "Strelitzia"
+    }
+   ]
+  },
+  {
+   "id": "floor-lamp",
+   "piece": "Floor lamp",
+   "name": "Lampadaires",
+   "models": [
+    {
+     "id": "floor-lamp-brass",
+     "name": "Laiton"
+    },
+    {
+     "id": "lauters-floor-lamp",
+     "name": "Trépied bois"
+    }
+   ]
+  }
+ ]
+}

@@ -39,6 +39,24 @@ impl Camera {
             up: pack_vec3(u, h),
         }
     }
+    /// A camera held level, whose lens is shifted to bring the target to the middle of the
+    /// frame. Vertical edges stay vertical, as in architectural photography.
+    pub fn level(from: Vec3, to: Vec3, vfov: f32, aspect: f32, aperture: f32, focus: f32) -> Self {
+        let offset = to - from;
+        let distance = Vec3::new(offset.x, 0.0, offset.z).length();
+        let ahead = Vec3::new(to.x, from.y, to.z);
+        let mut camera = Self::new(from, ahead, vfov, aspect, aperture, focus);
+        camera.forward[1] = offset.y / distance;
+        camera
+    }
+
+    /// Direction perpendicular to the image, and the lens shift in units of `up`.
+    pub fn axis_and_shift(&self) -> (Vec3, f32) {
+        let (forward, up) = (unpack_vec3(self.forward), unpack_vec3(self.up));
+        let shift = forward.dot(up);
+        (forward - up * shift, shift)
+    }
+
     pub fn ray(&self, x: u32, y: u32, width: u32, height: u32, rng: &mut Rng) -> Ray {
         let sx = 2.0 * (x as f32 + rng.uniform()) / width as f32 - 1.0;
         let sy = 1.0 - 2.0 * (y as f32 + rng.uniform()) / height as f32;

@@ -1,76 +1,1485 @@
 {
-  "name": "Nantes apartment study",
-  "units": "meters",
-  "ceiling_height": 2.5,
-  "source": {
-    "author": "Atelier Fil",
-    "project": "Rue des Pres, Nantes, 2017",
-    "url": "https://www.architectes-pour-tous.fr/sites/cnoa/files/2024-01/field_portfolio/28263-plaquette_atelier_fil-internet.pdf",
-    "pages": [66, 67],
-    "status": "Manually transcribed study, not a surveyed or construction-certified model.",
-    "assumptions": [
-      "X follows the drawing from left to right; Z runs from its top facade to its bottom facade. Geographic north is unknown.",
-      "The 2.50 m ceiling height and opening widths follow the annotations. Wall junctions are reconciled from the published raster drawing; do not treat coordinates as survey measurements.",
-      "Window sill heights, heads, facade thickness and door heights are inferred where not explicitly dimensioned.",
-      "Furniture and finish dimensions are interpreted from photographs. Bedroom and bathroom fittings are illustrative.",
-      "Exterior surroundings and daylight are a neutral lighting study, not a reconstruction of the property's actual view or orientation.",
-      "The source describes 78 square metres; individual room annotations total 71.1. No certified usable area is calculated from this transcription."
-    ]
-  },
-  "rooms": [
-    {"name": "Living / kitchen", "source_area": 34.0, "label": [7.6, 4.9]},
-    {"name": "Office", "source_area": 9.0, "label": [2.25, 1.5]},
-    {"name": "Bathroom", "source_area": 4.4, "label": [4.55, 1.75]},
-    {"name": "Hall", "source_area": 5.0, "label": [3.1, 3.65]},
-    {"name": "Bedroom 1", "source_area": 9.3, "label": [1.35, 5.55]},
-    {"name": "Bedroom 2", "source_area": 9.4, "label": [4.45, 5.6]}
+ "name": "Nantes apartment study",
+ "units": "meters",
+ "mood": "petrole",
+ "ceiling_height": 2.5,
+ "source": {
+  "author": "Atelier Fil",
+  "project": "Rue des Pres, Nantes, 2017",
+  "url": "https://www.architectes-pour-tous.fr/sites/cnoa/files/2024-01/field_portfolio/28263-plaquette_atelier_fil-internet.pdf",
+  "pages": [
+   66,
+   67
   ],
-  "floor_regions": [
-    {"min": [0.74, 0.0], "max": [10.19, 3.1]},
-    {"min": [0.55, 3.1], "max": [10.19, 4.1]},
-    {"min": [0.0, 4.1], "max": [10.19, 7.73]}
-  ],
-  "camera": {"from": [6.15, 1.50, 3.10], "target": [8.70, 1.0, 5.85], "fov": 58.0},
-  "walls": [
-    {"name": "Top facade", "start": [0.5, -0.12], "end": [10.43, -0.12], "thickness": 0.24, "openings": [
-      {"name": "PF1", "offset": 0.98, "width": 1.30, "bottom": 0.03, "top": 2.28, "kind": "glazing", "leaves": 2},
-      {"name": "F1", "offset": 3.6, "width": 1.09, "bottom": 1.3, "top": 2.28, "kind": "glazing", "leaves": 2},
-      {"name": "PF2", "offset": 5.49, "width": 1.27, "bottom": 0.03, "top": 2.28, "kind": "glazing", "leaves": 2},
-      {"name": "F2", "offset": 7.83, "width": 1.30, "bottom": 0.78, "top": 2.28, "kind": "glazing", "leaves": 2}
-    ]},
-    {"name": "Bottom facade", "start": [-0.24, 7.85], "end": [10.43, 7.85], "thickness": 0.24, "openings": [
-      {"name": "F5", "offset": 1.20, "width": 1.30, "bottom": 0.78, "top": 2.28, "kind": "glazing", "leaves": 2},
-      {"name": "F4", "offset": 3.51, "width": 1.30, "bottom": 0.78, "top": 2.28, "kind": "glazing", "leaves": 2},
-      {"name": "PF3", "offset": 6.05, "width": 0.99, "bottom": 0.03, "top": 2.28, "kind": "glazing", "leaves": 1},
-      {"name": "F3", "offset": 7.44, "width": 2.35, "bottom": 0.45, "top": 2.28, "kind": "glazing", "leaves": 3}
-    ]},
-    {"name": "Living end wall", "start": [10.31, 0.0], "end": [10.31, 7.73], "thickness": 0.24},
-    {"name": "Office stair wall", "start": [0.62, 0.0], "end": [0.62, 3.1], "thickness": 0.24},
-    {"name": "Entrance", "start": [0.43, 3.1], "end": [0.43, 4.1], "thickness": 0.24, "openings": [
-      {"name": "Apartment entrance", "offset": 0.06, "width": 0.88, "bottom": 0.0, "top": 2.1, "kind": "entrance"}
-    ]},
-    {"name": "Entrance return", "start": [0.43, 3.1], "end": [0.74, 3.1], "thickness": 0.12},
-    {"name": "Bedroom side wall", "start": [-0.12, 4.1], "end": [-0.12, 7.73], "thickness": 0.24},
-    {"name": "Entrance step", "start": [-0.12, 4.1], "end": [0.55, 4.1], "thickness": 0.16},
-    {"name": "Office bathroom upper", "start": [4.06, 0.0], "end": [4.06, 1.05], "thickness": 0.08},
-    {"name": "Bathroom recess", "start": [3.68, 1.05], "end": [4.10, 1.05], "thickness": 0.08},
-    {"name": "Office bathroom lower", "start": [3.68, 1.05], "end": [3.68, 3.06], "thickness": 0.08},
-    {"name": "Office hall", "start": [0.74, 3.06], "end": [3.64, 3.06], "thickness": 0.08, "openings": [
-      {"name": "Office door", "offset": 1.65, "width": 0.83, "bottom": 0.0, "top": 2.1, "kind": "passage"}
-    ]},
-    {"name": "Bathroom kitchen", "start": [5.55, 0.0], "end": [5.55, 2.35], "thickness": 0.08},
-    {"name": "Bathroom service recess", "start": [5.20, 2.35], "end": [5.59, 2.35], "thickness": 0.08},
-    {"name": "Bathroom WC side", "start": [5.20, 2.35], "end": [5.20, 3.06], "thickness": 0.08},
-    {"name": "Bathroom hall", "start": [3.64, 3.06], "end": [5.24, 3.06], "thickness": 0.08, "openings": [
-      {"name": "Bathroom door", "offset": 0.08, "width": 0.78, "bottom": 0.0, "top": 2.1, "kind": "passage"}
-    ]},
-    {"name": "Bedroom hall", "start": [0.55, 4.06], "end": [5.80, 4.06], "thickness": 0.08, "openings": [
-      {"name": "Bedroom 1 door", "offset": 0.35, "width": 0.83, "bottom": 0.0, "top": 2.1, "kind": "passage"},
-      {"name": "Bedroom 2 door", "offset": 2.62, "width": 0.83, "bottom": 0.0, "top": 2.1, "kind": "passage"}
-    ]},
-    {"name": "Bedroom divider upper", "start": [3.04, 4.1], "end": [3.04, 6.25], "thickness": 0.08},
-    {"name": "Bedroom divider step", "start": [2.52, 6.25], "end": [3.08, 6.25], "thickness": 0.08},
-    {"name": "Bedroom divider lower", "start": [2.52, 6.25], "end": [2.52, 7.73], "thickness": 0.08},
-    {"name": "Bedroom living wall", "start": [5.76, 4.1], "end": [5.76, 7.73], "thickness": 0.08}
+  "status": "Study transcribed from the vector drawing; not a survey or a construction document.",
+  "assumptions": [
+   "X follows the drawing from left to right; Z runs from its top facade to its bottom facade. Geographic north is unknown.",
+   "Walls, openings and furniture outlines were read from the vector lines of the published PDF, at 22.42 points per metre. Every printed dimension and room area is checked when the plan loads.",
+   "Window sills and heads, door heights and facade thickness are inferred where the drawing gives no dimension.",
+   "The full-height volume between the washing machine and the hall is drawn without a door; it is modelled as a closed service closet, and its water heater is not visible.",
+   "The view through the windows and the sun are a photographed street elsewhere, not the actual surroundings.",
+   "The source describes 78 square metres; individual room annotations total 71.1.",
+   "The joinery drawn for this flat (tapered island, sofa, window seat, wall units) is replaced by catalogue models of the drawn sizes, with straight fronts.",
+   "The low radiator under the window seat is not modelled. Switches and sockets come from the automatic dressing, not from the drawing."
   ]
+ },
+ "rooms": [
+  {
+   "name": "Living / kitchen",
+   "source_area": 34.0,
+   "label": [
+    7.6,
+    4.9
+   ]
+  },
+  {
+   "name": "Office",
+   "source_area": 9.0,
+   "label": [
+    2.25,
+    1.5
+   ]
+  },
+  {
+   "name": "Bathroom",
+   "source_area": 4.4,
+   "label": [
+    4.55,
+    1.75
+   ],
+   "floor": "tiles",
+   "walls": "wall-tiles"
+  },
+  {
+   "name": "Hall",
+   "source_area": 5.0,
+   "label": [
+    3.1,
+    3.65
+   ]
+  },
+  {
+   "name": "Bedroom 1",
+   "source_area": 9.3,
+   "label": [
+    1.35,
+    5.55
+   ]
+  },
+  {
+   "name": "Bedroom 2",
+   "source_area": 9.4,
+   "label": [
+    4.45,
+    5.6
+   ]
+  }
+ ],
+ "clear_zones": [
+  {
+   "name": "Hall",
+   "min": [
+    0.6,
+    3.12
+   ],
+   "max": [
+    6.0,
+    4.02
+   ]
+  }
+ ],
+ "camera": {
+  "from": [
+   6.15,
+   1.45,
+   3.85
+  ],
+  "target": [
+   9.6,
+   1.15,
+   5.9
+  ],
+  "fov": 53
+ },
+ "finishes": {
+  "deep-blue": {
+   "color": [
+    0.022,
+    0.045,
+    0.085
+   ],
+   "surface": "wall-paint"
+  },
+  "tiles": {
+   "color": [
+    0.85,
+    0.84,
+    0.82
+   ],
+   "surface": "terrazzo-tiles"
+  },
+  "wall-tiles": {
+   "color": [
+    0.8,
+    0.8,
+    0.79
+   ],
+   "surface": "white-square-tiles"
+  }
+ },
+ "lights": [],
+ "walls": [
+  {
+   "name": "Top facade, office",
+   "start": [
+    0.46,
+    -0.175
+   ],
+   "end": [
+    3.66,
+    -0.175
+   ],
+   "thickness": 0.35,
+   "openings": [
+    {
+     "name": "PF1",
+     "kind": "glazing",
+     "offset": 1.04,
+     "width": 1.3,
+     "bottom": 0.03,
+     "top": 2.28,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Top facade, bathroom",
+   "start": [
+    3.66,
+    -0.04
+   ],
+   "end": [
+    5.72,
+    -0.04
+   ],
+   "thickness": 0.62,
+   "openings": [
+    {
+     "name": "F1",
+     "kind": "glazing",
+     "offset": 0.46,
+     "width": 1.09,
+     "bottom": 1.3,
+     "top": 2.28,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Top facade, living",
+   "start": [
+    5.72,
+    -0.175
+   ],
+   "end": [
+    10.54,
+    -0.175
+   ],
+   "thickness": 0.35,
+   "openings": [
+    {
+     "name": "PF2",
+     "kind": "glazing",
+     "offset": 0.29,
+     "width": 1.27,
+     "bottom": 0.03,
+     "top": 2.28,
+     "leaves": 2
+    },
+    {
+     "name": "F2",
+     "kind": "glazing",
+     "offset": 2.63,
+     "width": 1.3,
+     "bottom": 0.78,
+     "top": 2.28,
+     "leaves": 2
+    }
+   ]
+  },
+  {
+   "name": "Bottom facade",
+   "start": [
+    -0.08,
+    7.91
+   ],
+   "end": [
+    10.54,
+    7.91
+   ],
+   "thickness": 0.36,
+   "openings": [
+    {
+     "name": "F5",
+     "kind": "glazing",
+     "offset": 1.04,
+     "width": 1.3,
+     "bottom": 0.78,
+     "top": 2.28,
+     "leaves": 2
+    },
+    {
+     "name": "F4",
+     "kind": "glazing",
+     "offset": 3.35,
+     "width": 1.3,
+     "bottom": 0.78,
+     "top": 2.28,
+     "leaves": 2
+    },
+    {
+     "name": "PF3",
+     "kind": "glazing",
+     "offset": 5.89,
+     "width": 0.99,
+     "bottom": 0.03,
+     "top": 2.28,
+     "leaves": 1
+    },
+    {
+     "name": "F3",
+     "kind": "glazing",
+     "offset": 7.28,
+     "width": 2.35,
+     "bottom": 0.45,
+     "top": 2.28,
+     "leaves": 3
+    }
+   ]
+  },
+  {
+   "name": "Living end wall",
+   "start": [
+    10.365,
+    -0.35
+   ],
+   "end": [
+    10.365,
+    8.09
+   ],
+   "thickness": 0.35,
+   "panels": [
+    {
+     "finish": "deep-blue",
+     "side": "right",
+     "offset": 3.15,
+     "width": 4.93,
+     "bottom": 0.0,
+     "top": 2.5
+    }
+   ]
+  },
+  {
+   "name": "Service ducts",
+   "start": [
+    9.95,
+    2.8
+   ],
+   "end": [
+    9.95,
+    4.19
+   ],
+   "thickness": 0.48,
+   "panels": [
+    {
+     "finish": "deep-blue",
+     "side": "right",
+     "offset": 0.0,
+     "width": 1.39,
+     "bottom": 0.0,
+     "top": 2.5
+    }
+   ]
+  },
+  {
+   "name": "Office stair wall",
+   "start": [
+    0.61,
+    0.0
+   ],
+   "end": [
+    0.61,
+    3.02
+   ],
+   "thickness": 0.3
+  },
+  {
+   "name": "Office hall",
+   "start": [
+    0.46,
+    3.06
+   ],
+   "end": [
+    6.31,
+    3.06
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Office door",
+     "kind": "door",
+     "offset": 1.9,
+     "width": 0.9,
+     "bottom": 0.0,
+     "top": 2.1,
+     "hinge": "end",
+     "swing": "left",
+     "open": 80
+    },
+    {
+     "name": "Bathroom door",
+     "kind": "door",
+     "offset": 3.28,
+     "width": 0.9,
+     "bottom": 0.0,
+     "top": 2.1,
+     "hinge": "start",
+     "swing": "left",
+     "open": 80
+    }
+   ]
+  },
+  {
+   "name": "Entrance wall",
+   "start": [
+    0.46,
+    3.1
+   ],
+   "end": [
+    0.46,
+    4.04
+   ],
+   "thickness": 0.1,
+   "openings": [
+    {
+     "name": "Apartment entrance",
+     "kind": "entrance",
+     "offset": 0.03,
+     "width": 0.88,
+     "bottom": 0.0,
+     "top": 2.1,
+     "hinge": "start",
+     "swing": "left"
+    }
+   ]
+  },
+  {
+   "name": "Entrance pillar",
+   "start": [
+    0.38,
+    4.13
+   ],
+   "end": [
+    0.71,
+    4.13
+   ],
+   "thickness": 0.18
+  },
+  {
+   "name": "Bedroom 1 top wall",
+   "start": [
+    -0.08,
+    4.18
+   ],
+   "end": [
+    0.38,
+    4.18
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bedroom side wall",
+   "start": [
+    -0.04,
+    4.22
+   ],
+   "end": [
+    -0.04,
+    7.73
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bedroom 1 hall",
+   "start": [
+    0.71,
+    4.08
+   ],
+   "end": [
+    1.84,
+    4.08
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Bedroom 1 door",
+     "kind": "door",
+     "offset": 0.15,
+     "width": 0.9,
+     "bottom": 0.0,
+     "top": 2.1,
+     "hinge": "end",
+     "swing": "right",
+     "open": 80
+    }
+   ]
+  },
+  {
+   "name": "Hall closet 1 side",
+   "start": [
+    1.8,
+    4.12
+   ],
+   "end": [
+    1.8,
+    4.64
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Hall closet 1 back",
+   "start": [
+    1.76,
+    4.68
+   ],
+   "end": [
+    3.17,
+    4.68
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bedroom divider upper",
+   "start": [
+    3.13,
+    4.04
+   ],
+   "end": [
+    3.13,
+    6.25
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bedroom divider return",
+   "start": [
+    2.49,
+    6.21
+   ],
+   "end": [
+    3.09,
+    6.21
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bedroom divider lower",
+   "start": [
+    2.53,
+    6.25
+   ],
+   "end": [
+    2.53,
+    7.73
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bedroom 2 hall",
+   "start": [
+    3.17,
+    4.08
+   ],
+   "end": [
+    4.15,
+    4.08
+   ],
+   "thickness": 0.08,
+   "openings": [
+    {
+     "name": "Bedroom 2 door",
+     "kind": "door",
+     "offset": 0.0,
+     "width": 0.9,
+     "bottom": 0.0,
+     "top": 2.1,
+     "hinge": "start",
+     "swing": "right",
+     "open": 80
+    }
+   ]
+  },
+  {
+   "name": "Hall closet 2 side",
+   "start": [
+    4.11,
+    4.12
+   ],
+   "end": [
+    4.11,
+    4.44
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Hall closet 2 back",
+   "start": [
+    4.07,
+    4.48
+   ],
+   "end": [
+    5.8,
+    4.48
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Hall duct",
+   "start": [
+    5.27,
+    4.24
+   ],
+   "end": [
+    5.8,
+    4.24
+   ],
+   "thickness": 0.4
+  },
+  {
+   "name": "Bedroom 2 living wall",
+   "start": [
+    5.76,
+    4.52
+   ],
+   "end": [
+    5.76,
+    7.73
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Office bathroom upper",
+   "start": [
+    4.08,
+    0.27
+   ],
+   "end": [
+    4.08,
+    1.07
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bathroom step",
+   "start": [
+    3.66,
+    1.03
+   ],
+   "end": [
+    4.04,
+    1.03
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Office bathroom lower",
+   "start": [
+    3.7,
+    1.07
+   ],
+   "end": [
+    3.7,
+    3.02
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Bathroom kitchen",
+   "start": [
+    5.57,
+    0.27
+   ],
+   "end": [
+    5.57,
+    2.35
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "WC screen",
+   "start": [
+    4.49,
+    2.33
+   ],
+   "end": [
+    5.38,
+    2.33
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "WC duct",
+   "start": [
+    5.28,
+    2.37
+   ],
+   "end": [
+    5.28,
+    3.02
+   ],
+   "thickness": 0.2
+  },
+  {
+   "name": "Kitchen closet back",
+   "start": [
+    5.38,
+    2.39
+   ],
+   "end": [
+    6.31,
+    2.39
+   ],
+   "thickness": 0.08
+  },
+  {
+   "name": "Kitchen closet side",
+   "start": [
+    6.27,
+    2.43
+   ],
+   "end": [
+    6.27,
+    3.02
+   ],
+   "thickness": 0.08
+  }
+ ],
+ "furniture": [
+  {
+   "id": "desk",
+   "model": "lagkapten-desk-200",
+   "position": [
+    1.025,
+    1.52
+   ],
+   "yaw": 90,
+   "drawn": [
+    3.0,
+    0.53
+   ]
+  },
+  {
+   "id": "desk-chair-1",
+   "model": "office-chair-flintan",
+   "position": [
+    1.55,
+    1.13
+   ],
+   "yaw": -80,
+   "substitution": "Chaise de bureau tir\u00e9e du plan de travail"
+  },
+  {
+   "id": "desk-chair-2",
+   "model": "chair-porto-arms",
+   "position": [
+    1.42,
+    2.2
+   ],
+   "yaw": -96,
+   "substitution": "Fauteuil de 54 x 49 cm, dessin\u00e9 45 x 50"
+  },
+  {
+   "id": "office-radiator",
+   "model": "radiator-panel-60",
+   "position": [
+    3.1,
+    0.1
+   ],
+   "drawn": [
+    0.6,
+    0.084
+   ],
+   "height": 0.78
+  },
+  {
+   "id": "wc",
+   "model": "wall-hung-toilet",
+   "position": [
+    4.9,
+    2.69
+   ],
+   "yaw": -90,
+   "substitution": "Longueur du mod\u00e8le 55 cm"
+  },
+  {
+   "id": "towel-rail",
+   "model": "towel-radiator",
+   "position": [
+    3.78,
+    1.54
+   ],
+   "yaw": 90,
+   "support": "wall",
+   "elevation": 0.75
+  },
+  {
+   "id": "vanity",
+   "model": "washbasin-cabinet-80",
+   "position": [
+    5.29,
+    1.69
+   ],
+   "yaw": -90,
+   "drawn": [
+    1.0,
+    0.47
+   ],
+   "support": "wall",
+   "elevation": 0.27
+  },
+  {
+   "id": "bathtub",
+   "model": "bathtub-170",
+   "position": [
+    4.825,
+    0.68
+   ],
+   "drawn": [
+    1.36,
+    0.7
+   ]
+  },
+  {
+   "id": "mirror",
+   "model": "lettan-mirror",
+   "position": [
+    5.515,
+    1.69
+   ],
+   "yaw": -90,
+   "support": "wall",
+   "elevation": 1.12
+  },
+  {
+   "id": "cooker",
+   "model": "gas-cooker",
+   "position": [
+    5.945,
+    1.45
+   ],
+   "yaw": 90,
+   "drawn": [
+    0.6,
+    0.66
+   ]
+  },
+  {
+   "id": "washer",
+   "model": "uddarp-washer",
+   "position": [
+    5.93,
+    2.05
+   ],
+   "yaw": 90,
+   "drawn": [
+    0.6,
+    0.64
+   ]
+  },
+  {
+   "id": "shallow-units",
+   "model": "besta-drawers-180",
+   "position": [
+    5.865,
+    0.575
+   ],
+   "yaw": 90,
+   "drawn": [
+    1.15,
+    0.29
+   ],
+   "height": 0.88
+  },
+  {
+   "id": "island",
+   "model": "tornviken-island-sink",
+   "position": [
+    7.97,
+    1.33
+   ],
+   "drawn": [
+    1.21,
+    0.95
+   ]
+  },
+  {
+   "id": "island-sink",
+   "model": "black-sink",
+   "position": [
+    7.97,
+    1.33
+   ],
+   "support": {
+    "within": "island"
+   },
+   "elevation": 0.684
+  },
+  {
+   "id": "table",
+   "model": "lisabo-table",
+   "position": [
+    7.97,
+    2.66
+   ],
+   "yaw": 85.7,
+   "drawn": [
+    1.56,
+    1.1
+   ]
+  },
+  {
+   "id": "chair-1",
+   "model": "chair-dark-seat",
+   "position": [
+    7.29,
+    2.3
+   ],
+   "yaw": 92,
+   "drawn": [
+    0.45,
+    0.47
+   ]
+  },
+  {
+   "id": "chair-2",
+   "model": "chair-dark-seat",
+   "position": [
+    7.27,
+    3.02
+   ],
+   "yaw": 86,
+   "drawn": [
+    0.45,
+    0.47
+   ]
+  },
+  {
+   "id": "chair-3",
+   "model": "chair-dark-seat",
+   "position": [
+    8.67,
+    2.33
+   ],
+   "yaw": -80,
+   "drawn": [
+    0.45,
+    0.47
+   ]
+  },
+  {
+   "id": "chair-4",
+   "model": "chair-dark-seat",
+   "position": [
+    8.62,
+    3.06
+   ],
+   "yaw": -85,
+   "drawn": [
+    0.45,
+    0.47
+   ]
+  },
+  {
+   "id": "tall-unit",
+   "model": "pax-forsand-100",
+   "position": [
+    9.89,
+    0.31
+   ],
+   "yaw": -90,
+   "drawn": [
+    0.61,
+    0.598
+   ]
+  },
+  {
+   "id": "fridge",
+   "model": "lagan-fridge",
+   "position": [
+    9.9,
+    0.92
+   ],
+   "yaw": -90,
+   "substitution": "R\u00e9frig\u00e9rateur de 55 cm dans un emplacement de 60 cm"
+  },
+  {
+   "id": "step-unit",
+   "model": "besta-drawers-180",
+   "position": [
+    9.985,
+    2.02
+   ],
+   "yaw": -90,
+   "drawn": [
+    1.56,
+    0.4
+   ],
+   "height": 0.95
+  },
+  {
+   "id": "duct-unit",
+   "model": "besta-bench-180",
+   "position": [
+    9.555,
+    3.495
+   ],
+   "yaw": -90,
+   "drawn": [
+    1.39,
+    0.3
+   ],
+   "height": 0.62
+  },
+  {
+   "id": "sofa",
+   "model": "vimle-sofa-3",
+   "position": [
+    9.79,
+    6.02
+   ],
+   "yaw": -90,
+   "drawn": [
+    2.23,
+    0.79
+   ]
+  },
+  {
+   "id": "wall-units",
+   "model": "besta-wall-180",
+   "position": [
+    10.05,
+    6.02
+   ],
+   "yaw": -90,
+   "drawn": [
+    2.2,
+    0.27
+   ],
+   "height": 0.45,
+   "support": "wall",
+   "elevation": 1.75
+  },
+  {
+   "id": "window-bench",
+   "model": "besta-drawers-180",
+   "position": [
+    8.3,
+    7.51
+   ],
+   "yaw": 180,
+   "drawn": [
+    2.2,
+    0.41
+   ],
+   "height": 0.45
+  },
+  {
+   "id": "living-radiator",
+   "model": "radiator-panel-60",
+   "position": [
+    7.86,
+    0.1
+   ],
+   "drawn": [
+    0.6,
+    0.084
+   ],
+   "height": 0.78
+  },
+  {
+   "id": "coffee-table",
+   "model": "stockholm-coffee-table",
+   "position": [
+    8.55,
+    5.95
+   ],
+   "substitution": "Mise en sc\u00e8ne : ne figure pas sur le plan"
+  },
+  {
+   "id": "armchair",
+   "model": "poang-armchair",
+   "position": [
+    6.55,
+    5.25
+   ],
+   "yaw": 60,
+   "substitution": "Mise en sc\u00e8ne : ne figure pas sur le plan"
+  },
+  {
+   "id": "single-bed",
+   "model": "bed-single-90",
+   "position": [
+    0.47,
+    6.02
+   ],
+   "yaw": 180,
+   "drawn": [
+    0.9,
+    2.0
+   ]
+  },
+  {
+   "id": "double-bed",
+   "model": "bed-ultima",
+   "position": [
+    4.72,
+    6.115
+   ],
+   "yaw": -90,
+   "drawn": [
+    1.41,
+    2.0
+   ]
+  },
+  {
+   "id": "wardrobe-1",
+   "model": "pax-forsand-100",
+   "position": [
+    2.465,
+    4.34
+   ],
+   "yaw": 180,
+   "drawn": [
+    1.24,
+    0.598
+   ]
+  },
+  {
+   "id": "wardrobe-2",
+   "model": "pax-forsand-100",
+   "position": [
+    4.71,
+    4.245
+   ],
+   "yaw": 180,
+   "drawn": [
+    1.11,
+    0.39
+   ]
+  },
+  {
+   "id": "bedroom-1-radiator",
+   "model": "radiator-panel-60",
+   "position": [
+    1.59,
+    7.63
+   ],
+   "yaw": 180,
+   "drawn": [
+    0.6,
+    0.084
+   ],
+   "height": 0.78
+  },
+  {
+   "id": "bedroom-2-radiator",
+   "model": "radiator-panel-60",
+   "position": [
+    3.91,
+    7.63
+   ],
+   "yaw": 180,
+   "drawn": [
+    0.6,
+    0.084
+   ],
+   "height": 0.78
+  },
+  {
+   "id": "tea",
+   "model": "tea-set",
+   "position": [
+    7.95,
+    2.75
+   ],
+   "yaw": 85.7,
+   "support": {
+    "on": "table"
+   }
+  },
+  {
+   "id": "cushion-2",
+   "model": "velvet-cushion",
+   "position": [
+    8.95,
+    7.52
+   ],
+   "yaw": 170,
+   "support": {
+    "on": "window-bench"
+   }
+  },
+  {
+   "id": "cushion-3",
+   "model": "velvet-cushion",
+   "position": [
+    7.62,
+    7.5
+   ],
+   "yaw": 12,
+   "support": {
+    "on": "window-bench"
+   }
+  }
+ ],
+ "separations": [
+  {
+   "start": [
+    5.8,
+    3.1
+   ],
+   "end": [
+    5.8,
+    4.04
+   ]
+  },
+  {
+   "start": [
+    1.84,
+    4.04
+   ],
+   "end": [
+    3.09,
+    4.04
+   ]
+  },
+  {
+   "start": [
+    4.15,
+    4.04
+   ],
+   "end": [
+    5.27,
+    4.04
+   ]
+  }
+ ],
+ "drawing": {
+  "image": ".runtime/reference-plans/nantes-plan-600dpi-2.png",
+  "origin": [
+   227.9,
+   244.2
+  ],
+  "pixels_per_metre": 186.83,
+  "dimensions": [
+   {
+    "text": "328",
+    "length": 3.28,
+    "at": [
+     1.0,
+     0.5
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "290",
+    "length": 2.9,
+    "at": [
+     1.0,
+     2.6
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "302",
+    "length": 3.02,
+    "at": [
+     2.0,
+     1.5
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "141",
+    "length": 1.41,
+    "at": [
+     4.8,
+     0.6
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "202",
+    "length": 2.02,
+    "at": [
+     5.0,
+     1.5
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "458",
+    "length": 4.58,
+    "at": [
+     8,
+     1.0
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "773",
+    "length": 7.73,
+    "at": [
+     7.5,
+     5.0
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "439",
+    "length": 4.39,
+    "at": [
+     7.5,
+     6.0
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "94",
+    "length": 0.94,
+    "at": [
+     3.0,
+     3.5
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "308",
+    "length": 3.09,
+    "at": [
+     0.5,
+     5.4
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "248",
+    "length": 2.49,
+    "at": [
+     1.0,
+     7.0
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "316",
+    "length": 3.15,
+    "at": [
+     4.0,
+     7.0
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "256",
+    "length": 2.55,
+    "at": [
+     4.0,
+     5.5
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "351",
+    "length": 3.51,
+    "at": [
+     0.2,
+     6.0
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "301",
+    "length": 3.01,
+    "at": [
+     2.0,
+     5.6
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "321",
+    "length": 3.21,
+    "at": [
+     5.0,
+     6.0
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "146",
+    "length": 1.45,
+    "at": [
+     2.8,
+     5.6
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "148",
+    "length": 1.48,
+    "at": [
+     2.8,
+     7.0
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "60",
+    "length": 0.6,
+    "at": [
+     2.4,
+     4.3
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "40",
+    "length": 0.4,
+    "at": [
+     4.6,
+     4.2
+    ],
+    "axis": "z"
+   },
+   {
+    "text": "PF1 130",
+    "length": 1.3,
+    "at": [
+     2.0,
+     -0.1
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "F1 109",
+    "length": 1.09,
+    "at": [
+     4.6,
+     0
+    ],
+    "axis": "x",
+    "height": 1.6
+   },
+   {
+    "text": "PF2 127",
+    "length": 1.27,
+    "at": [
+     6.5,
+     -0.1
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "F2 130",
+    "length": 1.3,
+    "at": [
+     9.0,
+     -0.1
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "F5 130",
+    "length": 1.3,
+    "at": [
+     1.5,
+     7.9
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "F4 130",
+    "length": 1.3,
+    "at": [
+     4.0,
+     7.9
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "PF3 99",
+    "length": 0.99,
+    "at": [
+     6.3,
+     7.9
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "F3 235",
+    "length": 2.35,
+    "at": [
+     8.3,
+     7.9
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "pier 107",
+    "length": 1.07,
+    "at": [
+     7.8,
+     -0.1
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "pier 101",
+    "length": 1.01,
+    "at": [
+     2.7,
+     7.9
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "pier 124",
+    "length": 1.24,
+    "at": [
+     5.2,
+     7.9
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "pier 40",
+    "length": 0.4,
+    "at": [
+     7.0,
+     7.9
+    ],
+    "axis": "x"
+   },
+   {
+    "text": "164 less the 20 duct",
+    "length": 1.44,
+    "at": [
+     4.2,
+     2.7
+    ],
+    "axis": "x"
+   }
+  ]
+ }
 }

@@ -20,6 +20,13 @@ pub struct Material {
     pub detail: [f32; 4],
     /// Normal, roughness, metallic and opacity texture indices plus one.
     pub maps: [u32; 4],
+    /// Fine relief and tone of the material itself, repeated at its real size over the maps
+    /// above: texture index plus one, repetitions per metre, relief and tone strengths.
+    pub grain: [f32; 4],
+    /// How a real surface differs from an ideal one. x: fuzz of a cloth; y: unevenness of its
+    /// gloss and flatness; z: share of its reflections kept from the camera, as a polarizing
+    /// filter does; w: radius of its edges in metres, see `edges`.
+    pub finish: [f32; 4],
 }
 impl Material {
     pub fn matte(color: Vec3) -> Self {
@@ -30,6 +37,8 @@ impl Material {
             absorption: [0.0; 4],
             detail: [1.0, 0.0, 0.0, 0.0],
             maps: [0; 4],
+            grain: [0.0; 4],
+            finish: [0.0; 4],
         }
     }
     pub fn metal(color: Vec3, roughness: f32) -> Self {
@@ -60,6 +69,34 @@ impl Material {
             emission: pack_vec3(color, 0.0),
             ..Self::matte(Vec3::ZERO)
         }
+    }
+    /// Ease the edges that `edges::mark` found, over this radius in metres.
+    pub fn eased(mut self, radius: f32) -> Self {
+        self.finish[3] = radius;
+        self
+    }
+    /// Gloss and lean of a surface at a point: nothing polished, painted or moulded is quite
+    /// even, and straight reflections in it are what a camera never sees. Only for paths that
+    /// come straight from the camera; later ones cannot tell.
+    pub fn uneven(&mut self, normal: Vec3, p: Vec3) -> Vec3 {
+        let amount = self.finish[1];
+        if amount <= 0.0 {
+            return normal;
+        }
+        let noise = |p: Vec3| crate::medium::value_noise(p) - 0.5;
+        let gloss = 1.2 * noise(p * 13.0) + 0.8 * noise(p * 61.0);
+        self.surface[0] = (self.surface[0] * (1.0 + amount * gloss)).clamp(0.0, 1.0);
+        let polish = 1.0 - 2.0 * self.surface[0];
+        if polish <= 0.0 {
+            return normal;
+        }
+        let q = p * 5.0;
+        let lean = Vec3::new(
+            noise(q),
+            noise(q + Vec3::splat(17.3)),
+            noise(q + Vec3::splat(41.9)),
+        );
+        (normal + lean * (0.05 * amount * polish)).normalize()
     }
     /// Mix opaque reflection with diffuse transmission for a single cloth/paper surface.
     pub fn translucent(mut self, fraction: f32) -> Self {
@@ -141,8 +178,18 @@ impl Material {
         let g2 = smith(nl, a2);
         let f0 = Vec3::splat(0.04).lerp(color, self.surface[1]);
         let f = f0 + (Vec3::ONE - f0) * (1.0 - vh).powi(5);
-        let brdf = (Vec3::ONE - f) * color * ((1.0 - self.surface[1]) * INV_PI)
+        let mut brdf = (Vec3::ONE - f) * color * ((1.0 - self.surface[1]) * INV_PI)
             + f * (d * g1 * g2 / (4.0 * nv * nl).max(1e-12));
+        if self.finish[0] > 0.0 {
+            // Fibres that stand out catch the light at the rim (Estevez and Kulla 2017).
+            const TIGHT: f32 = 2.5;
+            let around = (1.0 - nh * nh).max(0.0).sqrt().powf(TIGHT);
+            let fuzz = (2.0 + TIGHT) * around * 0.5 * INV_PI / (4.0 * (nl + nv - nl * nv));
+            // What they catch does not reach the weave.
+            let below = |c: f32| 1.0 - 0.7 * self.finish[0] * (1.0 - c).powi(3);
+            brdf = brdf * (below(nl) * below(nv))
+                + (color + Vec3::ONE) * (0.5 * self.finish[0] * fuzz);
+        }
         let spec_p = 0.25 + 0.5 * self.surface[1];
         let pdf = spec_p * d * g1 / (4.0 * nv).max(1e-12) + (1.0 - spec_p) * nl * INV_PI;
         (brdf * (1.0 - transmission), pdf * (1.0 - transmission))
