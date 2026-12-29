@@ -4,6 +4,23 @@ A Rust path tracer for Apple Silicon, with native Metal compute, a parallel CPU 
 
 ![Lumen apartment viewer](renders/viewer.png)
 
+## Mac app for estate agencies
+
+`mac/` holds Lumen as a Mac app: a catalogue of 36 homes from studio to villa, on one or several levels, plans imported from a PDF or an image, automatic furnishing, photographs of every room and a free walk in 3D. It is written in SwiftUI and calls the engine in its own process, without a server or a browser. It speaks English and French: it follows the Mac, or the choice of its Language menu. The texts are French in the code; `mac/texts/en.json` and `mac/engine/src/english.json` hold the English ones, and the build and the tests fail when one is missing.
+
+```bash
+mac/build.sh            # builds target/mac/Lumen.app; needs Xcode and the assets of .runtime
+open target/mac/Lumen.app
+```
+
+The app contains the models and textures it uses, and keeps imported plans and photographs in `~/Library/Application Support/Lumen`. It is signed for the Mac that built it only.
+
+**Visit** opens a walk through the home. Drag to look around, click a place to walk there around the furniture, or use the arrow keys or WASD / ZQSD, with Shift to go faster. Doors open in front of the visitor. A click on the plan goes there at once, F flies, and the space bar keeps the view as a photograph, taken after the visit. Moving images take their light from a [light volume](docs/ARCHITECTURE.md#light-volume) traced when the visit starts; as soon as the visitor stops, the view is path traced and gets cleaner for as long as they look.
+
+Plans may name their rooms in French or in English. The first import after an installation may wait for macOS to prepare its recognition of text, which Lumen starts in the background when it opens. Imported plans must have straight, horizontal or vertical walls. What Lumen reads is a proposal: the walls, openings and rooms are to be checked in the editor before furnishing. Some models may not be redistributed or used commercially; see [credits](assets/CREDITS.md).
+
+`scripts/launch_film` makes the film that presents the app, from images traced by the engine and views of the app; see [its notes](scripts/launch_film/README.md).
+
 ## Run
 
 Install stable Rust and Xcode Command Line Tools on macOS, then:
@@ -97,12 +114,13 @@ For a brighter daytime apartment photograph, start with `--scene interior --expo
 - A bounded participating medium with fog, clouds, incense or dielectric-bound particle suspensions, delta tracking, residual ratio tracking for suspension shadows, multiple scattering and a Henyey–Greenstein phase function.
 - Subpixel antialiasing, thin-lens depth of field, sRGB color decoding, linear data maps, tangent-space normal mapping and bilinear sampling.
 - A flat 16-bin SAH BVH, near-first traversal, early-out shadow rays, stack-based path state, Russian roulette and Rayon parallelism.
-- Native Metal compute with shared scene records and shared-memory image buffers. Both Metal modes use 128 × 128 tiles (16,384 independent paths per full tile), starting at one sample per submission and adjusting batch size from completed GPU timings toward a 20 ms command budget, capped at 16 samples. CPU tiles remain 64 × 64. Offline rendering avoids intermediate film readbacks. No artificial delays or dropped samples; no per-bounce heap allocations.
+- Native Metal compute with shared scene records and shared-memory image buffers. Production rendering is a wavefront: small kernels intersect, shade, test shadows and start new paths over compact queues of live paths, using a four-way BVH and a texture layout in 4 × 4 blocks that preserves every value. Commands adapt to completed GPU timings toward a 20 ms budget, with two outstanding at most. An image does not depend on queue order, pool size or command length. CPU tiles remain 64 × 64. No artificial delays or dropped samples; no per-bounce heap allocations.
+- Light selection learned per region of the view: pilot paths find the places a view reaches, test rays measure which lights, and which parts of the sky seen through windows, arrive there. Diffuse bounces are guided the same way. Every light and direction keeps a non-zero probability, so the estimate stays unbiased. Pixels use stratified (Sobol) samples.
 - Deferred Metal hit attributes: opaque shadow blockers need intersection tests only; normals and UVs are evaluated for the nearest accepted surface. Opacity masks and transmitting glass still evaluate the attributes they need. Fixed-sample renders skip unused variance calculations.
 - Optional adaptive sampling, disabled by default because statistical stopping can bias estimates and miss rare bright paths.
-- Optional albedo/normal-guided Open Image Denoise filtering on CPU.
+- Optional albedo/normal-guided Open Image Denoise filtering, on the GPU when it is supported.
 
-Caustic paths are represented by path tracing, but difficult specular-to-diffuse paths can converge slowly. There is **no dedicated caustic solver** yet. Denoising does not establish transport accuracy or remove that sampling limitation. Native Metal acceleration structures remain experimental and disabled by default; wavefront scheduling is not implemented. Performance claims are limited to the recorded comparisons below.
+Caustic paths are represented by path tracing, but difficult specular-to-diffuse paths can converge slowly. There is **no dedicated caustic solver** yet. Denoising does not establish transport accuracy or remove that sampling limitation. Native Metal acceleration structures remain experimental and disabled by default. Performance claims are limited to the recorded comparisons below.
 
 Metal reports command count, total GPU command time, longest command, maximum batch size, tile size and threads per threadgroup in each JSON report. The 20 ms target is a scheduling heuristic, not a hard latency guarantee: scene complexity, competing applications and system load can change execution time. A one-sample tile can exceed the target. A failed command stops the render with its driver diagnostic and sample range; partially written work is not silently retried.
 
@@ -127,12 +145,17 @@ transcribed real apartment reference with six spaces and eight exterior openings
 They share the same architecture and camera, with removable staging in the first.
 The dimensioned plan, source information and explicit assumptions are recorded in
 [`scenes/nantes-apartment.plan.json`](scenes/nantes-apartment.plan.json).
-See [the reference study and commands](docs/nantes-apartment.txt). This is an
-architectural study, not an automatic plan importer or a surveyed property model.
-The furnished preset uses local IKEA LISABO, POANG and STOCKHOLM product-viewer
-meshes. Run `scripts/prepare-ikea-assets.py` with Blender before using it;
-the study documentation includes the command and asset-use limitations.
-The empty preset remains independent of these local downloads.
+See [the reference study and commands](docs/nantes-apartment.txt).
+
+Any apartment can be described the same way. `--plan file.plan.json --room all`
+checks the transcription against the printed dimensions, areas and furniture outlines
+of the drawing, builds it with real models of doors, windows and furniture, dresses it,
+and renders one photograph per room. See [the plan format](docs/plan-format.md).
+Lumen does not read images or PDFs: a person or an assistant transcribes the plan.
+
+The furnished apartments need models that are not in the repository. Run
+`scripts/prepare-plan-models.py` with Blender once; the plan format page gives the
+command and the license limits. The empty preset needs no download.
 
 | Studio | Interior | Outdoor |
 | --- | --- | --- |
